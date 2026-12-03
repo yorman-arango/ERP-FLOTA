@@ -1,0 +1,87 @@
+# 05 · Hoja de ruta
+
+Un módulo está **terminado** cuando cumple su lista de verificación y sus pruebas pasan, no cuando "se ve bien".
+Cada módulo cierra con una demostración al cliente. Migrar los datos reales de cada módulo **al terminarlo**,
+no todo al final: así cada esquema se prueba con datos reales.
+
+## Módulo 0 · Esqueleto (primera semana)
+
+Objetivo: validar herramientas y flujo de trabajo de punta a punta con lo mínimo.
+
+- [ ] Proyecto web React + Vite + TypeScript (`web/`) como PWA, con rutas y conexión a Supabase.
+- [ ] Inicio de sesión; el usuario crea su organización con `crear_organizacion()`.
+- [ ] Crear, listar y editar un **vehículo** (con su placa única y mensajes de error claros).
+- [ ] Publicado en Cloudflare Pages y probado desde el celular.
+- [ ] Capa de acceso a datos única (`web/src/lib/datos/`): las pantallas no llaman a Supabase directamente.
+
+**Terminado cuando:** abres la URL pública desde tu celular, entras y ves un vehículo.
+
+## Módulo 1 · Base
+
+- [x] Migraciones: organizaciones, membresía, auditoría, vehículos, conductores, asignaciones, RLS. *(hecho, probado en Postgres local)*
+- [x] Pruebas de aislamiento y reglas. *(37 comprobaciones)*
+- [ ] Aplicado y probado **en el proyecto de pruebas de Supabase** (no solo en Postgres local).
+- [ ] Pantallas de conductores y asignaciones (con aviso claro cuando hay traslape).
+- [ ] Alta de usuarios por invitación; registro público desactivado.
+
+**Terminado cuando:** un conductor de prueba inicia sesión y ve solo su bus, y el propietario administra todo lo demás.
+
+## Módulo 2 · Registro diario y combustible (PWA del conductor)
+
+- [ ] `registro_diario` y `carga_combustible` con RLS, pruebas y estado de confirmación.
+- [ ] Pantalla de conductor: pasajeros, tanqueo con foto del recibo (comprimida), novedades; solo el día de hoy.
+- [ ] Pantalla de confirmación para propietario/administrador.
+- [ ] El ACPM del día es la suma de cargas (RN-OPE-05).
+- [ ] Instalable en el celular, con subida de fotos probada con mala conexión.
+
+**Terminado cuando:** un conductor registra un tanqueo con foto, el propietario lo confirma y el total del día cuadra.
+
+## Módulo 3 · Gastos, proveedores, talleres, facturas
+
+- [ ] Categorías, proveedores, gastos, reglas recurrentes sin repetición.
+- [ ] Talleres y servicios (un solo registro por servicio).
+- [ ] Facturas con bandeja de captura/OCR, pagos y aplicación de pagos; conciliar es enlazar (RN-GAS-02).
+- [ ] Importación de las facturas ya existentes.
+
+**Terminado cuando:** una factura pagada en dos abonos queda con saldo correcto y un solo gasto.
+
+## Módulo 4 · Documentos y alertas
+
+- [ ] Tipos de documento, versiones, vencimientos calculados.
+- [ ] Job diario (pg_cron) con catch-up y sin límite de 500 (RN-ALE-01..08).
+- [ ] Alertas dentro de la app y por correo. WhatsApp queda como canal futuro sobre `entrega_alerta`.
+
+**Terminado cuando:** simular una caída del job un día no pierde ninguna alerta, y no hay alertas repetidas.
+
+## Módulo 5 · Liquidación mensual, comisiones, préstamos y cierres
+
+- [ ] Motor de cálculo en el servidor (una sola fuente de totales).
+- [ ] **Caso de oro**: un mes real que el cliente considere correcto como prueba automática (necesita P-03).
+- [ ] Cierre con foto de totales y versión del motor; reapertura con motivo.
+- [ ] Comisiones y préstamos incluidos en la liquidación.
+
+**Terminado cuando:** el mes de referencia da exactamente el resultado del cliente y un mes cerrado no se mueve al editar datos viejos.
+
+## Módulo 6 · Conciliación con la transportadora (módulo activable)
+
+Bloqueado hasta recibir los ejemplos de documentos (P-01, P-02).
+
+- [ ] Tabla `importacion` con hash único; lectores por tipo de documento con revisión humana.
+- [ ] Comprobante, tarjeta integral (desfase de un mes), estado de cuentas, giros, fondo.
+- [ ] Reporte de conciliación: diario vs. liquidación vs. transportadora.
+
+## Módulo 7 · Crecimiento
+
+- [ ] Superadmin de plataforma, planes y cobro.
+- [ ] WhatsApp (cuenta de Meta aprobada, plantillas, multi-organización).
+- [ ] App móvil nativa solo si la PWA no alcanza.
+- [ ] Plan de pago de Supabase, respaldos automáticos y pruebas de carga para ~200 usuarios simultáneos.
+
+## Rutina de trabajo con Claude Code
+
+1. Elegir una tarea de este documento y crear una rama.
+2. Pedir un **plan** y corregirlo antes de aprobarlo.
+3. Mientras se construye, probar el flujo como lo haría un conductor y como lo haría un propietario.
+4. Correr las pruebas, revisar el cambio (si toca muchos archivos para una tarea pequeña, es señal de alerta).
+5. Commit, Pull Request, revisar la vista previa y aceptar.
+6. Actualizar `docs/progreso.md`.

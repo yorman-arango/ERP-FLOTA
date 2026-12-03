@@ -1,2 +1,88 @@
-# ERP-FLOTA
-ERP para manejo integral de buses
+# ERP de flota de buses
+
+Paquete inicial del proyecto: documentos de diseño, migraciones SQL del Módulo 1 y pruebas.
+Para entender el proyecto empieza por `CLAUDE.md` y `docs/progreso.md`.
+
+```
+erp-flota/
+├── CLAUDE.md                      Memoria del proyecto para Claude Code (corta, reglas innegociables)
+├── README.md                      Esta guía
+├── .env.example                   Nombres de las variables secretas (sin valores)
+├── docs/
+│   ├── 01-producto.md             Qué se construye y para quién
+│   ├── 02-modelo-de-datos.md      Tablas hechas y planeadas
+│   ├── 03-reglas-de-negocio.md    Reglas con ID (RN-xxx) que deben tener prueba
+│   ├── 04-roles-y-permisos.md     Qué puede hacer cada rol
+│   ├── 05-hoja-de-ruta.md         Módulos en orden y criterios de "terminado"
+│   ├── mapeo-base44.md            De qué entidad vieja sale cada tabla nueva
+│   ├── preguntas-abiertas.md      Lo que falta confirmar con el cliente
+│   └── progreso.md                Estado actual (se actualiza cada sesión)
+└── supabase/
+    ├── migrations/                Esquema de la base de datos, en orden
+    └── tests/                     Pruebas de aislamiento y reglas
+```
+
+## 1. Subir el paquete a tu repositorio
+
+En PowerShell, dentro de la carpeta `erp-flota` que clonaste, copia aquí **el contenido** de este paquete
+(incluye los archivos ocultos `.gitignore` y `.env.example`) y luego:
+
+```
+git status
+git add .
+git commit -m "Paquete inicial: diseño, migraciones y pruebas del módulo 1"
+git push
+```
+
+Revisa que `git status` **no** muestre ningún archivo `.env`.
+
+## 2. Crear el proyecto de PRUEBAS en Supabase
+
+1. Crea la cuenta en supabase.com y **un proyecto** llamado, por ejemplo, `erp-flota-pruebas`.
+   Guarda la contraseña de la base de datos en un gestor de contraseñas (no en un archivo).
+2. En **Authentication**, desactiva el registro público de usuarios ("allow new users to sign up").
+   Los usuarios se crearán por invitación. No te doy la ruta exacta del menú porque el panel cambia.
+3. En **SQL Editor** crea una consulta nueva, pega el contenido de cada archivo de `supabase/migrations/`
+   **en orden** (por el número del nombre) y pulsa Run. Son cinco:
+
+   1. `20261202120000_base.sql`
+   2. `20261202120100_organizaciones_usuarios.sql`
+   3. `20261202120200_auditoria.sql`
+   4. `20261202120300_vehiculos.sql`
+   5. `20261202120400_conductores_asignaciones.sql`
+
+   Si alguno falla, **detente** y copia el mensaje de error completo: no sigas con el siguiente.
+4. Corre las pruebas: pega `supabase/tests/aislamiento_y_reglas.sql` en una consulta nueva y ejecútala.
+   Termina siempre con `ROLLBACK`, así que no deja datos.
+   - Sin errores: todo pasó.
+   - Con error: el mensaje empieza con `FALLO:` y dice qué regla no se cumple. Pásaselo a Claude Code.
+   - Si falla al insertar en `auth.users`, también es información útil: pásala tal cual.
+
+**Nunca pegues estas pruebas en un proyecto con datos reales.** Para producción habrá un segundo proyecto de Supabase.
+
+> Estas migraciones se validaron en un Postgres 16 local con un esquema `auth` simulado, no en Supabase real.
+> Es normal que el primer intento en Supabase pida algún ajuste.
+
+## 3. Abrir Claude Code y arrancar
+
+Abre la carpeta `erp-flota` en la pestaña **Code** de Claude Desktop y pega este primer mensaje:
+
+> Lee `CLAUDE.md` y `docs/progreso.md`. Luego lee el Módulo 0 de `docs/05-hoja-de-ruta.md`.
+> No escribas código todavía: propón un plan paso a paso, dime qué archivos vas a crear y qué decisiones
+> necesitas de mí. Cuando yo lo apruebe, empezamos.
+
+Aprueba los permisos uno por uno al principio. Al terminar cada sesión, pídele que actualice `docs/progreso.md` y que haga commit.
+
+## 4. Cuando necesites los datos de la clave pública
+
+En Supabase, en la configuración del proyecto, sección de claves de API, copia la **URL del proyecto** y la clave
+**pública** (anon / publishable). Ponlas en un archivo `.env` (copia de `.env.example`).
+**Nunca** copies la clave `service_role` a ningún archivo del proyecto ni la pegues en un chat.
+
+## Hábitos que protegen el proyecto
+
+- `git push` al terminar cada tarea: es tu respaldo real.
+- Una rama por tarea; el cambio entra a `main` solo después de revisarlo.
+- Los cambios de base de datos se hacen con **migraciones nuevas**, nunca editando tablas a mano en el panel
+  ni modificando una migración ya aplicada.
+- Si Claude Code propone algo que no entiendes, pídele que lo explique antes de aceptarlo.

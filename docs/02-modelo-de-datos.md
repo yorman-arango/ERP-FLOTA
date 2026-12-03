@@ -1,0 +1,90 @@
+# 02 · Modelo de datos
+
+La versión Base44 tenía **55 entidades**. Bien modeladas caben en unas 35 tablas. Este documento dice qué existe ya,
+qué se construirá y qué patrón siguen todas. El detalle de cómo se llega desde Base44 está en `docs/mapeo-base44.md`.
+
+## Patrón común de toda tabla de negocio
+
+- `id uuid` (clave primaria), `organizacion_id uuid not null`, `created_at`, `updated_at`.
+- `unique (organizacion_id, id)` para permitir **claves foráneas compuestas**: `(organizacion_id, vehiculo_id) → vehiculo`.
+  Así es imposible enlazar un registro de una organización con uno de otra.
+- RLS activada; políticas escritas con `tiene_rol()` / `mis_organizaciones()`; `revoke all ... from anon`.
+- Trigger `auditar()` en tablas con datos de negocio; `set_updated_at()` en las que tienen `updated_at`.
+- Dinero en `bigint` (pesos). Estados como `text` con `CHECK` o catálogos; nada de texto libre donde se filtra.
+
+## Módulo 1 · Base (HECHO: migraciones en `supabase/migrations/`, probadas)
+
+| Tabla | Para qué | Reglas que impone la base de datos |
+|---|---|---|
+| `organizacion` | El tenant. Hoy una (el cliente) | zona horaria, moneda, `modulos_activos` |
+| `perfil` | Datos del usuario (se crea solo al registrarse) | uno por usuario de Auth |
+| `membresia` | Usuario + organización + rol (`propietario`, `administrador`, `conductor`) | única por (organización, usuario) |
+| `auditoria` | Registro de cambios, solo inserción | no se puede actualizar, borrar ni vaciar |
+| `vehiculo` | Un bus | placa canónica y única por organización; inactivo exige motivo |
+| `conductor` | Persona que maneja | cédula canónica y única; `usuario_id` opcional para iniciar sesión |
+| `asignacion` | Quién maneja qué bus, con salario y comisión | sin traslape de principales por vehículo; fechas válidas; dinero ≥ 0; FK compuesta |
+
+Funciones: `mis_organizaciones()`, `tiene_rol()`, `hoy(org)`, `crear_organizacion()`, `mis_vehiculos_asignados()`,
+`normalizar_placa()`, `auditar()`.
+
+## Módulos siguientes (PLANEADO)
+
+Se listan las tablas y lo esencial. Cada módulo se diseña en detalle (columnas, políticas, pruebas) cuando se construye.
+
+### 2 · Operación diaria y combustible
+- `registro_diario` — único por (vehículo, fecha). Estado del día (trabajó/descansó/novedad), conductor, pasajeros,
+  producción bruta, otros ingresos, km inicial/final, horas, observaciones, estado de confirmación.
+  **~15 campos, no 44.** Sin totales guardados.
+- `carga_combustible` — un tanqueo por fila: vehículo, fecha y hora, galones, valor, km, soporte (foto), origen (manual o importado),
+  estado de conciliación.
+- `proveedor_combustible` — catálogo (Biomax es solo el primero).
+- Archivos (fotos de recibos) en Supabase Storage, con ruta guardada en la fila, comprimidos al subir.
+
+### 3 · Gastos, proveedores, talleres, facturas
+- `categoria_gasto` (árbol), `proveedor`, `gasto` (vehículo opcional para gastos de organización; `fecha_servicio`, `fecha_caja`),
+  `regla_gasto_recurrente` (alistada, varios, fondo de emergencia...).
+- `taller`, `especialidad_taller`, `taller_especialidad` (muchos a muchos), `servicio_taller` (reemplaza Mantenimiento e
+  historial de taller; incluye `proximo_km` / `proxima_fecha`).
+- `factura` + `factura_archivo`, `bandeja_factura` (captura/OCR), `pago` + `aplicacion_pago`.
+
+### 4 · Documentos y alertas
+- `tipo_documento` (catálogo), `documento_vehiculo` (**una fila por versión**, sin `es_version_actual` ni historial aparte),
+  `alerta` (una por entidad+id+umbral), `entrega_alerta` (canal, estado, intentos, último error), destinatarios por organización.
+
+### 5 · Liquidación, comisiones, préstamos, cierres
+- `liquidacion_mensual` (vehículo + periodo; **las semanas y días no se guardan**, salen del registro diario),
+  `cierre_periodo` (foto de totales + `motor_version`, reapertura con motivo),
+  `comision_pago`, `prestamo` + `movimiento_prestamo`, `parametro_operativo` (con vigencia, sin traslape).
+
+### 6 · Conciliación con la transportadora (módulo activable)
+- `transportadora` (catálogo global con su formato de documentos), `importacion` (archivo, hash único, versión, vigente, usuario),
+  `comprobante_empresa`, `tarjeta_integral` + `tarjeta_integral_concepto`, `estado_cuenta_cobrar`, `giro`, `movimiento_fondo`,
+  `movimiento_saldo_combustible`, `historial_placa`.
+
+## Lo que NO se modela (y por qué)
+
+| Dato de Base44 | Decisión |
+|---|---|
+| `total_ingresos`, `total_gastos`, `resultado_neto`, `kilometros_recorridos` | Se calculan |
+| `dias_restantes`, `estado`, `color_estado` de documentos y facturas | Se calculan |
+| `mes`, `año`, `semana`, `periodo_key` almacenados | Se derivan de la fecha con una función |
+| `vehiculo_nombre`, `placa`, `movil`, `empresa`, `conductor_nombre` repetidos en otras tablas | Se leen por `id` |
+| `clave`, `clave_unicidad`, `clave_deduplicacion`, `import_key` | Se reemplazan por UNIQUE reales |
+| `AliasVehiculo`, `alias_del_taller_id`, `no_duplicados` | Con UNIQUE no hay duplicados; solo se usa una tabla de equivalencias durante la migración |
+| Banderas `alerta_30_enviada`, `alerta_15_enviada`... | Una fila por (documento, umbral) en `alerta` |
+| `tienda_id`, `gerente_id`, `big_agency_*`, `plan_id`, `licencia_id`, `ia_creditos_*`, contadores de uso | No pertenecen al ERP de buses |
+
+## "Empresa" significaba tres cosas
+
+| Concepto | Dónde vive ahora |
+|---|---|
+| El cliente del ERP (con plan y licencia) | `organizacion` |
+| La transportadora a la que está afiliado el bus (emite comprobante, tarjeta integral, giro) | `transportadora` (módulo 6) |
+| El propietario del bus | Dato del vehículo; no es un tenant |
+
+## Mejoras de diseño ya decididas
+
+- Combustible: un tanqueo = una fila (antes un solo valor por día; un bus que tanqueaba dos veces no cabía).
+- Servicio de taller: un solo registro (antes vivía 3 veces: operación diaria, Mantenimiento e historial de taller).
+- Conductor ↔ bus: solo en `asignacion` (antes en `Bus`, `ConductorERP` y `AsignacionConductorVehiculo`).
+- Pagos: `pago` + `aplicacion_pago` en lugar de 4 entidades de abonos distintas.

@@ -1,0 +1,112 @@
+# 03 · Reglas de negocio
+
+Salen del análisis de los 18 flujos de la versión Base44 y de sus "puntos de inflexión" (los errores que ya ocurren).
+Cada regla tiene un ID. **Una regla no está terminada hasta que tiene una prueba** en `supabase/tests/`.
+
+Estado: ✅ implementada y probada · ⏳ pendiente (módulo indicado) · ❓ depende de una pregunta abierta.
+
+## Datos (RN-DAT)
+
+| ID | Regla | Cómo se garantiza | Estado |
+|---|---|---|---|
+| RN-DAT-01 | Cada dato vive en un solo lugar; lo demás lo referencia por `id` | Diseño de tablas; revisión en cada PR | ✅ módulo 1 |
+| RN-DAT-02 | No se guardan valores calculados (totales, saldos, estados derivados, días restantes) | Vistas/funciones SQL; foto de totales solo al cerrar periodo | ⏳ |
+| RN-DAT-03 | La placa es única por organización y siempre canónica (mayúsculas, sin espacios ni guiones) | UNIQUE + CHECK + trigger | ✅ |
+| RN-DAT-04 | La cédula del conductor es única por organización y canónica | UNIQUE + CHECK + trigger | ✅ |
+| RN-DAT-05 | Proveedor/taller: NIT único por organización. Factura: único (proveedor, número normalizado) | UNIQUE sobre valores normalizados | ⏳ módulo 3 |
+| RN-DAT-06 | Dinero en pesos enteros, nunca negativo donde no corresponde | `bigint` + CHECK | ✅ en `asignacion` |
+| RN-DAT-07 | Es imposible enlazar registros de organizaciones distintas | Claves foráneas compuestas `(organizacion_id, id)` | ✅ |
+| RN-DAT-08 | Los registros financieros no se borran, se anulan (estado, fecha, usuario, motivo) | Sin política DELETE en tablas financieras | ⏳ |
+| RN-DAT-09 | Todo cambio queda en una auditoría de solo inserción | Trigger `auditar()` | ✅ |
+
+## Tiempo y periodos (RN-TIE)
+
+Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y está probada.
+
+| ID | Regla | Cómo se garantiza | Estado |
+|---|---|---|---|
+| RN-TIE-01 | Todo registro financiero guarda `fecha_servicio` (día que se origina) y `fecha_caja` (día que sale/entra el dinero) | Columnas con nombre fijo | ⏳ |
+| RN-TIE-02 | El periodo (`periodo_key`) se deriva con **una sola función**; ninguna pantalla lo recalcula | Función SQL + pruebas | ⏳ |
+| RN-TIE-03 | Tarjeta integral: el PDF trae el mes siguiente al del servicio. Se guardan `periodo_pdf` (lo que dice el documento) y `mes_servicio = periodo_pdf − 1 mes`, calculado **una vez** al importar | Función + prueba con casos reales | ⏳ módulo 6 |
+| RN-TIE-04 | Comprobante de empresa: su periodo **es** el mes de servicio (al contrario de la tarjeta) | Prueba específica | ⏳ módulo 6 |
+| RN-TIE-05 | `fecha_corte` (hoy 2026-10-01) es configuración visible por organización. Antes de ella, los huecos se muestran como "sin dato", no como "todo bien" | Tabla de configuración | ⏳ |
+| RN-TIE-06 | "Hoy" se calcula con la zona horaria de la organización, no la del servidor | Función `hoy(org)` | ✅ |
+
+## Operación diaria (RN-OPE)
+
+| ID | Regla | Cómo se garantiza | Estado |
+|---|---|---|---|
+| RN-OPE-01 | Un vehículo tiene un solo registro diario por fecha | UNIQUE (vehículo, fecha) | ⏳ módulo 2 |
+| RN-OPE-02 | Un vehículo no puede tener dos conductores principales con fechas traslapadas | Restricción de exclusión | ✅ |
+| RN-OPE-03 | Un periodo cerrado no admite escrituras (validado en la base, no en la pantalla) | Trigger | ⏳ módulo 5 |
+| RN-OPE-04 | Lo que registra un conductor queda *pendiente* hasta que propietario/administrador lo confirma; los totales financieros solo cuentan lo confirmado o lo marcan como provisional | Columna de estado + vistas | ⏳ módulo 2 · ❓ P-04 |
+| RN-OPE-05 | El ACPM del día es **la suma de las cargas de combustible**; nada lo sobrescribe. Si hay un valor digitado y otro importado que difieren, se marca *conflicto* para revisar | Vista + estado de conciliación | ⏳ módulo 2 |
+| RN-OPE-06 | Un conductor no puede estar asignado a dos vehículos a la vez | Restricción de exclusión | ❓ P-05 |
+
+## Gastos y fondo (RN-GAS)
+
+| ID | Regla | Cómo se garantiza | Estado |
+|---|---|---|---|
+| RN-GAS-01 | Categorías canónicas de gasto: ACPM, Conductor, Alistadas, Varios, Mantenimiento, Otros (lista a confirmar). Catálogo en tabla, no texto libre | Tabla `categoria_gasto` | ⏳ · ❓ P-07 |
+| RN-GAS-02 | Un gasto es una sola fila. Conciliar una factura con un gasto es **enlazarlos**, nunca crear un segundo gasto | `gasto.factura_id` UNIQUE | ⏳ módulo 3 |
+| RN-GAS-03 | El **fondo no es gasto**: reduce la caja pero no la utilidad. Utilidad = ingresos − gastos; caja = ingresos − gastos − movimientos de fondo | Tablas y reportes separados | ⏳ módulo 6 |
+| RN-GAS-04 | Los gastos automáticos no se repiten: se aplican una vez por regla y fecha | UNIQUE (regla, fecha) | ⏳ |
+| RN-GAS-05 | Clasificar un concepto por texto **sugiere** una categoría; nunca cambia la de un gasto existente sin avisar | Lógica en revisión | ⏳ |
+| RN-GAS-06 | Parámetros con vigencia (modo de fondo, fondo diario, anticipo): se resuelve "el vigente a la fecha del cálculo" con `parametro_vigente(vehículo, fecha)`. Prohibido tomar "el último registro" | Rangos sin traslape + función | ⏳ módulo 6 |
+| RN-GAS-07 | No se cobra el fondo dos veces al cambiar de modo (diario ↔ por giro) a mitad de mes | Un solo modo vigente por fecha | ⏳ módulo 6 |
+
+## Facturas y pagos (RN-FAC)
+
+| ID | Regla | Cómo se garantiza | Estado |
+|---|---|---|---|
+| RN-FAC-01 | El OCR **solo llena la bandeja de revisión**; una persona confirma antes de crear la factura | Flujo de captura | ⏳ módulo 3 |
+| RN-FAC-02 | Estado, total pagado y saldo de una factura se calculan desde sus pagos | Vista | ⏳ módulo 3 |
+| RN-FAC-03 | Un pago puede cubrir varias facturas o cargos (`pago` + `aplicacion_pago`) | Modelo | ⏳ |
+| RN-FAC-04 | Anular un pago o una tarjeta revierte sus aplicaciones; no deja abonos huérfanos | Función de anulación + prueba | ⏳ |
+
+## Documentos y alertas (RN-ALE)
+
+| ID | Regla | Cómo se garantiza | Estado |
+|---|---|---|---|
+| RN-ALE-01 | Existe **una** alerta por (entidad, id, umbral): documentos a 30/15/7/3/1/0 días y vencido; facturas a 7/3/1/0 y vencida | UNIQUE | ⏳ módulo 4 |
+| RN-ALE-02 | Si el job falla un día, al siguiente genera las alertas de umbrales ya vencidos que falten (catch-up) | Lógica del job + prueba | ⏳ |
+| RN-ALE-03 | El job recorre **todo** lo que vence dentro de la ventana, no "los 500 más próximos" | Consulta por rango de fechas | ⏳ |
+| RN-ALE-04 | Generar y entregar son cosas distintas (`alerta` / `entrega_alerta`). Una alerta se marca enviada solo si el canal confirmó | Tabla de entregas con estado e intentos | ⏳ |
+| RN-ALE-05 | Destinatarios por organización y rol, no un número global | Tabla de destinatarios | ⏳ |
+| RN-ALE-06 | Sin credenciales o destinatario: la entrega queda "pendiente de configuración" y **no** repite notificaciones cada día | Estado de entrega | ⏳ |
+| RN-ALE-07 | `estado` y `dias_restantes` de un documento se calculan al consultar | Vista | ⏳ |
+| RN-ALE-08 | El job corre dentro de la base (pg_cron), en la zona horaria de la organización | pg_cron | ⏳ |
+
+## Combustible e importaciones (RN-COM)
+
+| ID | Regla | Cómo se garantiza | Estado |
+|---|---|---|---|
+| RN-COM-01 | Cada tanqueo es una fila (un bus puede tanquear varias veces al día) | Tabla `carga_combustible` | ⏳ módulo 2 |
+| RN-COM-02 | Tanqueo importado: único por (organización, código de factura) | UNIQUE | ⏳ módulo 6 |
+| RN-COM-03 | Placa sin mapear → cola "sin asignar" visible; nunca consumo huérfano | Estado + pantalla | ⏳ |
+| RN-COM-04 | Se guarda el historial de placas de cada vehículo (cambios de placa o de bus) | Tabla de historial | ⏳ |
+| RN-COM-05 | Toda importación de archivo tiene `hash` único; reimportar marca la anterior como reemplazada, sin borrarla | Tabla `importacion` | ⏳ módulo 6 |
+| RN-COM-06 | Sobre las importaciones: se muestra siempre la confianza de la extracción y una persona revisa antes de guardar | Flujo de revisión | ⏳ |
+
+## Liquidación y cierres (RN-LIQ)
+
+| ID | Regla | Cómo se garantiza | Estado |
+|---|---|---|---|
+| RN-LIQ-01 | **Un solo motor de cálculo en el servidor** (vistas/funciones SQL). Las pantallas lo consultan y nunca suman por su cuenta | Diseño | ⏳ módulo 5 |
+| RN-LIQ-02 | Al cerrar un mes se guarda una foto de totales y la **versión del motor** con la que se calculó | `cierre_periodo.totales_snapshot`, `motor_version` | ⏳ |
+| RN-LIQ-03 | Un mes cerrado no cambia aunque se edite un dato viejo | Trigger + snapshot | ⏳ |
+| RN-LIQ-04 | Reabrir un cierre exige motivo, solo el propietario, y queda auditado | Política + auditoría | ⏳ |
+| RN-LIQ-05 | Comisión del conductor = pasajeros × tarifa vigente (con tramos, por definir); se congela al cerrar | Función | ⏳ · ❓ P-08 |
+| RN-LIQ-06 | Los préstamos a conductores se descuentan mediante un movimiento explícito que la liquidación incluye | `movimiento_prestamo` | ⏳ |
+| RN-LIQ-07 | El reintegro lleva signo explícito (en Base44 suma en vez de restar y es fácil invertirlo) | Columna de signo/tipo | ⏳ |
+| RN-LIQ-08 | Caso de oro: un mes real que el cliente considere correcto debe dar exactamente su resultado | Prueba automática | ⏳ · ❓ P-03 |
+
+## Conciliación con la transportadora (RN-CON)
+
+| ID | Regla | Cómo se garantiza | Estado |
+|---|---|---|---|
+| RN-CON-01 | `estado_conciliacion` es **calculado**; `estado_administrativo` es **manual**. Nunca se mezclan ni se guarda el calculado | Vista + columna aparte | ⏳ módulo 6 |
+| RN-CON-02 | La tolerancia (hoy $1.000) es configuración. Una diferencia dentro de tolerancia se muestra "conciliado con diferencia de $X", no como cuadrado | Configuración + vista | ⏳ |
+| RN-CON-03 | Un giro por vehículo y mes de servicio | UNIQUE (vehículo, mes_servicio) | ⏳ |
+| RN-CON-04 | Lo que informa la transportadora (neto, saldo, giro) se guarda tal cual como evidencia; lo que se calcula es la comparación contra nuestro registro | Separar dato informado y dato calculado | ⏳ |
+| RN-CON-05 | Un pago externo se registra explícitamente; no se asume movimiento de caja | Tipo de pago | ⏳ · ❓ |
