@@ -3,6 +3,17 @@
 Actualizar al final de cada sesión: qué quedó hecho, qué quedó a medias y qué decisiones se tomaron.
 Es la memoria del proyecto entre sesiones.
 
+## Actualización 2026-12-05
+
+- Las 5 migraciones se aplicaron sin errores en el proyecto **de pruebas** de Supabase.
+- `web/.env` apunta a ese proyecto (clave publicable). Recorrido probado en local contra Supabase real, todo correcto:
+  ingresar → crear organización → crear vehículo → placa repetida rechazada → placa corta rechazada →
+  inactivar sin motivo rechazado.
+- PR: https://github.com/yorman-arango/ERP-FLOTA/pull/1 (borrador). `gh` instalado y con sesión iniciada.
+- Pendiente para cerrar el Módulo 0: publicar en Cloudflare Pages (README §6) y probar desde el celular,
+  incluida la instalación como app.
+- Por confirmar: que `supabase/tests/aislamiento_y_reglas.sql` pasó en Supabase y que el registro público está desactivado.
+
 ## Estado al 2026-12-04 (Módulo 0, rama `modulo-0-esqueleto`)
 
 **Fase:** Módulo 0 con el código terminado; falta probarlo contra Supabase real y publicarlo.
