@@ -12,7 +12,8 @@ Es la memoria del proyecto entre sesiones.
 - PR: https://github.com/yorman-arango/ERP-FLOTA/pull/1 (borrador). `gh` instalado y con sesión iniciada.
 - Pendiente para cerrar el Módulo 0: publicar en Cloudflare Pages (README §6) y probar desde el celular,
   incluida la instalación como app.
-- Por confirmar: que `supabase/tests/aislamiento_y_reglas.sql` pasó en Supabase y que el registro público está desactivado.
+- `supabase/tests/aislamiento_y_reglas.sql` pasó sin errores en Supabase. Registro público desactivado.
+  Con esto el Módulo 1 cumple "Aplicado y probado en el proyecto de pruebas de Supabase".
 
 ## Estado al 2026-12-04 (Módulo 0, rama `modulo-0-esqueleto`)
 

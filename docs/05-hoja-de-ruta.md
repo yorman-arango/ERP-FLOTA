@@ -20,7 +20,7 @@ Objetivo: validar herramientas y flujo de trabajo de punta a punta con lo mínim
 
 - [x] Migraciones: organizaciones, membresía, auditoría, vehículos, conductores, asignaciones, RLS. *(hecho, probado en Postgres local)*
 - [x] Pruebas de aislamiento y reglas. *(37 comprobaciones)*
-- [ ] Aplicado y probado **en el proyecto de pruebas de Supabase** (no solo en Postgres local).
+- [x] Aplicado y probado **en el proyecto de pruebas de Supabase** (no solo en Postgres local). *(2026-12-05)*
 - [ ] Pantallas de conductores y asignaciones (con aviso claro cuando hay traslape).
 - [ ] Alta de usuarios por invitación; registro público desactivado.
 
