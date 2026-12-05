@@ -3,15 +3,29 @@
 Actualizar al final de cada sesión: qué quedó hecho, qué quedó a medias y qué decisiones se tomaron.
 Es la memoria del proyecto entre sesiones.
 
-## Actualización 2026-12-05
+## Estado al 2026-12-05: **Módulo 0 terminado** ✅
 
+**Fase:** Módulo 0 cerrado. Siguiente: Módulo 1 (pantallas de conductores y asignaciones, alta por invitación).
+
+### Hecho hoy
 - Las 5 migraciones se aplicaron sin errores en el proyecto **de pruebas** de Supabase.
 - `web/.env` apunta a ese proyecto (clave publicable). Recorrido probado en local contra Supabase real, todo correcto:
   ingresar → crear organización → crear vehículo → placa repetida rechazada → placa corta rechazada →
   inactivar sin motivo rechazado.
-- PR: https://github.com/yorman-arango/ERP-FLOTA/pull/1 (borrador). `gh` instalado y con sesión iniciada.
-- Pendiente para cerrar el Módulo 0: publicar en Cloudflare (README §6) y probar desde el celular,
-  incluida la instalación como app.
+- PR #1 (https://github.com/yorman-arango/ERP-FLOTA/pull/1) fusionado a `main`. `gh` instalado y con sesión iniciada.
+- Publicado en **https://erp-flota.yormanjob40k.workers.dev** (Cloudflare Workers, se publica solo al cambiar `main`).
+  Variables `VITE_*` configuradas en Cloudflare como variables de compilación.
+- Probado desde un celular Android: ingreso, organización «Transportes carrito» y su vehículo visibles;
+  la app se instaló desde el menú de Chrome y abre bien desde el ícono.
+
+### Siguiente paso
+1. Confirmar en Supabase → Authentication → URL Configuration que la URL pública está como Site URL y en Redirect URLs
+   (no bloquea hoy; sí las invitaciones y la recuperación de contraseña del Módulo 1).
+2. Módulo 1: pedir un plan para pantallas de conductores y asignaciones y para el alta por invitación.
+   Decidir antes P-06 (acceso de conductores sin correo) y, si se puede, P-05 (conductor en dos buses a la vez).
+3. Opcional: botón «Instalar app» dentro de la app; en Android hoy solo se instala desde el menú ⋮ de Chrome.
+
+### Decisiones
 - **Decisión:** se publica como **Cloudflare Worker de archivos estáticos** en lugar de Cloudflare Pages, porque el
   panel ya no ofrece Pages al conectar un repositorio nuevo. Mismo costo (gratis), mismo resultado.
   Configuración en `web/wrangler.jsonc` (verificada con `wrangler deploy --dry-run`).
