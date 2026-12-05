@@ -10,8 +10,11 @@ Es la memoria del proyecto entre sesiones.
   ingresar → crear organización → crear vehículo → placa repetida rechazada → placa corta rechazada →
   inactivar sin motivo rechazado.
 - PR: https://github.com/yorman-arango/ERP-FLOTA/pull/1 (borrador). `gh` instalado y con sesión iniciada.
-- Pendiente para cerrar el Módulo 0: publicar en Cloudflare Pages (README §6) y probar desde el celular,
+- Pendiente para cerrar el Módulo 0: publicar en Cloudflare (README §6) y probar desde el celular,
   incluida la instalación como app.
+- **Decisión:** se publica como **Cloudflare Worker de archivos estáticos** en lugar de Cloudflare Pages, porque el
+  panel ya no ofrece Pages al conectar un repositorio nuevo. Mismo costo (gratis), mismo resultado.
+  Configuración en `web/wrangler.jsonc` (verificada con `wrangler deploy --dry-run`).
 - `supabase/tests/aislamiento_y_reglas.sql` pasó sin errores en Supabase. Registro público desactivado.
   Con esto el Módulo 1 cumple "Aplicado y probado en el proyecto de pruebas de Supabase".
 

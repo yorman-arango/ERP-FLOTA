@@ -94,23 +94,30 @@ En Supabase, en la configuración del proyecto, sección de claves de API, copia
 
 3. Abre http://localhost:5173, ingresa con ese usuario y crea tu organización. Quedas como propietario.
 
-## 6. Publicar en Cloudflare Pages
+## 6. Publicar en Cloudflare (Workers, sitio estático)
 
-1. En Cloudflare → **Workers & Pages** → crear → **Pages** → conectar con GitHub y elegir el repositorio `erp-flota`.
-2. Configuración de compilación:
-   - Directorio raíz (root directory): `web`
-   - Comando de compilación: `npm run build`
-   - Directorio de salida: `dist`
-3. Variables de entorno (para producción **y** para vistas previas): `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`
-   (las mismas de `web/.env`). Solo la clave pública.
-4. Guardar y publicar. Cloudflare te da una URL `https://<nombre>.pages.dev`. Cada Pull Request recibe su propia vista previa.
+El panel de Cloudflare ya no ofrece Pages para repositorios nuevos, así que la app se publica como **Worker
+de archivos estáticos** (sin código de servidor). La configuración está en `web/wrangler.jsonc`.
+
+1. En Cloudflare → **Workers & Pages** → **Create application** → **From Git repository** → **Continue with GitHub**
+   y elegir el repositorio `ERP-FLOTA` (dale acceso solo a ese repositorio).
+2. Configuración:
+   - Project name: `erp-flota` (debe coincidir con `name` en `web/wrangler.jsonc`)
+   - Build command: `npm run build`
+   - Deploy command: `npx wrangler deploy`
+   - Root directory / Path (opciones avanzadas): `web`
+3. **Variables de compilación** (*build variables*, no las de ejecución): `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`
+   (las mismas de `web/.env`). Solo la clave pública. Vite las mete en la app al compilar.
+4. Desplegar. Cloudflare te da una URL `https://erp-flota.<tu-subdominio>.workers.dev`. Con las compilaciones de
+   ramas que no son producción activadas, cada rama recibe su propia URL de vista previa.
 5. En Supabase → **Authentication** → configuración de URLs: pon esa URL como **Site URL** y agrégala
    a las **Redirect URLs**. (Con correo y contraseña no es indispensable hoy, pero lo será para invitaciones
    y recuperación de contraseña.)
 6. Desde el celular abre la URL, ingresa y revisa que veas tus vehículos. En Chrome (Android) aparece
    "Instalar app" / "Agregar a pantalla principal"; en iPhone, Safari → Compartir → "Agregar a inicio".
 
-No hace falta configurar redirecciones: Cloudflare Pages ya sirve `index.html` para rutas como `/vehiculos/nuevo`.
+Las rutas como `/vehiculos/nuevo` funcionan porque `web/wrangler.jsonc` usa `"not_found_handling": "single-page-application"`.
+Para revisar la configuración sin publicar: `npm run build` y luego `npx wrangler deploy --dry-run` dentro de `web/`.
 
 ## Hábitos que protegen el proyecto
 
