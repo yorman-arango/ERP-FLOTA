@@ -8,11 +8,11 @@ no todo al final: así cada esquema se prueba con datos reales.
 
 Objetivo: validar herramientas y flujo de trabajo de punta a punta con lo mínimo.
 
-- [ ] Proyecto web React + Vite + TypeScript (`web/`) como PWA, con rutas y conexión a Supabase.
-- [ ] Inicio de sesión; el usuario crea su organización con `crear_organizacion()`.
-- [ ] Crear, listar y editar un **vehículo** (con su placa única y mensajes de error claros).
-- [ ] Publicado en Cloudflare Pages y probado desde el celular.
-- [ ] Capa de acceso a datos única (`web/src/lib/datos/`): las pantallas no llaman a Supabase directamente.
+- [x] Proyecto web React + Vite + TypeScript (`web/`) como PWA, con rutas y conexión a Supabase.
+- [x] Inicio de sesión; el usuario crea su organización con `crear_organizacion()`. *(probado contra Supabase de pruebas, 2026-12-05)*
+- [x] Crear, listar y editar un **vehículo** (con su placa única y mensajes de error claros). *(probado contra Supabase de pruebas, 2026-12-05)*
+- [ ] Publicado en Cloudflare (Workers, sitio estático) y probado desde el celular.
+- [x] Capa de acceso a datos única (`web/src/lib/datos/`): las pantallas no llaman a Supabase directamente. *(ESLint lo impide)*
 
 **Terminado cuando:** abres la URL pública desde tu celular, entras y ves un vehículo.
 
@@ -20,7 +20,7 @@ Objetivo: validar herramientas y flujo de trabajo de punta a punta con lo mínim
 
 - [x] Migraciones: organizaciones, membresía, auditoría, vehículos, conductores, asignaciones, RLS. *(hecho, probado en Postgres local)*
 - [x] Pruebas de aislamiento y reglas. *(37 comprobaciones)*
-- [ ] Aplicado y probado **en el proyecto de pruebas de Supabase** (no solo en Postgres local).
+- [x] Aplicado y probado **en el proyecto de pruebas de Supabase** (no solo en Postgres local). *(2026-12-05)*
 - [ ] Pantallas de conductores y asignaciones (con aviso claro cuando hay traslape).
 - [ ] Alta de usuarios por invitación; registro público desactivado.
 

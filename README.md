@@ -7,7 +7,9 @@ Para entender el proyecto empieza por `CLAUDE.md` y `docs/progreso.md`.
 erp-flota/
 ├── CLAUDE.md                      Memoria del proyecto para Claude Code (corta, reglas innegociables)
 ├── README.md                      Esta guía
-├── .env.example                   Nombres de las variables secretas (sin valores)
+├── web/                           App web (React + Vite + TypeScript, PWA)
+│   ├── .env.example               Nombres de las variables (sin valores)
+│   └── src/lib/datos/             Única capa que habla con Supabase
 ├── docs/
 │   ├── 01-producto.md             Qué se construye y para quién
 │   ├── 02-modelo-de-datos.md      Tablas hechas y planeadas
@@ -76,8 +78,46 @@ Aprueba los permisos uno por uno al principio. Al terminar cada sesión, pídele
 ## 4. Cuando necesites los datos de la clave pública
 
 En Supabase, en la configuración del proyecto, sección de claves de API, copia la **URL del proyecto** y la clave
-**pública** (anon / publishable). Ponlas en un archivo `.env` (copia de `.env.example`).
+**pública** (anon / publishable). Ponlas en el archivo `web/.env` (copia de `web/.env.example`).
 **Nunca** copies la clave `service_role` a ningún archivo del proyecto ni la pegues en un chat.
+
+## 5. Probar la app en tu computador
+
+1. Crea el primer usuario: en Supabase → **Authentication** → **Users** → agregar usuario, con correo y contraseña
+   (marca que el correo ya está confirmado). Como el registro público está apagado, así nacen los usuarios.
+2. En PowerShell, dentro de `erp-flota\web`:
+
+   ```
+   npm install
+   npm run dev
+   ```
+
+3. Abre http://localhost:5173, ingresa con ese usuario y crea tu organización. Quedas como propietario.
+
+## 6. Publicar en Cloudflare (Workers, sitio estático)
+
+El panel de Cloudflare ya no ofrece Pages para repositorios nuevos, así que la app se publica como **Worker
+de archivos estáticos** (sin código de servidor). La configuración está en `web/wrangler.jsonc`.
+
+1. En Cloudflare → **Workers & Pages** → **Create application** → **From Git repository** → **Continue with GitHub**
+   y elegir el repositorio `ERP-FLOTA` (dale acceso solo a ese repositorio).
+2. Configuración:
+   - Project name: `erp-flota` (debe coincidir con `name` en `web/wrangler.jsonc`)
+   - Build command: `npm run build`
+   - Deploy command: `npx wrangler deploy`
+   - Root directory / Path (opciones avanzadas): `web`
+3. **Variables de compilación** (*build variables*, no las de ejecución): `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`
+   (las mismas de `web/.env`). Solo la clave pública. Vite las mete en la app al compilar.
+4. Desplegar. Cloudflare te da una URL `https://erp-flota.<tu-subdominio>.workers.dev`. Con las compilaciones de
+   ramas que no son producción activadas, cada rama recibe su propia URL de vista previa.
+5. En Supabase → **Authentication** → configuración de URLs: pon esa URL como **Site URL** y agrégala
+   a las **Redirect URLs**. (Con correo y contraseña no es indispensable hoy, pero lo será para invitaciones
+   y recuperación de contraseña.)
+6. Desde el celular abre la URL, ingresa y revisa que veas tus vehículos. En Chrome (Android) aparece
+   "Instalar app" / "Agregar a pantalla principal"; en iPhone, Safari → Compartir → "Agregar a inicio".
+
+Las rutas como `/vehiculos/nuevo` funcionan porque `web/wrangler.jsonc` usa `"not_found_handling": "single-page-application"`.
+Para revisar la configuración sin publicar: `npm run build` y luego `npx wrangler deploy --dry-run` dentro de `web/`.
 
 ## Hábitos que protegen el proyecto
 

@@ -3,6 +3,61 @@
 Actualizar al final de cada sesión: qué quedó hecho, qué quedó a medias y qué decisiones se tomaron.
 Es la memoria del proyecto entre sesiones.
 
+## Actualización 2026-12-05
+
+- Las 5 migraciones se aplicaron sin errores en el proyecto **de pruebas** de Supabase.
+- `web/.env` apunta a ese proyecto (clave publicable). Recorrido probado en local contra Supabase real, todo correcto:
+  ingresar → crear organización → crear vehículo → placa repetida rechazada → placa corta rechazada →
+  inactivar sin motivo rechazado.
+- PR: https://github.com/yorman-arango/ERP-FLOTA/pull/1 (borrador). `gh` instalado y con sesión iniciada.
+- Pendiente para cerrar el Módulo 0: publicar en Cloudflare (README §6) y probar desde el celular,
+  incluida la instalación como app.
+- **Decisión:** se publica como **Cloudflare Worker de archivos estáticos** en lugar de Cloudflare Pages, porque el
+  panel ya no ofrece Pages al conectar un repositorio nuevo. Mismo costo (gratis), mismo resultado.
+  Configuración en `web/wrangler.jsonc` (verificada con `wrangler deploy --dry-run`).
+- `supabase/tests/aislamiento_y_reglas.sql` pasó sin errores en Supabase. Registro público desactivado.
+  Con esto el Módulo 1 cumple "Aplicado y probado en el proyecto de pruebas de Supabase".
+
+## Estado al 2026-12-04 (Módulo 0, rama `modulo-0-esqueleto`)
+
+**Fase:** Módulo 0 con el código terminado; falta probarlo contra Supabase real y publicarlo.
+
+### Hecho
+- Proyecto `web/` (React 19 + Vite 8 + TypeScript, PWA con `vite-plugin-pwa`). Rutas: `/ingresar`,
+  `/crear-organizacion`, `/vehiculos`, `/vehiculos/nuevo` y `/vehiculos/:id`.
+- Capa de datos `web/src/lib/datos/`: sesión, organizaciones, vehículos y traducción de errores de Postgres a español.
+  ESLint (`no-restricted-imports`) impide importar Supabase fuera de ella.
+- Ingreso con correo y contraseña. Si el usuario no tiene organización, la app le pide crearla (pantalla
+  dirigida a dueños de flota; los conductores llegarán por invitación en el Módulo 1).
+- Vehículos: lista paginada de 25 en 25 con el total, crear y editar. Inactivar exige motivo y no hay borrado.
+  Solo propietario y administrador ven los botones; la base de datos lo impone igual con RLS.
+- Íconos provisionales (bus generado por `npm run iconos`), manifiesto y service worker.
+- Verificado: `tsc`, `eslint` y 10 pruebas unitarias de traducción de errores pasan; `npm run build` compila;
+  la pantalla de ingreso y la redirección sin sesión funcionan en el navegador (con un Supabase ficticio).
+
+### A medias / sin verificar
+- **No se ha probado contra un Supabase real** (ingreso, crear organización, crear o editar vehículos, mensajes
+  de placa repetida). Sigue pendiente aplicar las migraciones en el proyecto de pruebas (pasos del 2026-12-02).
+- El service worker no se pudo registrar en el navegador integrado de Claude (limitación de ese navegador;
+  el archivo se sirve bien). Hay que confirmar la instalación en el celular.
+- Cloudflare Pages: pasos escritos en `README.md` §6; falta hacerlos.
+
+### Siguiente paso
+1. Aplicar migraciones y pruebas en el Supabase de pruebas; desactivar registro público.
+2. Crear un usuario en el panel, llenar `web/.env`, `npm run dev` y recorrer: ingresar → crear organización →
+   crear vehículo → repetir placa (debe decir «Ya existe un vehículo con la placa …») → editar → inactivar sin motivo.
+3. Publicar en Cloudflare Pages (README §6) y probar desde el celular. Con eso se cierra el Módulo 0.
+
+### Decisiones tomadas
+- Ingreso con correo y contraseña; los usuarios se crean en el panel de Supabase (sin registro público).
+- Librerías: `@supabase/supabase-js`, `react-router-dom`, `vite-plugin-pwa`; en desarrollo `vitest` y ESLint.
+  Sin librería de componentes ni TanStack Query; CSS propio.
+- `tipos-bd.ts` escrito a mano (no había acceso a la CLI de Supabase). Reemplazar por `supabase gen types` cuando se pueda.
+- `.env.example` se movió a `web/` (Vite lo busca ahí).
+- Los vehículos no se borran desde la app: se inactivan con motivo.
+- La organización activa se recuerda en el dispositivo y se olvida al salir. Solo hay selector si el usuario tiene más de una.
+- `npm audit` marca 4 alertas moderadas solo en herramientas de compilación (glob/minimatch); en producción, 0.
+
 ## Estado al 2026-12-02
 
 **Fase:** diseño terminado; construcción por empezar (Módulo 0).

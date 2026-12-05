@@ -1,0 +1,67 @@
+import { useState } from 'react'
+import { Link, Outlet, useNavigate } from 'react-router-dom'
+import { traducirError } from '../lib/datos'
+import { useSesion } from '../sesion/ContextoSesion'
+
+const NOMBRE_ROL = { propietario: 'Propietario', administrador: 'Administrador', conductor: 'Conductor' } as const
+
+/** Encabezado común de las pantallas con sesión. */
+export function Marco() {
+  const { usuario, organizaciones, organizacionActiva, elegirOrganizacion, salir } = useSesion()
+  const navegar = useNavigate()
+  const [error, setError] = useState<string | null>(null)
+
+  async function alSalir() {
+    try {
+      await salir()
+      navegar('/ingresar', { replace: true })
+    } catch (e) {
+      setError(traducirError(e).message)
+    }
+  }
+
+  return (
+    <>
+      <header className="encabezado">
+        <Link to="/" className="marca">
+          Flota
+        </Link>
+        <div className="encabezado-org">
+          {organizaciones && organizaciones.length > 1 ? (
+            <select
+              aria-label="Organización"
+              value={organizacionActiva?.id}
+              onChange={(e) => {
+                elegirOrganizacion(e.target.value)
+                navegar('/vehiculos')
+              }}
+            >
+              {organizaciones.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.nombre}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <span className="org-nombre">{organizacionActiva?.nombre}</span>
+          )}
+          {organizacionActiva && <span className="rol">{NOMBRE_ROL[organizacionActiva.rol]}</span>}
+        </div>
+        <div className="encabezado-usuario">
+          <span className="correo">{usuario?.correo}</span>
+          <button className="secundario" onClick={() => void alSalir()}>
+            Salir
+          </button>
+        </div>
+      </header>
+      {error && (
+        <p className="error contenido" role="alert">
+          {error}
+        </p>
+      )}
+      <main className="contenido">
+        <Outlet />
+      </main>
+    </>
+  )
+}

@@ -1,0 +1,12 @@
+// Publicación en Cloudflare Workers como sitio estático (sin código de servidor).
+// Cloudflare compila con `npm run build` y publica la carpeta dist/.
+// Las variables VITE_* se configuran en Cloudflare como variables de COMPILACIÓN (no aquí).
+{
+  "name": "erp-flota",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Cualquier ruta desconocida (/vehiculos/nuevo, /ingresar...) abre la app y React decide qué mostrar.
+    "not_found_handling": "single-page-application"
+  }
+}

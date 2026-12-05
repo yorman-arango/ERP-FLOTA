@@ -8,7 +8,8 @@ Estado actual y siguiente paso: `docs/progreso.md` (léelo primero en cada sesi�
 
 ## Stack
 
-- Frontend: React + Vite + TypeScript, como PWA. Publicación en Cloudflare Pages.
+- Frontend: React + Vite + TypeScript, como PWA. Publicación en Cloudflare Workers como sitio estático
+  (`web/wrangler.jsonc`; el panel ya no ofrece Pages para repositorios nuevos).
 - Backend: Supabase (Postgres, Auth, Storage, Edge Functions, pg_cron).
 - Sin servidor propio. Sin Next.js. No agregar librerías grandes sin preguntar.
 
@@ -68,4 +69,22 @@ Estado actual y siguiente paso: `docs/progreso.md` (léelo primero en cada sesi�
 
 ## Comandos
 
-Se completan cuando exista el proyecto web (`web/`). Mientras tanto: ver `README.md`.
+Todos se corren dentro de `web/` (requiere `web/.env`, copia de `web/.env.example`):
+
+| Comando | Qué hace |
+|---|---|
+| `npm install` | Instala dependencias |
+| `npm run dev` | Servidor local en http://localhost:5173 |
+| `npm run lint` | ESLint; incluye la regla que impide llamar a Supabase fuera de `src/lib/datos/` |
+| `npm test` | Pruebas unitarias (Vitest) |
+| `npm run build` | Revisa tipos y compila a `web/dist/` (lo que publica Cloudflare) |
+| `npm run iconos` | Regenera los íconos PNG de la PWA |
+
+Pruebas de base de datos: `supabase/tests/` (ver `README.md`).
+
+## Estructura de `web/src/`
+
+- `lib/datos/`: **única** puerta a Supabase (sesión, organizaciones, vehículos, traducción de errores, tipos de la BD).
+  `tipos-bd.ts` está escrito a mano a partir de las migraciones: si una migración cambia una tabla usada, actualízalo en el mismo commit.
+- `sesion/`: contexto con usuario, organizaciones y organización activa.
+- `componentes/`, `paginas/`: pantallas. Nunca importan `@supabase/*` (ESLint lo bloquea).
