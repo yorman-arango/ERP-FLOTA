@@ -341,6 +341,325 @@ begin
   reset role;
 end $$;
 
+-- ---------------------------------------------------------------- 6. Vista asignacion_detalle (estado calculado)
+
+-- Una asignación que empieza en el futuro (como superusuario).
+insert into public.asignacion (organizacion_id, vehiculo_id, conductor_id, rol, fecha_inicio)
+values ('aaaaaaaa-0000-0000-0000-000000000001', 'a1000000-0000-0000-0000-000000000001',
+        'ca000000-0000-0000-0000-000000000002', 'secundario', '2099-01-01');
+
+do $$
+declare n int; v_estado text; v_placa text; v_nombre text;
+begin
+  perform set_config('request.jwt.claims',
+    json_build_object('sub', 'a0000000-0000-0000-0000-000000000001', 'role', 'authenticated')::text, true);
+  set local role authenticated;
+
+  select count(*) into n from public.asignacion_detalle;
+  perform pg_temp.ok(n = (select count(*) from public.asignacion), 'El propietario ve en la vista las mismas asignaciones que en la tabla');
+
+  select estado, placa, conductor_nombre into v_estado, v_placa, v_nombre
+  from public.asignacion_detalle
+  where vehiculo_id = 'a1000000-0000-0000-0000-000000000001' and rol = 'principal';
+  perform pg_temp.ok(v_estado = 'vigente', 'Asignación sin fecha de fin y ya iniciada: estado «vigente»');
+  perform pg_temp.ok(v_placa = 'ABC123' and v_nombre = 'Conductor Uno', 'La vista trae placa y nombre leídos por id');
+
+  select estado into v_estado from public.asignacion_detalle
+  where vehiculo_id = 'a1000000-0000-0000-0000-000000000002' and rol = 'principal' and fecha_fin = '2026-05-31';
+  perform pg_temp.ok(v_estado = 'terminada', 'Asignación con fecha de fin pasada: estado «terminada»');
+
+  select estado into v_estado from public.asignacion_detalle where fecha_inicio = '2099-01-01';
+  perform pg_temp.ok(v_estado = 'programada', 'Asignación que empieza en el futuro: estado «programada»');
+
+  reset role;
+end $$;
+
+do $$
+declare n int;
+begin
+  perform set_config('request.jwt.claims',
+    json_build_object('sub', 'c0000000-0000-0000-0000-000000000001', 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  select count(*) into n from public.asignacion_detalle;
+  perform pg_temp.ok(n = 0, 'El conductor no ve asignaciones en la vista (salario y comisión)');
+  reset role;
+
+  perform set_config('request.jwt.claims',
+    json_build_object('sub', 'b0000000-0000-0000-0000-000000000001', 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  select count(*) into n from public.asignacion_detalle;
+  perform pg_temp.ok(n = 0, 'Usuario B no ve en la vista asignaciones de la organización A');
+  reset role;
+
+  set local role anon;
+  begin
+    select count(*) into n from public.asignacion_detalle;
+    raise exception 'FALLO: un usuario anónimo pudo leer asignacion_detalle';
+  exception when insufficient_privilege then
+    perform pg_temp.ok(true, 'Un usuario anónimo no puede leer asignacion_detalle');
+  end;
+  reset role;
+end $$;
+
+-- ---------------------------------------------------------------- 7. Invitaciones y miembros
+
+-- Usuarios que llegarán por invitación. D y F con correo verificado; E sin verificar.
+insert into auth.users (id, email, email_confirmed_at) values
+  ('d0000000-0000-0000-0000-000000000001', 'admin.a@prueba.local',  now()),
+  ('e0000000-0000-0000-0000-000000000001', 'nuevo@prueba.local',    null),
+  ('f0000000-0000-0000-0000-000000000001', 'vencida@prueba.local',  now());
+
+do $$
+declare v_correo text; v_por uuid; n int; filas int;
+begin
+  perform set_config('request.jwt.claims',
+    json_build_object('sub', 'a0000000-0000-0000-0000-000000000001', 'role', 'authenticated')::text, true);
+  set local role authenticated;
+
+  insert into public.invitacion (organizacion_id, correo, rol)
+  values ('aaaaaaaa-0000-0000-0000-000000000001', '  Admin.A@Prueba.LOCAL ', 'administrador')
+  returning correo, invitado_por into v_correo, v_por;
+  perform pg_temp.ok(v_correo = 'admin.a@prueba.local', 'El correo de la invitación se guarda en minúsculas y sin espacios');
+  perform pg_temp.ok(v_por = 'a0000000-0000-0000-0000-000000000001', 'La invitación registra quién invitó');
+
+  begin
+    insert into public.invitacion (organizacion_id, correo, rol)
+    values ('aaaaaaaa-0000-0000-0000-000000000001', 'admin.a@prueba.local', 'propietario');
+    raise exception 'FALLO: se permitieron dos invitaciones pendientes para el mismo correo';
+  exception when unique_violation then
+    perform pg_temp.ok(true, 'Solo una invitación pendiente por correo en cada organización');
+  end;
+
+  begin
+    insert into public.invitacion (organizacion_id, correo, rol)
+    values ('aaaaaaaa-0000-0000-0000-000000000001', 'otro@prueba.local', 'conductor');
+    raise exception 'FALLO: se permitió invitar con rol conductor';
+  exception when check_violation then
+    perform pg_temp.ok(true, 'Por ahora no se invita con rol conductor (conductores solo como datos)');
+  end;
+
+  begin
+    insert into public.invitacion (organizacion_id, correo, rol)
+    values ('aaaaaaaa-0000-0000-0000-000000000001', 'no-es-un-correo', 'administrador');
+    raise exception 'FALLO: se aceptó un correo inválido';
+  exception when check_violation then
+    perform pg_temp.ok(true, 'La invitación exige un correo con forma válida');
+  end;
+
+  begin
+    insert into public.invitacion (organizacion_id, correo, rol)
+    values ('aaaaaaaa-0000-0000-0000-000000000001', 'cond.a@prueba.local', 'administrador');
+    raise exception 'FALLO: se invitó a alguien que ya es miembro activo';
+  exception when raise_exception then
+    perform pg_temp.ok(sqlerrm = 'invitacion_ya_es_miembro', 'No se invita a quien ya es miembro activo de la organización');
+  end;
+
+  begin
+    insert into public.invitacion (organizacion_id, correo, rol)
+    values ('bbbbbbbb-0000-0000-0000-000000000001', 'intruso@prueba.local', 'administrador');
+    raise exception 'FALLO: el usuario A pudo invitar a la organización B';
+  exception when insufficient_privilege then
+    perform pg_temp.ok(true, 'Usuario A no puede invitar a la organización B');
+  end;
+
+  -- Invitación para un correo sin verificar y otra ya vencida.
+  insert into public.invitacion (organizacion_id, correo, rol)
+  values ('aaaaaaaa-0000-0000-0000-000000000001', 'nuevo@prueba.local', 'administrador');
+  insert into public.invitacion (organizacion_id, correo, rol, vence_en)
+  values ('aaaaaaaa-0000-0000-0000-000000000001', 'vencida@prueba.local', 'administrador', now() - interval '1 day');
+
+  -- Nadie puede marcar una invitación como aceptada por su cuenta.
+  begin
+    update public.invitacion set aceptada_en = now(), usuario_id = 'a0000000-0000-0000-0000-000000000001'
+    where correo = 'nuevo@prueba.local';
+    raise exception 'FALLO: el propietario pudo marcar una invitación como aceptada';
+  exception when raise_exception then
+    perform pg_temp.ok(sqlerrm = 'invitacion_no_modificable', 'Una invitación solo se acepta con aceptar_invitaciones()');
+  end;
+
+  begin
+    update public.invitacion set rol = 'propietario' where correo = 'nuevo@prueba.local';
+    raise exception 'FALLO: se pudo cambiar el rol de una invitación ya creada';
+  exception when raise_exception then
+    perform pg_temp.ok(sqlerrm = 'invitacion_no_modificable', 'El correo y el rol de una invitación no se cambian (se anula y se crea otra)');
+  end;
+
+  begin
+    delete from public.invitacion where correo = 'nuevo@prueba.local';
+    raise exception 'FALLO: se pudo borrar una invitación';
+  exception when insufficient_privilege then
+    perform pg_temp.ok(true, 'Las invitaciones no se borran: se anulan');
+  end;
+
+  select count(*) into n from public.invitacion;
+  perform pg_temp.ok(n = 3, 'El propietario ve las invitaciones de su organización');
+
+  reset role;
+end $$;
+
+do $$
+declare n int;
+begin
+  -- Usuario B: no ve las invitaciones de A.
+  perform set_config('request.jwt.claims',
+    json_build_object('sub', 'b0000000-0000-0000-0000-000000000001', 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  select count(*) into n from public.invitacion;
+  perform pg_temp.ok(n = 0, 'Usuario B no ve invitaciones de la organización A');
+  select count(*) into n from public.miembros_organizacion('aaaaaaaa-0000-0000-0000-000000000001');
+  perform pg_temp.ok(n = 0, 'Usuario B no puede listar los miembros de la organización A');
+  reset role;
+
+  -- Conductor de A: ni ve ni crea invitaciones.
+  perform set_config('request.jwt.claims',
+    json_build_object('sub', 'c0000000-0000-0000-0000-000000000001', 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  select count(*) into n from public.invitacion;
+  perform pg_temp.ok(n = 0, 'El conductor no ve invitaciones');
+  begin
+    insert into public.invitacion (organizacion_id, correo, rol)
+    values ('aaaaaaaa-0000-0000-0000-000000000001', 'amigo@prueba.local', 'propietario');
+    raise exception 'FALLO: el conductor pudo invitar';
+  exception when insufficient_privilege then
+    perform pg_temp.ok(true, 'El conductor no puede invitar');
+  end;
+  select count(*) into n from public.miembros_organizacion('aaaaaaaa-0000-0000-0000-000000000001');
+  perform pg_temp.ok(n = 0, 'El conductor no puede listar los miembros');
+  reset role;
+
+  -- Anónimo: no acepta invitaciones.
+  set local role anon;
+  begin
+    perform public.aceptar_invitaciones();
+    raise exception 'FALLO: un anónimo pudo ejecutar aceptar_invitaciones';
+  exception when insufficient_privilege then
+    perform pg_temp.ok(true, 'Un usuario anónimo no puede aceptar invitaciones');
+  end;
+  reset role;
+end $$;
+
+do $$
+declare n int; v_rol public.rol_membresia; filas int;
+begin
+  -- D acepta: queda como administrador de A.
+  perform set_config('request.jwt.claims',
+    json_build_object('sub', 'd0000000-0000-0000-0000-000000000001', 'role', 'authenticated')::text, true);
+  set local role authenticated;
+
+  select count(*) into n from public.aceptar_invitaciones();
+  perform pg_temp.ok(n = 1, 'Al aceptar, el invitado queda vinculado a una organización');
+  select rol into v_rol from public.membresia
+  where usuario_id = 'd0000000-0000-0000-0000-000000000001' and organizacion_id = 'aaaaaaaa-0000-0000-0000-000000000001';
+  perform pg_temp.ok(v_rol = 'administrador', 'La membresía creada tiene el rol de la invitación');
+
+  select count(*) into n from public.aceptar_invitaciones();
+  perform pg_temp.ok(n = 0, 'Aceptar dos veces no crea nada nuevo');
+
+  -- Como administrador ve los miembros, pero no invita ni ve invitaciones.
+  select count(*) into n from public.miembros_organizacion('aaaaaaaa-0000-0000-0000-000000000001');
+  perform pg_temp.ok(n = 3, 'El administrador puede listar los miembros de su organización');
+  select count(*) into n from public.invitacion;
+  perform pg_temp.ok(n = 0, 'El administrador no ve invitaciones (solo el propietario)');
+  begin
+    insert into public.invitacion (organizacion_id, correo, rol)
+    values ('aaaaaaaa-0000-0000-0000-000000000001', 'socio@prueba.local', 'propietario');
+    raise exception 'FALLO: el administrador pudo invitar';
+  exception when insufficient_privilege then
+    perform pg_temp.ok(true, 'El administrador no puede invitar (RN-ACC-03)');
+  end;
+  update public.membresia set activa = false where usuario_id = 'a0000000-0000-0000-0000-000000000001';
+  get diagnostics filas = row_count;
+  perform pg_temp.ok(filas = 0, 'El administrador no puede desactivar miembros');
+  reset role;
+
+  -- E: correo sin verificar, no acepta.
+  perform set_config('request.jwt.claims',
+    json_build_object('sub', 'e0000000-0000-0000-0000-000000000001', 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  select count(*) into n from public.aceptar_invitaciones();
+  perform pg_temp.ok(n = 0, 'Una invitación no se acepta con un correo sin verificar');
+  reset role;
+
+  -- F: invitación vencida, no acepta.
+  perform set_config('request.jwt.claims',
+    json_build_object('sub', 'f0000000-0000-0000-0000-000000000001', 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  select count(*) into n from public.aceptar_invitaciones();
+  perform pg_temp.ok(n = 0, 'Una invitación vencida no se acepta');
+  select count(*) into n from public.membresia;
+  perform pg_temp.ok(n = 0, 'Quien no aceptó ninguna invitación no tiene membresías');
+  reset role;
+end $$;
+
+do $$
+declare v_por uuid; n int; v_correo text; v_total bigint;
+begin
+  perform set_config('request.jwt.claims',
+    json_build_object('sub', 'a0000000-0000-0000-0000-000000000001', 'role', 'authenticated')::text, true);
+  set local role authenticated;
+
+  -- Anular una invitación pendiente.
+  update public.invitacion set anulada_en = now() where correo = 'nuevo@prueba.local'
+  returning anulada_por into v_por;
+  perform pg_temp.ok(v_por = 'a0000000-0000-0000-0000-000000000001', 'Anular una invitación registra quién la anuló');
+
+  begin
+    update public.invitacion set vence_en = now() + interval '7 days' where correo = 'nuevo@prueba.local';
+    raise exception 'FALLO: se pudo modificar una invitación anulada';
+  exception when raise_exception then
+    perform pg_temp.ok(sqlerrm = 'invitacion_cerrada', 'Una invitación anulada o aceptada ya no cambia');
+  end;
+
+  -- Renovar una invitación vencida sí se puede.
+  update public.invitacion set vence_en = now() + interval '7 days' where correo = 'vencida@prueba.local';
+  perform pg_temp.ok(true, 'Una invitación pendiente se puede renovar');
+
+  -- Tras anular, se puede invitar de nuevo el mismo correo.
+  insert into public.invitacion (organizacion_id, correo, rol)
+  values ('aaaaaaaa-0000-0000-0000-000000000001', 'nuevo@prueba.local', 'propietario');
+  perform pg_temp.ok(true, 'Después de anular se puede volver a invitar el mismo correo');
+
+  -- Miembros con correo y total (paginación).
+  select correo, total into v_correo, v_total
+  from public.miembros_organizacion('aaaaaaaa-0000-0000-0000-000000000001', 0, 1);
+  perform pg_temp.ok(v_total = 3 and v_correo is not null, 'miembros_organizacion pagina y dice el total');
+
+  -- La organización nunca queda sin propietario.
+  begin
+    update public.membresia set activa = false
+    where usuario_id = 'a0000000-0000-0000-0000-000000000001' and organizacion_id = 'aaaaaaaa-0000-0000-0000-000000000001';
+    raise exception 'FALLO: el único propietario pudo desactivarse';
+  exception when raise_exception then
+    perform pg_temp.ok(sqlerrm = 'membresia_ultimo_propietario', 'El único propietario no puede desactivarse');
+  end;
+  begin
+    update public.membresia set rol = 'administrador'
+    where usuario_id = 'a0000000-0000-0000-0000-000000000001' and organizacion_id = 'aaaaaaaa-0000-0000-0000-000000000001';
+    raise exception 'FALLO: el único propietario pudo quitarse el rol';
+  exception when raise_exception then
+    perform pg_temp.ok(sqlerrm = 'membresia_ultimo_propietario', 'El único propietario no puede cambiarse de rol');
+  end;
+
+  -- El propietario sí puede desactivar a otro miembro.
+  update public.membresia set activa = false where usuario_id = 'd0000000-0000-0000-0000-000000000001';
+  select count(*) into n from public.membresia where usuario_id = 'd0000000-0000-0000-0000-000000000001' and activa;
+  perform pg_temp.ok(n = 0, 'El propietario puede desactivar a un administrador');
+
+  reset role;
+end $$;
+
+do $$
+declare n int;
+begin
+  -- Un miembro desactivado ya no ve datos de la organización (RN-ACC-01).
+  perform set_config('request.jwt.claims',
+    json_build_object('sub', 'd0000000-0000-0000-0000-000000000001', 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  select count(*) into n from public.vehiculo;
+  perform pg_temp.ok(n = 0, 'Un administrador desactivado no ve vehículos');
+  reset role;
+end $$;
+
 do $$ begin raise notice '=== TODAS LAS PRUEBAS PASARON ==='; end $$;
 
 rollback;
