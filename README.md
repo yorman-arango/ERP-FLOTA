@@ -119,6 +119,32 @@ de archivos estáticos** (sin código de servidor). La configuración está en `
 Las rutas como `/vehiculos/nuevo` funcionan porque `web/wrangler.jsonc` usa `"not_found_handling": "single-page-application"`.
 Para revisar la configuración sin publicar: `npm run build` y luego `npx wrangler deploy --dry-run` dentro de `web/`.
 
+## 7. Módulo 1: invitaciones (pasos en Supabase)
+
+Hazlos **en el proyecto de pruebas** y **antes** de fusionar la rama a `main`: la app nueva llama a
+`aceptar_invitaciones()` al ingresar y, sin la migración, nadie podría entrar.
+
+1. **Migraciones nuevas**, en orden, en SQL Editor (igual que en §2):
+   1. `20261209120000_asignacion_detalle.sql`
+   2. `20261209120100_invitaciones.sql`
+2. **Pruebas**: vuelve a pegar `supabase/tests/aislamiento_y_reglas.sql` completo. Deben pasar las 83 comprobaciones.
+3. **Edge Function** `invitar-usuario` (envía el correo con la `service_role`, que nunca va al navegador). Una de dos:
+   - Con la CLI, en PowerShell dentro de `erp-flota`: `npx supabase login` y luego
+     `npx supabase functions deploy invitar-usuario --project-ref <id-del-proyecto>`
+     (el id está en la URL del panel: `supabase.com/dashboard/project/<id>`).
+   - Sin CLI: panel → **Edge Functions** → crear función con el nombre exacto `invitar-usuario`, pegar
+     `supabase/functions/invitar-usuario/index.ts` y desplegar. Deja activada la verificación del JWT.
+4. **Authentication → URL Configuration**: Site URL = la URL pública; en Redirect URLs agrega
+   `https://<tu-url-publica>/definir-contrasena` y, para probar en tu computador, `http://localhost:5173/definir-contrasena`.
+5. **Authentication → Providers → Email**: sube la longitud mínima de contraseña a 8 (la app ya lo pide).
+6. **Correos**: el servidor de correo incluido en Supabase solo envía a los miembros del **equipo** del proyecto en
+   Supabase y muy pocos por hora. Sirve para probar con tu propio correo. Antes de invitar a personas reales hay que
+   configurar un SMTP propio (por ejemplo Resend) en Authentication → SMTP.
+
+Prueba de cierre del Módulo 1: como propietario, invita a un segundo correo tuyo como administrador → abre el enlace del
+correo → elige contraseña → debe entrar directo a la organización y ver vehículos, conductores y asignaciones, pero en
+Miembros no debe poder invitar ni quitar acceso.
+
 ## Hábitos que protegen el proyecto
 
 - `git push` al terminar cada tarea: es tu respaldo real.

@@ -10,7 +10,7 @@ Estado: ✅ implementada y probada · ⏳ pendiente (módulo indicado) · ❓ de
 | ID | Regla | Cómo se garantiza | Estado |
 |---|---|---|---|
 | RN-DAT-01 | Cada dato vive en un solo lugar; lo demás lo referencia por `id` | Diseño de tablas; revisión en cada PR | ✅ módulo 1 |
-| RN-DAT-02 | No se guardan valores calculados (totales, saldos, estados derivados, días restantes) | Vistas/funciones SQL; foto de totales solo al cerrar periodo | ⏳ |
+| RN-DAT-02 | No se guardan valores calculados (totales, saldos, estados derivados, días restantes) | Vistas/funciones SQL; foto de totales solo al cerrar periodo | ⏳ (✅ estado de asignación en `asignacion_detalle`) |
 | RN-DAT-03 | La placa es única por organización y siempre canónica (mayúsculas, sin espacios ni guiones) | UNIQUE + CHECK + trigger | ✅ |
 | RN-DAT-04 | La cédula del conductor es única por organización y canónica | UNIQUE + CHECK + trigger | ✅ |
 | RN-DAT-05 | Proveedor/taller: NIT único por organización. Factura: único (proveedor, número normalizado) | UNIQUE sobre valores normalizados | ⏳ módulo 3 |
@@ -37,7 +37,7 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 | ID | Regla | Cómo se garantiza | Estado |
 |---|---|---|---|
 | RN-OPE-01 | Un vehículo tiene un solo registro diario por fecha | UNIQUE (vehículo, fecha) | ⏳ módulo 2 |
-| RN-OPE-02 | Un vehículo no puede tener dos conductores principales con fechas traslapadas | Restricción de exclusión | ✅ |
+| RN-OPE-02 | Un vehículo no puede tener dos conductores principales con fechas traslapadas | Restricción de exclusión; la pantalla dice con qué asignación choca | ✅ |
 | RN-OPE-03 | Un periodo cerrado no admite escrituras (validado en la base, no en la pantalla) | Trigger | ⏳ módulo 5 |
 | RN-OPE-04 | Lo que registra un conductor queda *pendiente* hasta que propietario/administrador lo confirma; los totales financieros solo cuentan lo confirmado o lo marcan como provisional | Columna de estado + vistas | ⏳ módulo 2 · ❓ P-04 |
 | RN-OPE-05 | El ACPM del día es **la suma de las cargas de combustible**; nada lo sobrescribe. Si hay un valor digitado y otro importado que difieren, se marca *conflicto* para revisar | Vista + estado de conciliación | ⏳ módulo 2 |

@@ -21,10 +21,14 @@ Objetivo: validar herramientas y flujo de trabajo de punta a punta con lo mínim
 - [x] Migraciones: organizaciones, membresía, auditoría, vehículos, conductores, asignaciones, RLS. *(hecho, probado en Postgres local)*
 - [x] Pruebas de aislamiento y reglas. *(37 comprobaciones)*
 - [x] Aplicado y probado **en el proyecto de pruebas de Supabase** (no solo en Postgres local). *(2026-12-05)*
-- [ ] Pantallas de conductores y asignaciones (con aviso claro cuando hay traslape).
-- [ ] Alta de usuarios por invitación; registro público desactivado.
+- [ ] Pantallas de conductores y asignaciones (con aviso claro cuando hay traslape). *(código listo 2026-12-09, falta probar contra Supabase)*
+- [ ] Alta de usuarios por invitación; registro público desactivado. *(código listo 2026-12-09; faltan migraciones, Edge Function y URLs en Supabase: README §7)*
 
-**Terminado cuando:** un conductor de prueba inicia sesión y ve solo su bus, y el propietario administra todo lo demás.
+**Decisión 2026-12-09:** por ahora los conductores son **solo datos**; el propietario ingresa toda la información
+(ver `docs/04-roles-y-permisos.md`). Se confirma con el cliente antes del Módulo 2 (P-04).
+
+**Terminado cuando:** el propietario administra conductores y asignaciones (el traslape se explica con nombre y fechas),
+y un administrador invitado entra por el enlace del correo, ve la operación y no puede gestionar miembros.
 
 ## Módulo 2 · Registro diario y combustible (PWA del conductor)
 

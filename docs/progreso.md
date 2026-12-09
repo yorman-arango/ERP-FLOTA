@@ -3,6 +3,50 @@
 Actualizar al final de cada sesión: qué quedó hecho, qué quedó a medias y qué decisiones se tomaron.
 Es la memoria del proyecto entre sesiones.
 
+## Estado al 2026-12-09: Módulo 1 con el código terminado (rama `modulo-1-conductores-asignaciones`)
+
+**Fase:** código, pruebas de BD y documentos listos; falta aplicarlo en el Supabase de pruebas y probarlo de punta a punta.
+
+### Hecho
+- **Decisión del día:** los conductores son **solo datos**; el propietario ingresa toda la información.
+  Se confirma con el cliente antes del Módulo 2 (P-04). Detalle y cómo revertirlo: `docs/04-roles-y-permisos.md`.
+- Migraciones nuevas (sin tocar las aplicadas):
+  - `20261209120000_asignacion_detalle.sql`: vista con placa, conductor y estado calculado (vigente/programada/terminada).
+  - `20261209120100_invitaciones.sql`: tabla `invitacion`, `aceptar_invitaciones()`, `renovar_invitacion()`,
+    `miembros_organizacion()` paginada y la regla «siempre un propietario activo».
+- Pruebas de BD: **83 comprobaciones** (37 + 46 nuevas). Pasan en un Postgres local (PGlite, con `auth` simulado) y
+  fallan cuando se rompe a propósito una regla (vista sin `security_invoker`, política abierta, trigger quitado, CHECK quitado).
+- Edge Function `supabase/functions/invitar-usuario` (envía el correo con la `service_role`; lee la invitación con el
+  token del usuario, así que solo el propietario puede enviarla).
+- Pantallas: Conductores (lista, ficha, inactivar con motivo), Asignaciones (lista general y secciones dentro del
+  vehículo y del conductor; al traslapar dice con qué conductor y fechas choca), Miembros (invitar, reenviar, anular,
+  cambiar rol, quitar acceso), Recuperar contraseña y Definir contraseña (destino de los enlaces). Menú por rol.
+- `npm run lint`, `npm test` (25 pruebas) y `npm run build` pasan. Las pantallas públicas se revisaron en el navegador;
+  las que requieren sesión **no** se han probado contra Supabase.
+
+### A medias / sin verificar
+- Nada aplicado aún en Supabase. Pasos en `README.md` §7 (migraciones, pruebas, Edge Function, URLs, longitud de contraseña).
+- **No fusionar a `main` antes de aplicar las migraciones**: la app llama a `aceptar_invitaciones()` al ingresar.
+- El correo incluido en Supabase solo envía al equipo del proyecto: para invitar a personas reales hace falta SMTP propio.
+
+### Siguiente paso
+1. Aplicar README §7 en el Supabase de pruebas y correr las pruebas de BD allí.
+2. Recorrido: crear 2 conductores y 2 vehículos → asignar → forzar un traslape (debe nombrar al otro conductor) →
+   terminar una asignación con fecha de fin → invitar un segundo correo tuyo como administrador → entrar por el enlace.
+3. Si todo va bien: PR, vista previa en Cloudflare, fusionar y marcar el Módulo 1 terminado.
+4. Preguntar al cliente P-04 (quién registra la operación diaria) y P-05 antes del Módulo 2.
+
+### Decisiones
+- Solo se invita como propietario o administrador (`invitacion_rol_permitido`); ampliar a conductor es una migración nueva.
+- Las invitaciones vencen a los 7 días (`invitacion_vigencia()`), se anulan en lugar de borrarse y se aceptan solo
+  con correo verificado. Si la persona ya tenía cuenta, no se envía correo: queda vinculada al ingresar.
+- Quitar acceso = `membresia.activa = false`. La base impide dejar la organización sin propietario.
+- El estado de una asignación no se guarda: lo calcula la vista con `hoy(org)` (RN-DAT-02, RN-TIE-06).
+- Terminar una asignación es ponerle fecha de fin (y motivo opcional); no hay borrado desde la app.
+- **P-05 no se implementó** (un conductor en dos buses a la vez): sigue abierta para el cliente. Además, las pruebas
+  actuales tienen a un conductor como principal en un bus y relevo en otro, que podría ser un caso real.
+- No se agregaron librerías. El Postgres local de prueba (PGlite) se usó fuera del repositorio.
+
 ## Estado al 2026-12-05: **Módulo 0 terminado** ✅
 
 **Fase:** Módulo 0 cerrado. Siguiente: Módulo 1 (pantallas de conductores y asignaciones, alta por invitación).
