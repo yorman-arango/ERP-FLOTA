@@ -30,6 +30,36 @@ const MENSAJES_RESTRICCION: Record<string, (detalle: string | undefined) => stri
   vehiculo_placa_canonica: () => 'La placa debe tener al menos 5 letras o números.',
   vehiculo_inactivo_requiere_motivo: () => 'Indica por qué se inactiva el vehículo.',
   organizacion_nombre_check: () => 'Escribe el nombre de la organización.',
+
+  conductor_cedula_unica: (detalle) => {
+    const cedula = detalle?.match(/\(organizacion_id, cedula\)=\([^,]+, ([^)]+)\)/)?.[1]
+    return cedula
+      ? `Ya existe un conductor con la cédula ${cedula}.`
+      : 'Ya existe un conductor con esa cédula.'
+  },
+  conductor_cedula_canonica: () => 'Escribe la cédula (solo números y letras).',
+  conductor_nombre_check: () => 'Escribe el nombre del conductor.',
+  conductor_inactivo_requiere_motivo: () => 'Indica por qué se inactiva el conductor.',
+
+  asignacion_sin_traslape_vehiculo: () =>
+    'Ese vehículo ya tiene un conductor con ese rol en esas fechas. Termina esa asignación antes o cambia las fechas.',
+  asignacion_fechas_validas: () => 'La fecha de fin no puede ser anterior a la fecha de inicio.',
+  asignacion_salario_mensual_check: () => 'El salario no puede ser negativo.',
+  asignacion_comision_por_pasajero_check: () => 'La comisión no puede ser negativa.',
+  asignacion_vehiculo_fk: () => 'El vehículo elegido no existe en esta organización.',
+  asignacion_conductor_fk: () => 'El conductor elegido no existe en esta organización.',
+
+  invitacion_pendiente_unica: () => 'Ya hay una invitación pendiente para ese correo. Puedes reenviarla o anularla.',
+  invitacion_correo_canonico: () => 'Escribe un correo válido.',
+  invitacion_rol_permitido: () => 'Por ahora solo se puede invitar como propietario o administrador.',
+}
+
+// Reglas que la base lanza con errcode P0001 y una clave fija como mensaje.
+const MENSAJES_REGLA: Record<string, string> = {
+  invitacion_ya_es_miembro: 'Esa persona ya es miembro activo de la organización.',
+  invitacion_no_modificable: 'Una invitación no se puede cambiar: anúlala y crea otra.',
+  invitacion_cerrada: 'Esa invitación ya fue aceptada o anulada.',
+  membresia_ultimo_propietario: 'La organización debe tener al menos un propietario activo.',
 }
 
 const MENSAJES_AUTH: Record<string, string> = {
@@ -37,10 +67,16 @@ const MENSAJES_AUTH: Record<string, string> = {
   email_not_confirmed: 'Tu correo todavía no está confirmado. Revisa tu bandeja de entrada.',
   user_banned: 'Tu usuario está bloqueado. Habla con el propietario de la organización.',
   over_request_rate_limit: 'Demasiados intentos. Espera unos minutos y vuelve a intentar.',
+  over_email_send_rate_limit: 'Se enviaron demasiados correos. Espera unos minutos y vuelve a intentar.',
+  weak_password: 'La contraseña es muy débil. Usa al menos 8 caracteres, con letras y números.',
+  same_password: 'La contraseña nueva debe ser distinta de la anterior.',
+  session_not_found: 'El enlace venció o ya se usó. Pide uno nuevo.',
 }
 
-function restriccionDe(error: ErrorCrudo): string | undefined {
-  return error.message?.match(/constraint "([^"]+)"/)?.[1]
+/** Nombre de la restricción de Postgres que causó el error, si la hay. */
+export function restriccionDe(error: unknown): string | undefined {
+  const mensaje = (typeof error === 'object' && error !== null ? (error as ErrorCrudo).message : undefined) ?? ''
+  return mensaje.match(/constraint "([^"]+)"/)?.[1]
 }
 
 export function traducirError(error: unknown): ErrorDeDatos {
@@ -60,7 +96,15 @@ export function traducirError(error: unknown): ErrorDeDatos {
     return new ErrorDeDatos(MENSAJES_RESTRICCION[restriccion](e.details ?? undefined), codigo)
   }
 
+  if (codigo === 'P0001' && e.message && MENSAJES_REGLA[e.message]) {
+    return new ErrorDeDatos(MENSAJES_REGLA[e.message], codigo)
+  }
+
   switch (codigo) {
+    case '23P01':
+      return new ErrorDeDatos('Las fechas se cruzan con otro registro.', codigo)
+    case '23503':
+      return new ErrorDeDatos('Uno de los datos elegidos no existe o pertenece a otra organización.', codigo)
     case '23505':
       return new ErrorDeDatos('Ese registro ya existe.', codigo)
     case '23514':

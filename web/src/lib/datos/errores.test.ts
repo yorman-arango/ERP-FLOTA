@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ErrorDeDatos, traducirError } from './errores'
+import { ErrorDeDatos, restriccionDe, traducirError } from './errores'
 
 // Mensajes reales de Postgres/PostgREST, copiados con su forma exacta.
 describe('traducirError', () => {
@@ -65,5 +65,77 @@ describe('traducirError', () => {
   it('un ErrorDeDatos pasa sin cambios', () => {
     const original = new ErrorDeDatos('ya traducido', 'x')
     expect(traducirError(original)).toBe(original)
+  })
+
+  it('cédula repetida: nombra la cédula (RN-DAT-04)', () => {
+    const e = traducirError({
+      code: '23505',
+      message: 'duplicate key value violates unique constraint "conductor_cedula_unica"',
+      details: 'Key (organizacion_id, cedula)=(6f1c2b0e-0000-4000-8000-000000000001, 1001) already exists.',
+    })
+    expect(e.message).toBe('Ya existe un conductor con la cédula 1001.')
+  })
+
+  it('conductor inactivo sin motivo', () => {
+    const e = traducirError({
+      code: '23514',
+      message: 'new row for relation "conductor" violates check constraint "conductor_inactivo_requiere_motivo"',
+    })
+    expect(e.message).toBe('Indica por qué se inactiva el conductor.')
+  })
+
+  it('traslape de asignaciones (RN-OPE-02)', () => {
+    const e = traducirError({
+      code: '23P01',
+      message: 'conflicting key value violates exclusion constraint "asignacion_sin_traslape_vehiculo"',
+    })
+    expect(e.message).toMatch(/^Ese vehículo ya tiene un conductor con ese rol en esas fechas/)
+    expect(e.codigo).toBe('23P01')
+  })
+
+  it('fecha de fin anterior a la de inicio', () => {
+    const e = traducirError({
+      code: '23514',
+      message: 'new row for relation "asignacion" violates check constraint "asignacion_fechas_validas"',
+    })
+    expect(e.message).toBe('La fecha de fin no puede ser anterior a la fecha de inicio.')
+  })
+
+  it('invitación pendiente repetida', () => {
+    const e = traducirError({
+      code: '23505',
+      message: 'duplicate key value violates unique constraint "invitacion_pendiente_unica"',
+    })
+    expect(e.message).toMatch(/^Ya hay una invitación pendiente para ese correo/)
+  })
+
+  it('reglas lanzadas por la base con P0001', () => {
+    expect(traducirError({ code: 'P0001', message: 'invitacion_ya_es_miembro' }).message).toBe(
+      'Esa persona ya es miembro activo de la organización.',
+    )
+    expect(traducirError({ code: 'P0001', message: 'membresia_ultimo_propietario' }).message).toBe(
+      'La organización debe tener al menos un propietario activo.',
+    )
+  })
+
+  it('P0001 desconocido: mensaje genérico, nunca el texto técnico', () => {
+    expect(traducirError({ code: 'P0001', message: 'algo_interno' }).message).toBe(
+      'Ocurrió un error inesperado. Intenta de nuevo.',
+    )
+  })
+
+  it('contraseña débil (Supabase Auth)', () => {
+    expect(traducirError({ code: 'weak_password', message: 'Password should be at least 6 characters' }).message).toMatch(
+      /^La contraseña es muy débil/,
+    )
+  })
+})
+
+describe('restriccionDe', () => {
+  it('extrae el nombre de la restricción', () => {
+    expect(
+      restriccionDe({ message: 'conflicting key value violates exclusion constraint "asignacion_sin_traslape_vehiculo"' }),
+    ).toBe('asignacion_sin_traslape_vehiculo')
+    expect(restriccionDe(null)).toBeUndefined()
   })
 })
