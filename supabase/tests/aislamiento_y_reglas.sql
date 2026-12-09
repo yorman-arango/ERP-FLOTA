@@ -467,6 +467,9 @@ begin
   values ('aaaaaaaa-0000-0000-0000-000000000001', 'nuevo@prueba.local', 'administrador');
   insert into public.invitacion (organizacion_id, correo, rol, vence_en)
   values ('aaaaaaaa-0000-0000-0000-000000000001', 'vencida@prueba.local', 'administrador', now() - interval '1 day');
+  -- Se guarda el id para que otros usuarios intenten tocarla más abajo.
+  perform set_config('pruebas.inv_nuevo',
+    (select id::text from public.invitacion where correo = 'nuevo@prueba.local'), false);
 
   -- Nadie puede marcar una invitación como aceptada por su cuenta.
   begin
@@ -508,6 +511,9 @@ begin
   perform pg_temp.ok(n = 0, 'Usuario B no ve invitaciones de la organización A');
   select count(*) into n from public.miembros_organizacion('aaaaaaaa-0000-0000-0000-000000000001');
   perform pg_temp.ok(n = 0, 'Usuario B no puede listar los miembros de la organización A');
+  perform pg_temp.ok(
+    public.renovar_invitacion(current_setting('pruebas.inv_nuevo')::uuid) is null,
+    'Usuario B no puede renovar invitaciones de la organización A');
   reset role;
 
   -- Conductor de A: ni ve ni crea invitaciones.
@@ -611,8 +617,12 @@ begin
   end;
 
   -- Renovar una invitación vencida sí se puede.
-  update public.invitacion set vence_en = now() + interval '7 days' where correo = 'vencida@prueba.local';
-  perform pg_temp.ok(true, 'Una invitación pendiente se puede renovar');
+  perform pg_temp.ok(
+    public.renovar_invitacion((select id from public.invitacion where correo = 'vencida@prueba.local')) is not null,
+    'El propietario puede renovar una invitación pendiente');
+  perform pg_temp.ok(
+    (select vence_en > now() from public.invitacion where correo = 'vencida@prueba.local'),
+    'Al renovar, la invitación vencida vuelve a estar vigente');
 
   -- Tras anular, se puede invitar de nuevo el mismo correo.
   insert into public.invitacion (organizacion_id, correo, rol)

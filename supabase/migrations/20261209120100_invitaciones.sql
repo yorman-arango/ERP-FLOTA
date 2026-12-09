@@ -17,6 +17,13 @@
 
 -- ---------------------------------------------------------------- tabla
 
+-- Cuánto dura una invitación antes de vencer. Una sola definición (la usan el valor por defecto y renovar).
+create or replace function public.invitacion_vigencia()
+returns interval
+language sql
+immutable
+as $$ select interval '7 days' $$;
+
 create table public.invitacion (
   id               uuid primary key default gen_random_uuid(),
   organizacion_id  uuid not null references public.organizacion (id) on delete cascade,
@@ -25,7 +32,7 @@ create table public.invitacion (
   -- invitado_por, usuario_id y anulada_por no llevan FK a auth.users (igual que asignacion.creado_por):
   -- así borrar un usuario de Auth no choca con la regla de que una invitación cerrada no cambia.
   invitado_por     uuid,
-  vence_en         timestamptz not null default now() + interval '7 days',
+  vence_en         timestamptz not null default now() + public.invitacion_vigencia(),
   -- Aceptación: la llena solo aceptar_invitaciones().
   aceptada_en      timestamptz,
   usuario_id       uuid,
@@ -104,7 +111,9 @@ begin
     raise exception 'invitacion_no_modificable' using errcode = 'P0001';
   end if;
 
+  -- Al anular se usa la hora del servidor, no la del dispositivo.
   if new.anulada_en is not null then
+    new.anulada_en  := now();
     new.anulada_por := coalesce(new.anulada_por, (select auth.uid()));
   end if;
 
@@ -233,6 +242,22 @@ as $$
   limit least(greatest(p_limite, 1), 100);
 $$;
 
+-- Renueva el vencimiento de una invitación pendiente (al reenviarla). Corre con los permisos de quien
+-- la llama: la RLS deja hacerlo solo al propietario. Devuelve null si no pudo (sin permiso o no existe).
+create or replace function public.renovar_invitacion(p_id uuid)
+returns uuid
+language sql
+security invoker
+set search_path = ''
+as $$
+  update public.invitacion
+  set vence_en = now() + public.invitacion_vigencia()
+  where id = p_id
+  returning id;
+$$;
+
+revoke all on function public.renovar_invitacion(uuid)                  from public, anon;
+grant execute on function public.renovar_invitacion(uuid)               to authenticated;
 revoke all on function public.aceptar_invitaciones()                    from public, anon;
 revoke all on function public.miembros_organizacion(uuid, int, int)     from public, anon;
 grant execute on function public.aceptar_invitaciones()                 to authenticated;
