@@ -37,6 +37,22 @@ con roles distintos. Las políticas RLS usan `tiene_rol(org, roles)`; la interfa
   cédula + PIN. Pendiente definir el mecanismo (P-06).
 - **RN-ACC-06** El registro público de usuarios debe estar **desactivado** en Supabase Auth; los usuarios se crean por invitación.
   Mientras no esté desactivado, cualquiera podría crear una cuenta y llamar a `crear_organizacion`.
+- **RN-ACC-07** Invitación: solo el propietario invita, renueva o anula. Una sola invitación pendiente por correo y
+  organización; no se invita a quien ya es miembro activo; vence a los 7 días (`invitacion_vigencia()`); no se borra, se anula.
+  Se acepta solo con `aceptar_invitaciones()`, con el **correo verificado** del usuario. ✅ probado
+- **RN-ACC-08** Una organización nunca queda sin propietario activo (no se puede desactivar, quitar el rol ni borrar al último). ✅ probado
+- **RN-ACC-09** Quitar acceso a un miembro es desactivar su membresía (`activa = false`), no borrarla. ✅ probado
+
+## Decisión 2026-12-09: conductores solo como datos
+
+Por ahora **el propietario (o el administrador) registra toda la información**. Los conductores existen como ficha
+(`conductor`) y asignación (`asignacion`), pero **no reciben acceso**: la invitación solo admite los roles propietario y
+administrador (`invitacion_rol_permitido`). Lo ya construido para el rol conductor (RLS de mínimo privilegio,
+`mis_vehiculos_asignados()`) se queda y sigue probado, sin usarse.
+
+Si el cliente decide que los conductores registren la operación diaria (P-04), el cambio es pequeño: una migración que
+amplía `invitacion_rol_permitido`, enlazar la invitación con la ficha del conductor (`conductor.usuario_id`) y resolver P-06
+(acceso sin correo). Se activaría por organización, de modo que puedan convivir las dos formas de trabajar.
 
 ## Futuro: superadmin de plataforma
 

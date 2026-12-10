@@ -24,6 +24,20 @@ export async function salir(): Promise<void> {
   if (error) throw traducirError(error)
 }
 
+/** Envía el correo para elegir una contraseña nueva. El enlace lleva a /definir-contrasena. */
+export async function pedirRecuperacion(correo: string): Promise<void> {
+  const { error } = await supabase.auth.resetPasswordForEmail(correo.trim(), {
+    redirectTo: `${window.location.origin}/definir-contrasena`,
+  })
+  if (error) throw traducirError(error)
+}
+
+/** Cambia la contraseña del usuario con sesión (la abre el enlace de invitación o de recuperación). */
+export async function definirContrasena(clave: string): Promise<void> {
+  const { error } = await supabase.auth.updateUser({ password: clave })
+  if (error) throw traducirError(error)
+}
+
 /** Avisa cada vez que cambia la sesión (ingreso, salida, sesión vencida). Devuelve la función para dejar de escuchar. */
 export function escucharSesion(alCambiar: (usuario: Usuario | null) => void): () => void {
   const { data } = supabase.auth.onAuthStateChange((_evento, sesion) => alCambiar(aUsuario(sesion?.user)))

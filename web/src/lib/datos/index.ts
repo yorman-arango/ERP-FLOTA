@@ -1,6 +1,15 @@
 // Capa de acceso a datos: único punto de contacto entre las pantallas y Supabase.
 export { ErrorDeDatos, traducirError } from './errores'
-export { usuarioActual, ingresar, salir, escucharSesion, type Usuario } from './sesion'
+export { TAMANO_PAGINA, type Pagina } from './comun'
+export {
+  usuarioActual,
+  ingresar,
+  salir,
+  escucharSesion,
+  pedirRecuperacion,
+  definirContrasena,
+  type Usuario,
+} from './sesion'
 export {
   misOrganizaciones,
   crearOrganizacion,
@@ -13,9 +22,42 @@ export {
   obtenerVehiculo,
   crearVehiculo,
   actualizarVehiculo,
-  TAMANO_PAGINA,
+  opcionesVehiculos,
   type Vehiculo,
   type DatosVehiculo,
-  type Pagina,
+  type OpcionVehiculo,
 } from './vehiculos'
-export type { RolMembresia } from './tipos-bd'
+export {
+  listarConductores,
+  obtenerConductor,
+  crearConductor,
+  actualizarConductor,
+  opcionesConductores,
+  type Conductor,
+  type DatosConductor,
+  type OpcionConductor,
+} from './conductores'
+export {
+  listarAsignaciones,
+  obtenerAsignacion,
+  crearAsignacion,
+  actualizarAsignacion,
+  type Asignacion,
+  type DatosAsignacion,
+  type FiltroAsignaciones,
+} from './asignaciones'
+export {
+  listarMiembros,
+  cambiarRolMiembro,
+  cambiarEstadoMiembro,
+  listarInvitacionesPendientes,
+  invitar,
+  reenviarInvitacion,
+  anularInvitacion,
+  aceptarInvitaciones,
+  type Miembro,
+  type InvitacionPendiente,
+  type RolInvitable,
+  type EnvioInvitacion,
+} from './miembros'
+export type { RolMembresia, RolAsignacion, EstadoAsignacion } from './tipos-bd'

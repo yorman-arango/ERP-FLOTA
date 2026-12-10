@@ -10,6 +10,7 @@ import {
 } from '../../lib/datos'
 import { puedeAdministrar, useSesion } from '../../sesion/ContextoSesion'
 import { Cargando } from '../../componentes/Cargando'
+import { TablaAsignaciones } from '../asignaciones/TablaAsignaciones'
 
 const VACIO: DatosVehiculo = {
   placa: '',
@@ -67,7 +68,28 @@ function CargarYEditar({ id, organizacionId }: { id: string; organizacionId: str
         <Link to="/vehiculos">Volver a vehículos</Link>
       </section>
     )
-  return <Editor key={id} id={id} organizacionId={organizacionId} inicial={aFormulario(estado.vehiculo!)} />
+  return (
+    <>
+      <Editor key={id} id={id} organizacionId={organizacionId} inicial={aFormulario(estado.vehiculo!)} />
+      <section className="seccion">
+        <div className="titulo-seccion">
+          <h2>Conductores</h2>
+          <Link
+            className="boton secundario"
+            to={`/asignaciones/nueva?vehiculo=${id}&volver=${encodeURIComponent(`/vehiculos/${id}`)}`}
+          >
+            Asignar conductor
+          </Link>
+        </div>
+        <TablaAsignaciones
+          organizacionId={organizacionId}
+          filtro={{ vehiculoId: id }}
+          mostrar="conductor"
+          volver={`/vehiculos/${id}`}
+        />
+      </section>
+    </>
+  )
 }
 
 function Editor({ id, organizacionId, inicial }: { id?: string; organizacionId: string; inicial: DatosVehiculo }) {

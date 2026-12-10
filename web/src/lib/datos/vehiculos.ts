@@ -1,5 +1,6 @@
 import { supabase } from '../supabase'
 import { ErrorDeDatos, traducirError } from './errores'
+import { rangoDePagina, textoONulo, traerTodo, TAMANO_PAGINA, type Pagina } from './comun'
 import type { FilaVehiculo } from './tipos-bd'
 
 export type Vehiculo = Pick<
@@ -18,16 +19,7 @@ export type DatosVehiculo = {
   motivo_inactivacion: string
 }
 
-export type Pagina<T> = { filas: T[]; total: number; pagina: number; tamano: number }
-
-export const TAMANO_PAGINA = 25
-
 const COLUMNAS = 'id, placa, movil, nombre, numero_ruta, color, activo, motivo_inactivacion'
-
-function textoONulo(valor: string): string | null {
-  const limpio = valor.trim()
-  return limpio === '' ? null : limpio
-}
 
 // La placa se envía tal cual la escribió el usuario: la base la normaliza (RN-DAT-03).
 function aFila(datos: DatosVehiculo) {
@@ -48,13 +40,13 @@ export async function listarVehiculos(
   pagina: number,
   tamano: number = TAMANO_PAGINA,
 ): Promise<Pagina<Vehiculo>> {
-  const desde = (pagina - 1) * tamano
+  const [desde, hasta] = rangoDePagina(pagina, tamano)
   const { data, error, count } = await supabase
     .from('vehiculo')
     .select(COLUMNAS, { count: 'exact' })
     .eq('organizacion_id', organizacionId)
     .order('placa')
-    .range(desde, desde + tamano - 1)
+    .range(desde, hasta)
 
   // PGRST103: la página pedida está más allá del final (por ejemplo, después de borrar filas).
   if (error?.code === 'PGRST103') return { filas: [], total: count ?? 0, pagina, tamano }
@@ -85,4 +77,20 @@ export async function actualizarVehiculo(id: string, datos: DatosVehiculo): Prom
   if (error) throw traducirError(error)
   if (!data) throw new ErrorDeDatos('No se pudo guardar: el vehículo no existe o no tienes permiso para editarlo.', '42501')
   return data
+}
+
+export type OpcionVehiculo = Pick<FilaVehiculo, 'id' | 'placa' | 'movil' | 'activo'>
+
+/** Todos los vehículos de la organización (para selectores), ordenados por placa. */
+export async function opcionesVehiculos(organizacionId: string): Promise<OpcionVehiculo[]> {
+  return traerTodo(async (desde, hasta) => {
+    const { data, error, count } = await supabase
+      .from('vehiculo')
+      .select('id, placa, movil, activo', { count: 'exact' })
+      .eq('organizacion_id', organizacionId)
+      .order('placa')
+      .range(desde, hasta)
+    if (error) throw traducirError(error)
+    return { filas: data, total: count ?? data.length }
+  })
 }

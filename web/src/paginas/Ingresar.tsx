@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ingresar, traducirError } from '../lib/datos'
 import { useSesion } from '../sesion/ContextoSesion'
 import { Cargando } from '../componentes/Cargando'
@@ -63,6 +63,7 @@ export function Ingresar() {
         <button type="submit" disabled={enviando}>
           {enviando ? 'Ingresando…' : 'Ingresar'}
         </button>
+        <Link to="/recuperar-contrasena">¿Olvidaste tu contraseña?</Link>
       </form>
     </main>
   )

@@ -4,8 +4,15 @@ import { RutaProtegida } from './componentes/RutaProtegida'
 import { Marco } from './componentes/Marco'
 import { Ingresar } from './paginas/Ingresar'
 import { CrearOrganizacion } from './paginas/CrearOrganizacion'
+import { RecuperarContrasena } from './paginas/cuenta/RecuperarContrasena'
+import { DefinirContrasena } from './paginas/cuenta/DefinirContrasena'
 import { ListaVehiculos } from './paginas/vehiculos/ListaVehiculos'
 import { FormularioVehiculo } from './paginas/vehiculos/FormularioVehiculo'
+import { ListaConductores } from './paginas/conductores/ListaConductores'
+import { FormularioConductor } from './paginas/conductores/FormularioConductor'
+import { ListaAsignaciones } from './paginas/asignaciones/ListaAsignaciones'
+import { FormularioAsignacion } from './paginas/asignaciones/FormularioAsignacion'
+import { Miembros } from './paginas/miembros/Miembros'
 
 export function App() {
   return (
@@ -13,6 +20,9 @@ export function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/ingresar" element={<Ingresar />} />
+          <Route path="/recuperar-contrasena" element={<RecuperarContrasena />} />
+          {/* Destino de los enlaces de invitación y recuperación: maneja la sesión por su cuenta. */}
+          <Route path="/definir-contrasena" element={<DefinirContrasena />} />
 
           <Route element={<RutaProtegida exigirOrganizacion={false} />}>
             <Route path="/crear-organizacion" element={<CrearOrganizacion />} />
@@ -24,6 +34,13 @@ export function App() {
               <Route path="/vehiculos" element={<ListaVehiculos />} />
               <Route path="/vehiculos/nuevo" element={<FormularioVehiculo />} />
               <Route path="/vehiculos/:id" element={<FormularioVehiculo />} />
+              <Route path="/conductores" element={<ListaConductores />} />
+              <Route path="/conductores/nuevo" element={<FormularioConductor />} />
+              <Route path="/conductores/:id" element={<FormularioConductor />} />
+              <Route path="/asignaciones" element={<ListaAsignaciones />} />
+              <Route path="/asignaciones/nueva" element={<FormularioAsignacion />} />
+              <Route path="/asignaciones/:id" element={<FormularioAsignacion />} />
+              <Route path="/miembros" element={<Miembros />} />
             </Route>
           </Route>
 

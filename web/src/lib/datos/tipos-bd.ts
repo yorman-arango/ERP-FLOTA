@@ -6,6 +6,8 @@
 // Si una migración cambia una de estas tablas, este archivo debe cambiar en el mismo commit.
 
 export type RolMembresia = 'propietario' | 'administrador' | 'conductor'
+export type RolAsignacion = 'principal' | 'secundario'
+export type EstadoAsignacion = 'vigente' | 'programada' | 'terminada'
 
 type Marcas = { created_at: string; updated_at: string }
 
@@ -85,10 +87,151 @@ export type Database = {
         }
         Relationships: []
       }
+      conductor: {
+        Row: {
+          id: string
+          organizacion_id: string
+          usuario_id: string | null
+          nombre: string
+          cedula: string
+          telefono: string | null
+          fecha_ingreso: string | null
+          eps: string | null
+          arl: string | null
+          caja_compensacion: string | null
+          activo: boolean
+          motivo_inactivacion: string | null
+        } & Marcas
+        Insert: {
+          organizacion_id: string
+          nombre: string
+          cedula: string
+          telefono?: string | null
+          fecha_ingreso?: string | null
+          eps?: string | null
+          arl?: string | null
+          caja_compensacion?: string | null
+          activo?: boolean
+          motivo_inactivacion?: string | null
+        }
+        Update: {
+          nombre?: string
+          cedula?: string
+          telefono?: string | null
+          fecha_ingreso?: string | null
+          eps?: string | null
+          arl?: string | null
+          caja_compensacion?: string | null
+          activo?: boolean
+          motivo_inactivacion?: string | null
+        }
+        Relationships: []
+      }
+      asignacion: {
+        Row: {
+          id: string
+          organizacion_id: string
+          vehiculo_id: string
+          conductor_id: string
+          rol: RolAsignacion
+          fecha_inicio: string
+          fecha_fin: string | null
+          motivo_fin: string | null
+          salario_mensual: number | null
+          comision_por_pasajero: number | null
+          comision_tramos: unknown
+          observaciones: string | null
+          soporte_path: string | null
+          creado_por: string | null
+        } & Marcas
+        Insert: {
+          organizacion_id: string
+          vehiculo_id: string
+          conductor_id: string
+          rol?: RolAsignacion
+          fecha_inicio: string
+          fecha_fin?: string | null
+          motivo_fin?: string | null
+          salario_mensual?: number | null
+          comision_por_pasajero?: number | null
+          observaciones?: string | null
+        }
+        Update: {
+          vehiculo_id?: string
+          conductor_id?: string
+          rol?: RolAsignacion
+          fecha_inicio?: string
+          fecha_fin?: string | null
+          motivo_fin?: string | null
+          salario_mensual?: number | null
+          comision_por_pasajero?: number | null
+          observaciones?: string | null
+        }
+        Relationships: []
+      }
+      invitacion: {
+        Row: {
+          id: string
+          organizacion_id: string
+          correo: string
+          rol: RolMembresia
+          invitado_por: string | null
+          vence_en: string
+          aceptada_en: string | null
+          usuario_id: string | null
+          anulada_en: string | null
+          anulada_por: string | null
+        } & Marcas
+        Insert: {
+          organizacion_id: string
+          correo: string
+          rol: RolMembresia
+        }
+        // anulada_en: la base pone la hora del servidor; basta con enviar un valor no nulo.
+        Update: { anulada_en?: string }
+        Relationships: []
+      }
     }
-    Views: Record<string, never>
+    Views: {
+      asignacion_detalle: {
+        Row: {
+          id: string
+          organizacion_id: string
+          vehiculo_id: string
+          conductor_id: string
+          rol: RolAsignacion
+          fecha_inicio: string
+          fecha_fin: string | null
+          motivo_fin: string | null
+          salario_mensual: number | null
+          comision_por_pasajero: number | null
+          observaciones: string | null
+          placa: string
+          movil: string | null
+          conductor_nombre: string
+          conductor_cedula: string
+          estado: EstadoAsignacion
+        }
+        Relationships: []
+      }
+    }
     Functions: {
       crear_organizacion: { Args: { p_nombre: string }; Returns: string }
+      aceptar_invitaciones: { Args: Record<string, never>; Returns: string[] }
+      renovar_invitacion: { Args: { p_id: string }; Returns: string | null }
+      miembros_organizacion: {
+        Args: { p_org: string; p_desde?: number; p_limite?: number }
+        Returns: {
+          membresia_id: string
+          usuario_id: string
+          nombre: string | null
+          correo: string
+          rol: RolMembresia
+          activa: boolean
+          desde: string
+          total: number
+        }[]
+      }
     }
     Enums: { rol_membresia: RolMembresia }
     CompositeTypes: Record<string, never>
@@ -96,3 +239,6 @@ export type Database = {
 }
 
 export type FilaVehiculo = Database['public']['Tables']['vehiculo']['Row']
+export type FilaConductor = Database['public']['Tables']['conductor']['Row']
+export type FilaAsignacionDetalle = Database['public']['Views']['asignacion_detalle']['Row']
+export type FilaInvitacion = Database['public']['Tables']['invitacion']['Row']
