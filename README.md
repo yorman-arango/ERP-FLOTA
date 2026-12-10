@@ -132,8 +132,10 @@ Hazlos **en el proyecto de pruebas** y **antes** de fusionar la rama a `main`: l
    - Con la CLI, en PowerShell dentro de `erp-flota`: `npx supabase login` y luego
      `npx supabase functions deploy invitar-usuario --project-ref <id-del-proyecto>`
      (el id está en la URL del panel: `supabase.com/dashboard/project/<id>`).
-   - Sin CLI: panel → **Edge Functions** → crear función con el nombre exacto `invitar-usuario`, pegar
-     `supabase/functions/invitar-usuario/index.ts` y desplegar. Deja activada la verificación del JWT.
+   - Sin CLI: panel → **Edge Functions** → crear función escribiendo el nombre exacto `invitar-usuario` **al crearla**
+     (cambiarlo después en Settings no cambia su dirección), pegar `supabase/functions/invitar-usuario/index.ts` y desplegar.
+   - En **Settings** de la función, **apaga** «Verify JWT with legacy secret»: con las claves nuevas de Supabase rechaza
+     sesiones válidas. La función valida al usuario por su cuenta (lee la invitación con su sesión y RLS).
 4. **Authentication → URL Configuration**: Site URL = la URL pública; en Redirect URLs agrega
    `https://<tu-url-publica>/definir-contrasena` y, para probar en tu computador, `http://localhost:5173/definir-contrasena`.
 5. **Authentication → Providers → Email**: sube la longitud mínima de contraseña a 8 (la app ya lo pide).

@@ -9,7 +9,9 @@
 //   - La service_role solo se usa para enviar el correo; nunca para leer o escribir tablas.
 //   - redirigir_a solo se acepta si Supabase lo tiene en Auth → URL Configuration → Redirect URLs.
 //
-// Variables: SUPABASE_URL, SUPABASE_ANON_KEY y SUPABASE_SERVICE_ROLE_KEY las pone Supabase solo.
+// Variables: las pone Supabase solo (SUPABASE_URL y las claves antiguas o nuevas, ver clave()).
+// En Settings de la función, «Verify JWT with legacy secret» va APAGADO: la función valida al usuario por su
+// cuenta (lee la invitación con su token y RLS), y con las claves nuevas esa verificación rechaza sesiones válidas.
 //
 // Publicar:  npx supabase functions deploy invitar-usuario --project-ref <id-del-proyecto>
 // (o pegar este archivo en el panel: Edge Functions → Deploy a new function → nombre «invitar-usuario»).
@@ -27,6 +29,21 @@ function responder(estado: number, cuerpo: Record<string, unknown>): Response {
     status: estado,
     headers: { ...CORS, 'Content-Type': 'application/json' },
   })
+}
+
+// Supabase entrega las claves con nombres distintos según el proyecto: las antiguas (anon / service_role)
+// como texto, y las nuevas (publishable / secret) como un JSON {"default": "sb_..."}. Se acepta cualquiera.
+function clave(antigua: string, nueva: string): string | undefined {
+  const valorAntiguo = Deno.env.get(antigua)
+  if (valorAntiguo) return valorAntiguo
+  const valorNuevo = Deno.env.get(nueva)
+  if (!valorNuevo) return undefined
+  try {
+    const claves = JSON.parse(valorNuevo) as Record<string, string>
+    return claves.default ?? Object.values(claves)[0]
+  } catch {
+    return valorNuevo
+  }
 }
 
 Deno.serve(async (req) => {
@@ -47,8 +64,15 @@ Deno.serve(async (req) => {
   }
   if (!invitacionId) return responder(400, { mensaje: 'Falta la invitación.' })
 
-  const url = Deno.env.get('SUPABASE_URL')!
-  const comoUsuario = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, {
+  const url = Deno.env.get('SUPABASE_URL')
+  const clavePublica = clave('SUPABASE_ANON_KEY', 'SUPABASE_PUBLISHABLE_KEYS')
+  const claveSecreta = clave('SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_SECRET_KEYS')
+  if (!url || !clavePublica || !claveSecreta) {
+    console.error('Faltan variables', { url: !!url, publica: !!clavePublica, secreta: !!claveSecreta })
+    return responder(500, { mensaje: 'La función no tiene las claves de Supabase configuradas.' })
+  }
+
+  const comoUsuario = createClient(url, clavePublica, {
     global: { headers: { Authorization: autorizacion } },
     auth: { persistSession: false },
   })
@@ -69,7 +93,7 @@ Deno.serve(async (req) => {
     return responder(409, { mensaje: 'La invitación venció.' })
   }
 
-  const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+  const admin = createClient(url, claveSecreta, {
     auth: { persistSession: false, autoRefreshToken: false },
   })
   const { error: errorEnvio } = await admin.auth.admin.inviteUserByEmail(invitacion.correo, {

@@ -3,6 +3,30 @@
 Actualizar al final de cada sesión: qué quedó hecho, qué quedó a medias y qué decisiones se tomaron.
 Es la memoria del proyecto entre sesiones.
 
+## Estado al 2026-12-10: **Módulo 1 probado** ✅ (falta fusionar el PR #3)
+
+**Fase:** Módulo 1 aplicado y probado en el Supabase de pruebas. Al fusionar el PR #3 queda cerrado.
+
+### Hecho hoy
+- Migraciones `20261209120000` y `20261209120100` aplicadas en el proyecto de pruebas; Edge Function `invitar-usuario`
+  publicada; URLs de redirección configuradas.
+- Recorrido completo probado por el usuario contra Supabase real: conductores, asignaciones, aviso de traslape,
+  terminar asignación, invitación por correo y entrada del invitado.
+- Ajustes tras las pruebas:
+  - La app dice por qué falló el envío de una invitación (función no publicada, sesión rechazada o código HTTP).
+  - La Edge Function acepta las claves antiguas (anon/service_role) y las nuevas (publishable/secret) de Supabase.
+
+### Decisiones
+- **«Verify JWT with legacy secret» va APAGADO** en `invitar-usuario`: el proyecto usa las claves nuevas y esa
+  verificación rechaza sesiones válidas. La función valida al usuario por su cuenta (lee la invitación con su sesión y RLS).
+- El nombre de una Edge Function se escribe **al crearla**: cambiarlo después en Settings no cambia su dirección.
+
+### Siguiente paso
+1. Fusionar el PR #3. Cloudflare publica `main` solo; probar la invitación también desde la URL pública.
+2. Antes de invitar a personas reales: SMTP propio (p. ej. Resend) en Authentication → SMTP.
+3. Preguntar al cliente **P-04** (quién registra la operación diaria) y **P-05** (conductor en dos buses a la vez).
+4. Con esas respuestas, pedir el plan del **Módulo 2** (registro diario y combustible).
+
 ## Estado al 2026-12-09: Módulo 1 con el código terminado (rama `modulo-1-conductores-asignaciones`)
 
 **Fase:** código, pruebas de BD y documentos listos; falta aplicarlo en el Supabase de pruebas y probarlo de punta a punta.

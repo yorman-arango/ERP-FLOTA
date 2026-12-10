@@ -21,8 +21,8 @@ Objetivo: validar herramientas y flujo de trabajo de punta a punta con lo mínim
 - [x] Migraciones: organizaciones, membresía, auditoría, vehículos, conductores, asignaciones, RLS. *(hecho, probado en Postgres local)*
 - [x] Pruebas de aislamiento y reglas. *(37 comprobaciones)*
 - [x] Aplicado y probado **en el proyecto de pruebas de Supabase** (no solo en Postgres local). *(2026-12-05)*
-- [ ] Pantallas de conductores y asignaciones (con aviso claro cuando hay traslape). *(código listo 2026-12-09, falta probar contra Supabase)*
-- [ ] Alta de usuarios por invitación; registro público desactivado. *(código listo 2026-12-09; faltan migraciones, Edge Function y URLs en Supabase: README §7)*
+- [x] Pantallas de conductores y asignaciones (con aviso claro cuando hay traslape). *(probado contra Supabase de pruebas, 2026-12-10)*
+- [x] Alta de usuarios por invitación; registro público desactivado. *(probado contra Supabase de pruebas, 2026-12-10)*
 
 **Decisión 2026-12-09:** por ahora los conductores son **solo datos**; el propietario ingresa toda la información
 (ver `docs/04-roles-y-permisos.md`). Se confirma con el cliente antes del Módulo 2 (P-04).

@@ -132,13 +132,24 @@ async function enviarCorreo(invitacionId: string): Promise<EnvioInvitacion> {
     body: { invitacion_id: invitacionId, redirigir_a: `${window.location.origin}/definir-contrasena` },
   })
   if (error || !data) {
-    let mensaje = 'No se pudo enviar el correo. La invitación quedó guardada: usa «Reenviar».'
+    const guardada = 'La invitación quedó guardada: usa «Reenviar».'
     const respuesta = (error as { context?: unknown } | null)?.context
-    if (respuesta instanceof Response) {
-      const cuerpo = (await respuesta.json().catch(() => null)) as { mensaje?: string } | null
-      if (cuerpo?.mensaje) mensaje = `${cuerpo.mensaje} La invitación quedó guardada: usa «Reenviar».`
+    if (!(respuesta instanceof Response)) {
+      // Sin respuesta HTTP: la función no existe en ese proyecto, la bloqueó CORS o no hay conexión.
+      return {
+        estado: 'no_enviada',
+        mensaje: `No se pudo contactar la función «invitar-usuario» (¿está publicada en Supabase?). ${guardada}`,
+      }
     }
-    return { estado: 'no_enviada', mensaje }
+    const cuerpo = (await respuesta.json().catch(() => null)) as { mensaje?: string; msg?: string; message?: string } | null
+    if (cuerpo?.mensaje) return { estado: 'no_enviada', mensaje: `${cuerpo.mensaje} ${guardada}` }
+    const detalle =
+      respuesta.status === 404
+        ? 'La función «invitar-usuario» no está publicada en Supabase.'
+        : respuesta.status === 401
+          ? 'Supabase rechazó la sesión al llamar la función (revisa «Verify JWT»).'
+          : `La función respondió con un error (código ${respuesta.status}${cuerpo?.msg ?? cuerpo?.message ? `: ${cuerpo.msg ?? cuerpo.message}` : ''}).`
+    return { estado: 'no_enviada', mensaje: `${detalle} ${guardada}` }
   }
   return data
 }
