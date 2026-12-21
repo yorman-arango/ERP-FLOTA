@@ -48,6 +48,7 @@ export function TablaAsignaciones({ organizacionId, filtro, mostrar, volver, pag
           const titulo =
             mostrar === 'vehiculo' ? vehiculo : mostrar === 'conductor' ? a.conductor_nombre : `${vehiculo} · ${a.conductor_nombre}`
           const dinero = [
+            a.valor_por_viaje !== null && `${formatearPesos(a.valor_por_viaje)} por viaje`,
             a.salario_mensual !== null && `Salario ${formatearPesos(a.salario_mensual)}`,
             a.comision_por_pasajero !== null && `Comisión ${formatearPesos(a.comision_por_pasajero)} por pasajero`,
           ].filter(Boolean)
