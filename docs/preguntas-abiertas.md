@@ -7,12 +7,12 @@ las demás las decide quien lidera el proyecto.
 |---|---|---|---|
 | P-01 | **Ejemplos anonimizados** de: comprobante mensual de la empresa, tarjeta integral (PDF) y reporte de combustible. Indicar de qué transportadora es cada uno | Módulo 6 (lectores de archivos) | [cliente] |
 | P-02 | ¿Los otros propietarios están afiliados a las mismas transportadoras y usan el mismo proveedor de combustible (Biomax)? ¿Los formatos son iguales entre transportadoras? ¿Cómo se obtiene el reporte de combustible (portal, correo, lo envía la empresa) y en qué formato (Excel, CSV, PDF)? | Si el módulo 6 se vende a todos | [cliente] |
-| P-03 | Un **mes real** que el cliente considere correctamente liquidado, con pasajeros, gastos, ACPM y el resultado esperado | Módulo 5 (caso de oro, RN-LIQ-08) | [cliente] |
-| P-04 | ¿Quién ingresa los datos diarios: conductores, despachador o administrador? ¿Los conductores tienen celular con datos? **Provisional (2026-12-09): lo ingresa el propietario; los conductores son solo datos.** Confirmar con el cliente **antes del Módulo 2** | Módulo 2 y estado "pendiente" (RN-OPE-04) | [cliente] |
+| P-03 | Un **mes real** que el cliente considere correctamente liquidado, con pasajeros, gastos, ACPM y el resultado esperado | Módulo 5 (caso de oro, RN-LIQ-08). *2026-12-21: octubre no sirve (recibos incompletos); se necesita un mes con todos los recibos en papel, los cargos mensuales y lo que le quedó al propietario* | [cliente] |
+| P-04 | ¿Quién ingresa los datos diarios? **RESUELTA (2026-12-21): el propietario o el administrador.** | Módulo 2 | — |
 | P-05 | ¿Un conductor puede estar asignado a **dos vehículos a la vez**? Si no, se agrega una restricción (ver comentario en la migración de asignaciones) | RN-OPE-06 | [cliente] |
 | P-06 | Acceso de conductores sin correo: ¿código por SMS/WhatsApp o cédula + PIN? **En pausa** mientras los conductores no tengan acceso (depende de P-04) | Inicio de sesión del conductor | quien lidera |
 | P-07 | Lista definitiva de **categorías de gasto**. Base44 usa ACPM, Conductor, Alistadas, Varios, Mantenimiento, Otros | Módulo 3 | [cliente] |
-| P-08 | Estructura exacta de las **comisiones por tramos** (`comision_tramos_conductor1/2` en Base44): ¿por número de pasajeros? ¿por viajes? ¿cómo se reparte entre dos conductores? | Módulo 5; hoy `asignacion.comision_tramos` es `jsonb` sin estructura | [cliente] |
+| P-08 | Comisión del conductor. **RESUELTA para Transportes Medellín (2026-12-21): un valor fijo por viaje, pagado cada día.** Falta saber si `comision_tramos` de Base44 se usa en otra empresa | Módulo 5 | [cliente] |
 | P-09 | ¿La cuenta de **WhatsApp Business** (Meta) está realmente activa y las plantillas aprobadas, o el código quedó sin usar? | Canal de alertas futuro | [cliente] |
 | P-10 | Qué significa `fecha_corte` = 2026-10-01 y desde cuándo hay que exigir datos de fondo | RN-TIE-05 | [cliente] |
 | P-11 | ¿Cuál generación de cada entidad está viva? (filas y fecha del último registro de cada una en Base44) | Estrategia de migración | quien lidera |
@@ -20,3 +20,10 @@ las demás las decide quien lidera el proyecto.
 | P-13 | ¿Los otros propietarios pagarán suscripción? Define cuándo se necesita plan de pago de Supabase y el módulo de cobro | Módulo 7 | [cliente] |
 | P-14 | Un pago externo (hecho por la transportadora): ¿se registra un movimiento de caja o solo una aplicación contra la tarjeta? | RN-CON-05 | [cliente] |
 | P-15 | Tratamiento de datos personales de conductores (cédula, salario, seguridad social): ¿hay política de privacidad y autorización de los conductores (Ley 1581 de 2012)? | Antes de usar datos reales | [cliente] |
+| P-16 | ¿Pueden manejar **dos conductores el mismo día** el mismo bus? ¿Cada uno cobra sus viajes? | **Módulo 2, etapa B** | [cliente] |
+| P-17 | ¿Cómo se paga el **ACPM** los días en que el recibo no lo trae? | **Módulo 2, etapa B** | [cliente] |
+| P-18 | **Devolución y reposición** por pasajeros: ¿cómo se calculan, cada cuánto y quién las asume? Los recibos vistos no muestran un umbral diario fijo. Mientras tanto se digitan | Automatizarlas | [cliente] |
+| P-19 | ¿Qué es la **rifa**? ¿Cuándo no se cobra la **alistada**? | Módulo 3 | [cliente] |
+| P-20 | ¿Quién recibe el **neto** cada día y descuenta algo antes de que el propietario lo recoja? | Módulo 2, etapa D | [cliente] |
+| P-21 | ¿Cómo se llama la **otra transportadora** donde el cliente tiene buses y cómo es su recibo? | Registrar esos buses con sus comprobaciones | [cliente] |
+| P-22 | ¿Qué «varios» de Base44 son en realidad **préstamos**, a quién y cuáles se devolvieron? | Módulo 5 y migración | [cliente] |

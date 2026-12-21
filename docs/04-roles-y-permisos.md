@@ -20,9 +20,9 @@ con roles distintos. Las políticas RLS usan `tiene_rol(org, roles)`; la interfa
 | Vehículos | todo (borrar solo propietario) | crear, editar, ver | **solo el vehículo con asignación vigente** (lectura) |
 | Conductores | todo | crear, editar, ver | solo su propia ficha |
 | Asignaciones (salario, comisión) | todo | todo | **sin acceso** |
+| Configuración (empresa del bus, valores, conceptos) | todo | todo | sin acceso |
 | Auditoría | leer | leer | sin acceso |
-| Registro diario *(módulo 2)* | confirmar, corregir | confirmar, corregir | crear/editar el de **hoy** de su vehículo; queda *pendiente* |
-| Combustible *(módulo 2)* | todo | todo | registrar tanqueo con foto de su vehículo |
+| Registro diario y combustible *(módulo 2)* | todo | todo | sin acceso |
 | Gastos, facturas, pagos *(módulo 3)* | todo | todo | sin acceso |
 | Documentos *(módulo 4)* | todo | todo | solo lectura de los de su vehículo |
 | Liquidaciones y cierres *(módulo 5)* | todo (reabrir cierre solo propietario) | ver, preparar | sin acceso (ve solo su propia comisión, por definir) |
@@ -50,7 +50,7 @@ Por ahora **el propietario (o el administrador) registra toda la información**.
 administrador (`invitacion_rol_permitido`). Lo ya construido para el rol conductor (RLS de mínimo privilegio,
 `mis_vehiculos_asignados()`) se queda y sigue probado, sin usarse.
 
-Si el cliente decide que los conductores registren la operación diaria (P-04), el cambio es pequeño: una migración que
+**Confirmada el 2026-12-21 para el Módulo 2.** Si más adelante el cliente decide que los conductores registren la operación diaria (P-04), el cambio es pequeño: una migración que
 amplía `invitacion_rol_permitido`, enlazar la invitación con la ficha del conductor (`conductor.usuario_id`) y resolver P-06
 (acceso sin correo). Se activaría por organización, de modo que puedan convivir las dos formas de trabajar.
 

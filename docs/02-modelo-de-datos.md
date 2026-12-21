@@ -32,21 +32,36 @@ Funciones: `mis_organizaciones()`, `tiene_rol()`, `hoy(org)`, `crear_organizacio
 `normalizar_placa()`, `auditar()`, `aceptar_invitaciones()`, `renovar_invitacion()`, `miembros_organizacion()`
 (paginada, lee el correo de `auth.users` sin copiarlo), `invitacion_vigencia()`.
 
+## Módulo 2, etapa A · Configuración (HECHO: `20261221120000_transportadora_configuracion.sql`)
+
+| Tabla | Para qué | Reglas que impone la base de datos |
+|---|---|---|
+| `transportadora` | Catálogo de la plataforma, sin `organizacion_id` | solo lectura; se amplía con migraciones |
+| `afiliacion` | A qué empresa pertenece cada bus | sin traslape por bus; FK compuesta; se termina, no se borra |
+| `parametro_operativo` | Pasaje, alistada y tolerancia de cuadre | una fila por fecha de inicio; rige hasta el siguiente cambio |
+| `concepto` | Qué puede traer un recibo | nombre único; el `codigo` solo lo asigna el sistema; se inactiva, no se borra |
+
+`asignacion.valor_por_viaje`: pago del conductor por viaje. Funciones: `transportadora_vigente(vehículo, fecha)` y
+`parametro_vigente(org, transportadora, clave, fecha)`. Vistas: `afiliacion_detalle` y `parametro_detalle`, con estado calculado.
+Una organización nueva nace con 9 conceptos y su tolerancia (trigger `organizacion_configuracion_inicial`).
+
 ## Módulos siguientes (PLANEADO)
 
 Se listan las tablas y lo esencial. Cada módulo se diseña en detalle (columnas, políticas, pruebas) cuando se construye.
 
 ### 2 · Operación diaria y combustible
-- `registro_diario` — único por (vehículo, fecha). Estado del día (trabajó/descansó/novedad), conductor, pasajeros,
-  producción bruta, otros ingresos, km inicial/final, horas, observaciones, estado de confirmación.
-  **~15 campos, no 44.** Sin totales guardados.
+Diseño aprobado en `docs/plan-modulo-2.md`.
+- `registro_diario` — único por (vehículo, fecha): trabajó o no, conductor, pasajeros, viajes, y el total y el neto **tal como
+  los informa el recibo**. El neto calculado no se guarda.
+- `registro_diario_linea` — un concepto del recibo por fila, con valor y sentido. El Módulo 3 suma estos gastos con una vista, sin copiarlos.
+- `recoleccion` — cuándo y cuánto recogió el propietario; el saldo por recoger se calcula.
 - `carga_combustible` — un tanqueo por fila: vehículo, fecha y hora, galones, valor, km, soporte (foto), origen (manual o importado),
   estado de conciliación.
 - `proveedor_combustible` — catálogo (Biomax es solo el primero).
 - Archivos (fotos de recibos) en Supabase Storage, con ruta guardada en la fila, comprimidos al subir.
 
 ### 3 · Gastos, proveedores, talleres, facturas
-- `categoria_gasto` (árbol), `proveedor`, `gasto` (vehículo opcional para gastos de organización; `fecha_servicio`, `fecha_caja`),
+- `categoria_gasto` (parte del catálogo `concepto`), `proveedor`, `gasto` (vehículo opcional para gastos de organización; `fecha_servicio`, `fecha_caja`),
   `regla_gasto_recurrente` (alistada, varios, fondo de emergencia...).
 - `taller`, `especialidad_taller`, `taller_especialidad` (muchos a muchos), `servicio_taller` (reemplaza Mantenimiento e
   historial de taller; incluye `proximo_km` / `proxima_fecha`).
@@ -59,10 +74,10 @@ Se listan las tablas y lo esencial. Cada módulo se diseña en detalle (columnas
 ### 5 · Liquidación, comisiones, préstamos, cierres
 - `liquidacion_mensual` (vehículo + periodo; **las semanas y días no se guardan**, salen del registro diario),
   `cierre_periodo` (foto de totales + `motor_version`, reapertura con motivo),
-  `comision_pago`, `prestamo` + `movimiento_prestamo`, `parametro_operativo` (con vigencia, sin traslape).
+  `comision_pago`, `prestamo` + `movimiento_prestamo`. El deudor de un préstamo puede ser un conductor, otro bus propio o un tercero.
 
 ### 6 · Conciliación con la transportadora (módulo activable)
-- `transportadora` (catálogo global con su formato de documentos), `importacion` (archivo, hash único, versión, vigente, usuario),
+- `importacion` (archivo, hash único, versión, vigente, usuario),
   `comprobante_empresa`, `tarjeta_integral` + `tarjeta_integral_concepto`, `estado_cuenta_cobrar`, `giro`, `movimiento_fondo`,
   `movimiento_saldo_combustible`, `historial_placa`.
 
@@ -84,7 +99,7 @@ Se listan las tablas y lo esencial. Cada módulo se diseña en detalle (columnas
 | Concepto | Dónde vive ahora |
 |---|---|
 | El cliente del ERP (con plan y licencia) | `organizacion` |
-| La transportadora a la que está afiliado el bus (emite comprobante, tarjeta integral, giro) | `transportadora` (módulo 6) |
+| La transportadora a la que está afiliado el bus (emite recibo diario, comprobante, tarjeta integral, giro) | `transportadora` + `afiliacion` |
 | El propietario del bus | Dato del vehículo; no es un tenant |
 
 ## Mejoras de diseño ya decididas

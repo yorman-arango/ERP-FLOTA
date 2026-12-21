@@ -32,6 +32,15 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 | RN-TIE-05 | `fecha_corte` (hoy 2026-10-01) es configuración visible por organización. Antes de ella, los huecos se muestran como "sin dato", no como "todo bien" | Tabla de configuración | ⏳ |
 | RN-TIE-06 | "Hoy" se calcula con la zona horaria de la organización, no la del servidor | Función `hoy(org)` | ✅ |
 
+## Configuración (RN-CFG)
+
+| ID | Regla | Cómo se garantiza | Estado |
+|---|---|---|---|
+| RN-CFG-01 | Un bus pertenece a una sola transportadora en cada fecha; puede no tener ninguna | Restricción de exclusión | ✅ |
+| RN-CFG-02 | Un valor rige desde su fecha hasta el siguiente cambio. Sin valor vigente el resultado es «no hay», nunca cero | UNIQUE por fecha de inicio + `parametro_vigente()` | ✅ |
+| RN-CFG-03 | El pasaje y la alistada son de una transportadora; nunca se aplican a buses de otra | CHECK + función | ✅ |
+| RN-CFG-04 | Los conceptos son un catálogo sin repetidos; los que usa el sistema no se pueden suplantar | Índice único + permisos por columna | ✅ |
+
 ## Operación diaria (RN-OPE)
 
 | ID | Regla | Cómo se garantiza | Estado |
@@ -39,9 +48,10 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 | RN-OPE-01 | Un vehículo tiene un solo registro diario por fecha | UNIQUE (vehículo, fecha) | ⏳ módulo 2 |
 | RN-OPE-02 | Un vehículo no puede tener dos conductores principales con fechas traslapadas | Restricción de exclusión; la pantalla dice con qué asignación choca | ✅ |
 | RN-OPE-03 | Un periodo cerrado no admite escrituras (validado en la base, no en la pantalla) | Trigger | ⏳ módulo 5 |
-| RN-OPE-04 | Lo que registra un conductor queda *pendiente* hasta que propietario/administrador lo confirma; los totales financieros solo cuentan lo confirmado o lo marcan como provisional | Columna de estado + vistas | ⏳ módulo 2 · ❓ P-04 |
+| RN-OPE-04 | Lo que registra un conductor queda *pendiente* hasta que propietario/administrador lo confirma; los totales financieros solo cuentan lo confirmado o lo marcan como provisional | Columna de estado + vistas | En pausa: los conductores no tienen acceso |
 | RN-OPE-05 | El ACPM del día es **la suma de las cargas de combustible**; nada lo sobrescribe. Si hay un valor digitado y otro importado que difieren, se marca *conflicto* para revisar | Vista + estado de conciliación | ⏳ módulo 2 |
 | RN-OPE-06 | Un conductor no puede estar asignado a dos vehículos a la vez | Restricción de exclusión | ❓ P-05 |
+| RN-OPE-07 a 15 | Cuadre del recibo diario: ver la tabla de `docs/plan-modulo-2.md` (pasan aquí en la etapa B) | Funciones SQL | ⏳ módulo 2 |
 
 ## Gastos y fondo (RN-GAS)
 
@@ -52,7 +62,9 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 | RN-GAS-03 | El **fondo no es gasto**: reduce la caja pero no la utilidad. Utilidad = ingresos − gastos; caja = ingresos − gastos − movimientos de fondo | Tablas y reportes separados | ⏳ módulo 6 |
 | RN-GAS-04 | Los gastos automáticos no se repiten: se aplican una vez por regla y fecha | UNIQUE (regla, fecha) | ⏳ |
 | RN-GAS-05 | Clasificar un concepto por texto **sugiere** una categoría; nunca cambia la de un gasto existente sin avisar | Lógica en revisión | ⏳ |
-| RN-GAS-06 | Parámetros con vigencia (modo de fondo, fondo diario, anticipo): se resuelve "el vigente a la fecha del cálculo" con `parametro_vigente(vehículo, fecha)`. Prohibido tomar "el último registro" | Rangos sin traslape + función | ⏳ módulo 6 |
+| RN-GAS-06 | Parámetros con vigencia (modo de fondo, fondo diario, anticipo): se resuelve "el vigente a la fecha del cálculo" con `parametro_vigente()`. Prohibido tomar "el último registro" | Función (RN-CFG-02) | ✅ mecanismo · ⏳ fondo, módulo 6 |
+| RN-GAS-08 | **Un préstamo no es un gasto**: mueve la caja, no la utilidad (en Base44 se anota como «varios») | Tabla `prestamo` aparte | ⏳ módulo 5 |
+| RN-GAS-09 | «Varios» son los viáticos diarios del conductor, no un cajón para lo que no se sabe clasificar | Catálogo `concepto` | ⏳ módulo 2 |
 | RN-GAS-07 | No se cobra el fondo dos veces al cambiar de modo (diario ↔ por giro) a mitad de mes | Un solo modo vigente por fecha | ⏳ módulo 6 |
 
 ## Facturas y pagos (RN-FAC)
@@ -96,7 +108,7 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 | RN-LIQ-02 | Al cerrar un mes se guarda una foto de totales y la **versión del motor** con la que se calculó | `cierre_periodo.totales_snapshot`, `motor_version` | ⏳ |
 | RN-LIQ-03 | Un mes cerrado no cambia aunque se edite un dato viejo | Trigger + snapshot | ⏳ |
 | RN-LIQ-04 | Reabrir un cierre exige motivo, solo el propietario, y queda auditado | Política + auditoría | ⏳ |
-| RN-LIQ-05 | Comisión del conductor = pasajeros × tarifa vigente (con tramos, por definir); se congela al cerrar | Función | ⏳ · ❓ P-08 |
+| RN-LIQ-05 | En Transportes Medellín el conductor gana por viaje (RN-OPE-09), y se le paga cada día. La comisión por pasajeros o por tramos queda para otras empresas, si existe | Función | ⏳ módulo 2 |
 | RN-LIQ-06 | Los préstamos a conductores se descuentan mediante un movimiento explícito que la liquidación incluye | `movimiento_prestamo` | ⏳ |
 | RN-LIQ-07 | El reintegro lleva signo explícito (en Base44 suma en vez de restar y es fácil invertirlo) | Columna de signo/tipo | ⏳ |
 | RN-LIQ-08 | Caso de oro: un mes real que el cliente considere correcto debe dar exactamente su resultado | Prueba automática | ⏳ · ❓ P-03 |

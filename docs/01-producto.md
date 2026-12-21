@@ -19,17 +19,22 @@ Agregar un propietario nuevo debe ser crear una organización y una membresía, 
 
 ## Quién ingresa los datos
 
-Decisión de trabajo (por confirmar con el cliente, ver P-04): el **conductor** registra lo del día
-(pasajeros, tanqueo con foto del recibo, novedades) desde el celular; el **propietario/administrador** confirma o
-corrige, registra gastos y facturas, y gestiona liquidaciones. Lo que digita un conductor queda *pendiente*
-hasta que alguien lo confirme.
+El **propietario o el administrador** registra todo (decisión del 2026-12-21, así trabaja hoy el cliente en Base44).
+Cada día pasa a la app el recibo que emite la transportadora. Los conductores no tienen acceso.
+
+## Cada transportadora trabaja distinto
+
+Lo que se conoce hoy es la forma de trabajar de **Transportes Medellín**: el recibo diario descuenta del producido el
+sueldo del conductor (por viaje), la alistada y los varios, y entrega el neto. **No se debe suponer que otra empresa
+funciona igual.** Por eso los conceptos son un catálogo, los valores dependen de la empresa del bus y tienen vigencia,
+y un bus sin empresa conocida también se puede registrar.
 
 ## Núcleo vs. módulos
 
 | Núcleo (se vende a todos) | Módulo "Conciliación con transportadora" (se activa por organización) |
 |---|---|
 | Organizaciones, usuarios, roles | Importación del comprobante mensual de la empresa |
-| Vehículos, conductores, asignaciones | Tarjeta integral (PDF), abonos y conciliación |
+| Vehículos, conductores, asignaciones, empresa y valores de cada bus | Tarjeta integral (PDF), abonos y conciliación |
 | Registro diario + combustible manual con foto | Estados de cuentas por cobrar |
 | Gastos, proveedores, facturas | Giros y fondo |
 | Talleres y mantenimiento | Importación de reportes de combustible (hoy Biomax) |
