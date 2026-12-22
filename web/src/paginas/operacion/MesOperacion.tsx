@@ -8,10 +8,11 @@ import {
   type OpcionVehiculo,
   type ResumenMes,
 } from '../../lib/datos'
-import { diaDeLaSemana, formatearFecha, formatearPesos, nombreMes, sumarMeses } from '../../lib/formato'
+import { diaDeLaSemana, esMes, formatearFecha, formatearPesos, nombreMes } from '../../lib/formato'
 import { puedeAdministrar, useSesion } from '../../sesion/ContextoSesion'
 import { Cargando } from '../../componentes/Cargando'
 import { ErrorConReintento } from '../../componentes/ErrorConReintento'
+import { NavegarMes } from '../../componentes/NavegarMes'
 import { useCarga } from '../../componentes/useCarga'
 
 // El símbolo acompaña siempre al color: no todos distinguen los colores.
@@ -43,7 +44,7 @@ export function MesOperacion() {
   const { vehiculos, hoy } = inicio.datos!
   const bus = vehiculos.find((v) => v.id === parametros.get('bus')) ?? vehiculos.find((v) => v.activo) ?? vehiculos[0]
   const pedido = parametros.get('mes')
-  const mes = pedido && /^\d{4}-(0[1-9]|1[0-2])$/.test(pedido) ? pedido : hoy.slice(0, 7)
+  const mes = pedido && esMes(pedido) ? pedido : hoy.slice(0, 7)
 
   if (!bus)
     return (
@@ -73,20 +74,7 @@ export function MesOperacion() {
             ))}
           </select>
         </label>
-        <div className="navegar-mes">
-          <button className="secundario" aria-label="Mes anterior" onClick={() => ir(bus.id, sumarMeses(mes, -1))}>
-            ‹
-          </button>
-          <strong aria-live="polite">{nombreMes(mes)}</strong>
-          <button
-            className="secundario"
-            aria-label="Mes siguiente"
-            disabled={mes >= hoy.slice(0, 7)}
-            onClick={() => ir(bus.id, sumarMeses(mes, 1))}
-          >
-            ›
-          </button>
-        </div>
+        <NavegarMes mes={mes} mesActual={hoy.slice(0, 7)} alCambiar={(m) => ir(bus.id, m)} />
       </div>
       <Mes key={`${bus.id}:${mes}`} bus={bus} mes={mes} hoy={hoy} />
     </section>

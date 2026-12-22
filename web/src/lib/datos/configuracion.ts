@@ -10,7 +10,7 @@ import type { ClaveParametro, FilaAfiliacionDetalle, FilaConcepto, FilaParametro
 export type Transportadora = { id: string; nombre: string }
 export type Afiliacion = Omit<FilaAfiliacionDetalle, 'organizacion_id'>
 export type Parametro = Omit<FilaParametroDetalle, 'organizacion_id'>
-export type Concepto = Pick<FilaConcepto, 'id' | 'codigo' | 'nombre' | 'sentido' | 'activo'>
+export type Concepto = Pick<FilaConcepto, 'id' | 'codigo' | 'nombre' | 'sentido' | 'activo' | 'categoria_id'>
 
 export type DatosAfiliacion = {
   vehiculo_id: string
@@ -104,8 +104,8 @@ export async function guardarParametro(organizacionId: string, datos: DatosParam
   if (valor === null) throw new ErrorDeDatos('Escribe el valor en pesos.')
   const fila = {
     clave: datos.clave,
-    // La tolerancia es de toda la organización; los demás valores son de una empresa.
-    transportadora_id: datos.clave === 'tolerancia_cuadre' ? null : textoONulo(datos.transportadora_id),
+    // La tolerancia y los días de aviso son de toda la organización; los demás valores son de una empresa.
+    transportadora_id: datos.clave === 'tolerancia_cuadre' || datos.clave === 'dias_gasto_repetido' ? null : textoONulo(datos.transportadora_id),
     valor,
     vigente_desde: datos.vigente_desde,
   }
@@ -132,7 +132,7 @@ export async function listarConceptos(organizacionId: string): Promise<Concepto[
   return traerTodo(async (desde, hasta) => {
     const { data, error, count } = await supabase
       .from('concepto')
-      .select('id, codigo, nombre, sentido, activo', { count: 'exact' })
+      .select('id, codigo, nombre, sentido, activo, categoria_id', { count: 'exact' })
       .eq('organizacion_id', organizacionId)
       .order('activo', { ascending: false })
       .order('nombre')
@@ -147,6 +147,17 @@ export async function crearConcepto(organizacionId: string, nombre: string, sent
     .from('concepto')
     .insert({ organizacion_id: organizacionId, nombre: nombre.trim(), sentido })
   if (error) throw traducirError(error)
+}
+
+export async function cambiarCategoriaConcepto(id: string, categoriaId: string): Promise<void> {
+  const { data, error } = await supabase
+    .from('concepto')
+    .update({ categoria_id: categoriaId })
+    .eq('id', id)
+    .select('id')
+    .maybeSingle()
+  if (error) throw traducirError(error)
+  if (!data) throw new ErrorDeDatos(SIN_PERMISO, '42501')
 }
 
 export async function cambiarEstadoConcepto(id: string, activo: boolean): Promise<void> {

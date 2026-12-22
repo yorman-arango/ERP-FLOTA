@@ -17,12 +17,22 @@ import { ErrorConReintento } from '../../componentes/ErrorConReintento'
 import { Paginador } from '../../componentes/Paginador'
 import { useCarga } from '../../componentes/useCarga'
 
+/** Valores de toda la organización: no dependen de la empresa. */
+const SIN_EMPRESA: ClaveParametro[] = ['tolerancia_cuadre', 'dias_gasto_repetido']
+
+const mostrarValor = (clave: ClaveParametro, valor: number) =>
+  clave === 'dias_gasto_repetido' ? `${valor} días` : formatearPesos(valor)
+
 const CLAVES: Record<ClaveParametro, { nombre: string; ayuda: string }> = {
   pasaje: { nombre: 'Pasaje', ayuda: 'Lo que paga cada pasajero. Sirve para comprobar el total del recibo.' },
   alistada: { nombre: 'Alistada', ayuda: 'Se propone en cada recibo; si el recibo trae otro valor, manda el recibo.' },
   tolerancia_cuadre: {
     nombre: 'Tolerancia de cuadre',
     ayuda: 'Hasta esta diferencia un recibo se considera cuadrado (los recibos se redondean).',
+  },
+  dias_gasto_repetido: {
+    nombre: 'Días para avisar un gasto repetido',
+    ayuda: 'Al registrar un gasto, avisa si hay otro del mismo bus y valor a esta cantidad de días o menos.',
   },
 }
 
@@ -78,7 +88,7 @@ export function SeccionValores({ organizacionId, transportadoras }: Props) {
               <li key={p.id} className={p.estado === 'anterior' ? 'inactivo' : ''}>
                 <div>
                   <strong>
-                    {CLAVES[p.clave].nombre}: {formatearPesos(p.valor)}
+                    {CLAVES[p.clave].nombre}: {mostrarValor(p.clave, p.valor)}
                   </strong>{' '}
                   <span className={`etiqueta ${ESTADO[p.estado].clase}`}>{ESTADO[p.estado].texto}</span>
                 </div>
@@ -159,7 +169,7 @@ function Formulario({ organizacionId, parametro, transportadoras, alCerrar, alTe
         </select>
         <small className="ayuda">{CLAVES[datos.clave].ayuda}</small>
       </label>
-      {datos.clave !== 'tolerancia_cuadre' && (
+      {!SIN_EMPRESA.includes(datos.clave) && (
         <label>
           Empresa *
           <select required value={datos.transportadora_id} onChange={(e) => cambiar('transportadora_id', e.target.value)}>
@@ -173,9 +183,9 @@ function Formulario({ organizacionId, parametro, transportadoras, alCerrar, alTe
         </label>
       )}
       <label>
-        Valor en pesos *
+        {datos.clave === 'dias_gasto_repetido' ? 'Días *' : 'Valor en pesos *'}
         <input required inputMode="numeric" value={datos.valor} onChange={(e) => cambiar('valor', e.target.value)} />
-        {valor !== null && <small className="ayuda">{formatearPesos(valor)}</small>}
+        {valor !== null && <small className="ayuda">{mostrarValor(datos.clave, valor)}</small>}
       </label>
       <label>
         Rige desde *
