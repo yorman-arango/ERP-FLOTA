@@ -3,10 +3,10 @@
 Actualizar al final de cada sesión: qué quedó hecho, qué quedó a medias y qué decisiones se tomaron.
 Es la memoria del proyecto entre sesiones.
 
-## Estado al 2026-12-21: Módulo 2 aprobado, etapa A con el código terminado (rama `modulo-2a-configuracion`)
+## Estado al 2026-12-22: Módulo 2, **etapa A probada** ✅ (rama `modulo-2a-configuracion`)
 
-**Fase:** código, pruebas y documentos listos. **Falta aplicar la migración en el Supabase de pruebas.** La rama parte de la del
-Módulo 1, cuyo PR #3 sigue abierto.
+**Fase:** migración aplicada en el Supabase de pruebas y recorrido probado por el usuario. La rama parte de la del
+Módulo 1: se fusiona después del PR #3.
 
 ### Hecho
 - Plan del Módulo 2 aprobado (`docs/plan-modulo-2.md`), a partir de los recibos diarios reales del cliente.
@@ -17,9 +17,6 @@ Módulo 1, cuyo PR #3 sigue abierto.
   propósito 8 reglas. Lint, 26 pruebas unitarias y compilación pasan.
 - Pantalla recorrida en el navegador, en escritorio y tamaño celular, contra ese Postgres local con una API **imitada**.
 
-### A medias / sin verificar
-- Nada de esta etapa se ha probado contra Supabase real. Pasos en `README.md` §8.
-
 ### Decisiones
 - Registran solo el propietario y el administrador. Un conductor por bus y día, por ahora (P-16).
 - Un recibo que no cuadra se guarda «por revisar».
@@ -29,7 +26,7 @@ Módulo 1, cuyo PR #3 sigue abierto.
 - Los recibos reales están **fuera del repositorio**; las pruebas usan valores ficticios.
 
 ### Siguiente paso
-1. Fusionar el PR #3 y aplicar README §8.
+1. Fusionar el PR #3 y después el de la etapa A.
 2. Preguntar al cliente **P-16** (dos conductores el mismo día) y **P-17** (ACPM que no sale en el recibo).
 3. Con esas respuestas, etapa B: base de datos del registro diario.
 
