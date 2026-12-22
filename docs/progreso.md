@@ -3,7 +3,27 @@
 Actualizar al final de cada sesión: qué quedó hecho, qué quedó a medias y qué decisiones se tomaron.
 Es la memoria del proyecto entre sesiones.
 
-## Estado al 2026-12-22: Módulo 2, etapa C con el código terminado (rama `modulo-2c-pantallas-registro`)
+## Estado al 2026-12-22: Módulo 2, etapa D con el código terminado (rama `modulo-2d-recogidas`)
+
+**Fase:** las etapas A, B y C están en `main` y publicadas. La etapa D está lista y probada en local.
+**Falta aplicar su migración en el Supabase de pruebas** (`README.md` §10) antes de fusionar.
+
+### Hecho
+- Migración `20261222180000_recolecciones.sql` y pantalla Recogidas: punto de partida, saldo por bus, registrar, anular e historial.
+- **225 comprobaciones** de base de datos (83 + 50 + 61 + 31) pasan en local; las nuevas detectan 12 reglas rotas a propósito.
+
+### Decisiones
+- No se registra quién recibe ni quién recoge el neto. El chip y las reposiciones se anotan como los informan;
+  automatizarlos queda como función futura (P-17, P-18 y P-20).
+- El saldo usa el neto que dice el recibo, porque es la plata que se entregó.
+- Cada bus empieza a contar desde una fecha con un saldo inicial.
+
+### Siguiente paso
+1. Aplicar README §10 y fusionar.
+2. Digitar octubre y mostrar la app al cliente.
+3. Decidir si se hace la etapa E (foto del recibo) o se pasa al Módulo 3.
+
+## Estado al 2026-12-22 (antes): etapa C, pantallas (rama `modulo-2c-pantallas-registro`)
 
 **Fase:** la migración de la etapa B ya está aplicada en el Supabase de pruebas. Las pantallas del registro diario están listas y
 recorridas en local contra una imitación de Supabase. **Falta probarlas con el Supabase real** y mostrarlas al cliente.

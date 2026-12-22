@@ -305,6 +305,23 @@ export type Database = {
         Update: { nombre?: string; sentido?: SentidoConcepto; activo?: boolean }
         Relationships: []
       }
+      // Sin escritura directa: solo por registrar_recoleccion() y anular_recoleccion().
+      recoleccion: {
+        Row: {
+          id: string
+          organizacion_id: string
+          vehiculo_id: string
+          fecha_caja: string
+          valor: number
+          observaciones: string | null
+          anulado_en: string | null
+          anulado_por: string | null
+          anulado_motivo: string | null
+        } & Marcas
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       // Sin escritura directa: solo por guardar_registro_diario() y compañía.
       registro_diario_linea: {
         Row: {
@@ -342,6 +359,25 @@ export type Database = {
       }
     }
     Views: {
+      // desde, saldo_inicial, saldo y dias_sin_dato son null si el bus no tiene punto de partida.
+      saldo_por_recoger: {
+        Row: {
+          vehiculo_id: string
+          organizacion_id: string
+          placa: string
+          movil: string | null
+          activo: boolean
+          desde: string | null
+          saldo_inicial: number | null
+          netos: number
+          recogido: number
+          saldo: number | null
+          ultima_recogida: string | null
+          dias_sin_dato: number | null
+          dias_por_revisar: number
+        }
+        Relationships: []
+      }
       registro_diario_detalle: {
         Row: {
           id: string
@@ -434,6 +470,12 @@ export type Database = {
       guardar_registro_diario: { Args: { p: object }; Returns: string }
       aceptar_diferencia: { Args: { p_id: string; p_motivo: string }; Returns: undefined }
       anular_registro_diario: { Args: { p_id: string; p_motivo: string }; Returns: undefined }
+      fijar_inicio_recoleccion: { Args: { p_vehiculo: string; p_desde: string; p_saldo: number }; Returns: undefined }
+      registrar_recoleccion: {
+        Args: { p_vehiculo: string; p_fecha: string; p_valor: number; p_observaciones: string }
+        Returns: string
+      }
+      anular_recoleccion: { Args: { p_id: string; p_motivo: string }; Returns: undefined }
       crear_organizacion: { Args: { p_nombre: string }; Returns: string }
       aceptar_invitaciones: { Args: Record<string, never>; Returns: string[] }
       renovar_invitacion: { Args: { p_id: string }; Returns: string | null }
@@ -463,6 +505,8 @@ export type FilaAfiliacionDetalle = Database['public']['Views']['afiliacion_deta
 export type FilaParametroDetalle = Database['public']['Views']['parametro_detalle']['Row']
 export type FilaConcepto = Database['public']['Tables']['concepto']['Row']
 export type FilaRegistroDetalle = Database['public']['Views']['registro_diario_detalle']['Row']
+export type FilaSaldoPorRecoger = Database['public']['Views']['saldo_por_recoger']['Row']
+export type FilaRecoleccion = Database['public']['Tables']['recoleccion']['Row']
 export type FilaLinea = Database['public']['Tables']['registro_diario_linea']['Row']
 export type FilaCarga = Database['public']['Tables']['carga_combustible']['Row']
 export type FilaInvitacion = Database['public']['Tables']['invitacion']['Row']

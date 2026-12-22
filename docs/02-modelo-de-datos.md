@@ -58,6 +58,17 @@ Una organización nueva nace con 9 conceptos y su tolerancia (trigger `organizac
 (`calcular_registro_diario`), la vista `registro_diario_detalle` y el mes (`mes_operacion`, `resumen_mes_operacion`).
 `mes_de(fecha)` es la única función que deriva el mes.
 
+## Módulo 2, etapa D · Recogidas (HECHO: `20261222180000_recolecciones.sql`)
+
+| Tabla o vista | Para qué | Reglas que impone la base de datos |
+|---|---|---|
+| `recoleccion_inicio` | Desde qué día se cuenta y cuánto había por recoger, por bus | uno por bus; saldo ≥ 0 |
+| `recoleccion` | Una recogida: bus, `fecha_caja`, valor | valor > 0; no se edita, se anula |
+| `saldo_por_recoger` (vista) | Saldo inicial + netos de los recibos − recogidas, por bus | sin punto de partida, el saldo es null |
+
+Se escribe solo por `fijar_inicio_recoleccion()`, `registrar_recoleccion()` y `anular_recoleccion()`.
+No se guarda quién recibe ni quién recoge el neto (P-20).
+
 ## Módulos siguientes (PLANEADO)
 
 Se listan las tablas y lo esencial. Cada módulo se diseña en detalle (columnas, políticas, pruebas) cuando se construye.
@@ -65,7 +76,6 @@ Se listan las tablas y lo esencial. Cada módulo se diseña en detalle (columnas
 ### 2 · Operación diaria y combustible
 Diseño aprobado en `docs/plan-modulo-2.md`.
 - Los gastos de `registro_diario_linea` los sumará el Módulo 3 con una vista, sin copiarlos.
-- `recoleccion` — cuándo y cuánto recogió el propietario; el saldo por recoger se calcula.
 - `carga_combustible` — un tanqueo por fila: vehículo, fecha y hora, galones, valor, km, soporte (foto), origen (manual o importado),
   estado de conciliación.
 - `proveedor_combustible` — catálogo (Biomax es solo el primero).

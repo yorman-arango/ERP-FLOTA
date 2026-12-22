@@ -17,9 +17,11 @@ import {
   type PagadoCon,
   type Recibo,
 } from '../../lib/datos'
-import { esFecha, formatearFechaLarga, formatearPesos, pesosConSigno, pesosDesdeTexto, sumarDias } from '../../lib/formato'
+import { esFecha, formatearFechaLarga, sumarDias } from '../../lib/formato'
 import { puedeAdministrar, useSesion } from '../../sesion/ContextoSesion'
+import { CampoPesos } from '../../componentes/CampoPesos'
 import { Cargando } from '../../componentes/Cargando'
+import { ConMotivo } from '../../componentes/ConMotivo'
 import { ErrorConReintento } from '../../componentes/ErrorConReintento'
 import { useCarga } from '../../componentes/useCarga'
 import {
@@ -336,31 +338,6 @@ function Editor({ vehiculoId, placa, fecha, hoy, recibo, inicial, conductores, c
   )
 }
 
-type PropsPesos = {
-  etiqueta: string
-  valor: string
-  alCambiar: (valor: string) => void
-  requerido?: boolean
-  conSigno?: boolean
-}
-
-function CampoPesos({ etiqueta, valor, alCambiar, requerido, conSigno }: PropsPesos) {
-  const pesos = conSigno ? pesosConSigno(valor) : pesosDesdeTexto(valor)
-  return (
-    <label>
-      {etiqueta}
-      <input
-        required={requerido}
-        // El teclado numérico de algunos celulares no trae el signo menos.
-        inputMode={conSigno ? 'text' : 'numeric'}
-        value={valor}
-        onChange={(e) => alCambiar(e.target.value)}
-      />
-      {pesos !== null && <small className="ayuda">{formatearPesos(pesos)}</small>}
-    </label>
-  )
-}
-
 /** Resultado del cuadre mientras se digita. Lo calcula la base; aquí se espera a que la persona deje de escribir. */
 function Cuadre({ datos, aceptada }: { datos: ReturnType<typeof aDatos>; aceptada: string | null }) {
   const completo = datos.total_recibo !== null && datos.neto_recibo !== null
@@ -391,34 +368,5 @@ function Cuadre({ datos, aceptada }: { datos: ReturnType<typeof aDatos>; aceptad
       {!c.cuadra && <p>{aceptada ? `Diferencia aceptada: ${aceptada}` : 'Puedes guardarlo: quedará «por revisar».'}</p>}
       {c.falta_acpm && <p>⛽ Falta el ACPM. Regístralo o confirma que ese día no tanqueó.</p>}
     </div>
-  )
-}
-
-type PropsMotivo = { titulo: string; ayuda: string; boton: string; ocupado: boolean; alConfirmar: (motivo: string) => void }
-
-function ConMotivo({ titulo, ayuda, boton, ocupado, alConfirmar }: PropsMotivo) {
-  const [motivo, setMotivo] = useState('')
-  return (
-    <details className="plegable">
-      <summary>{titulo}</summary>
-      <form
-        className="formulario"
-        onSubmit={(e) => {
-          e.preventDefault()
-          alConfirmar(motivo)
-        }}
-      >
-        <p className="ayuda">{ayuda}</p>
-        <label>
-          Motivo *
-          <input required value={motivo} onChange={(e) => setMotivo(e.target.value)} />
-        </label>
-        <div className="acciones">
-          <button type="submit" className="secundario" disabled={ocupado}>
-            {boton}
-          </button>
-        </div>
-      </form>
-    </details>
   )
 }

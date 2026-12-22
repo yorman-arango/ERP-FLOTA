@@ -164,6 +164,13 @@ En el proyecto de pruebas. Esta etapa solo agrega tablas y funciones: la app pub
 1. En SQL Editor, ejecuta `supabase/migrations/20261222120000_registro_diario.sql` una sola vez.
 2. Ejecuta `supabase/tests/registro_diario.sql` (61 comprobaciones).
 
+## 10. Módulo 2, etapa D: recogidas (pasos en Supabase)
+
+En el proyecto de pruebas, **antes de publicar la app**: la pantalla Recogidas necesita estas tablas.
+
+1. En SQL Editor, ejecuta `supabase/migrations/20261222180000_recolecciones.sql` una sola vez.
+2. Ejecuta `supabase/tests/recolecciones.sql` (31 comprobaciones).
+
 ## Hábitos que protegen el proyecto
 
 - `git push` al terminar cada tarea: es tu respaldo real.
