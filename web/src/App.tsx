@@ -12,6 +12,7 @@ import { ListaConductores } from './paginas/conductores/ListaConductores'
 import { FormularioConductor } from './paginas/conductores/FormularioConductor'
 import { ListaAsignaciones } from './paginas/asignaciones/ListaAsignaciones'
 import { FormularioAsignacion } from './paginas/asignaciones/FormularioAsignacion'
+import { Configuracion } from './paginas/configuracion/Configuracion'
 import { Miembros } from './paginas/miembros/Miembros'
 
 export function App() {
@@ -40,6 +41,7 @@ export function App() {
               <Route path="/asignaciones" element={<ListaAsignaciones />} />
               <Route path="/asignaciones/nueva" element={<FormularioAsignacion />} />
               <Route path="/asignaciones/:id" element={<FormularioAsignacion />} />
+              <Route path="/configuracion" element={<Configuracion />} />
               <Route path="/miembros" element={<Miembros />} />
             </Route>
           </Route>

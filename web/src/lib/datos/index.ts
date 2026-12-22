@@ -60,4 +60,28 @@ export {
   type RolInvitable,
   type EnvioInvitacion,
 } from './miembros'
-export type { RolMembresia, RolAsignacion, EstadoAsignacion } from './tipos-bd'
+export {
+  listarTransportadoras,
+  listarAfiliaciones,
+  guardarAfiliacion,
+  listarParametros,
+  guardarParametro,
+  quitarParametro,
+  listarConceptos,
+  crearConcepto,
+  cambiarEstadoConcepto,
+  type Transportadora,
+  type Afiliacion,
+  type DatosAfiliacion,
+  type Parametro,
+  type DatosParametro,
+  type Concepto,
+} from './configuracion'
+export type {
+  RolMembresia,
+  RolAsignacion,
+  EstadoAsignacion,
+  ClaveParametro,
+  EstadoParametro,
+  SentidoConcepto,
+} from './tipos-bd'

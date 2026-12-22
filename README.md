@@ -147,6 +147,16 @@ Prueba de cierre del Módulo 1: como propietario, invita a un segundo correo tuy
 correo → elige contraseña → debe entrar directo a la organización y ver vehículos, conductores y asignaciones, pero en
 Miembros no debe poder invitar ni quitar acceso.
 
+## 8. Módulo 2, etapa A: configuración (pasos en Supabase)
+
+En el proyecto de pruebas y **antes** de publicar esta versión: la pantalla de Asignaciones ya lee la columna nueva
+`valor_por_viaje` y falla si la migración no está aplicada.
+
+1. En SQL Editor, ejecuta `supabase/migrations/20261221120000_transportadora_configuracion.sql`.
+2. Ejecuta `supabase/tests/aislamiento_y_reglas.sql` (83 comprobaciones) y `supabase/tests/configuracion.sql` (50).
+3. En la app, entra a **Configuración**: afilia un bus, agrega el pasaje y la alistada, y pon el valor por viaje en la
+   asignación del conductor.
+
 ## Hábitos que protegen el proyecto
 
 - `git push` al terminar cada tarea: es tu respaldo real.

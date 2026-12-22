@@ -49,6 +49,19 @@ const MENSAJES_RESTRICCION: Record<string, (detalle: string | undefined) => stri
   asignacion_vehiculo_fk: () => 'El vehículo elegido no existe en esta organización.',
   asignacion_conductor_fk: () => 'El conductor elegido no existe en esta organización.',
 
+  asignacion_valor_por_viaje_check: () => 'El valor por viaje no puede ser negativo.',
+
+  afiliacion_sin_traslape: () =>
+    'Ese bus ya está afiliado a una empresa en esas fechas. Termina esa afiliación antes o cambia las fechas.',
+  afiliacion_fechas_validas: () => 'La fecha de fin no puede ser anterior a la fecha de inicio.',
+  afiliacion_vehiculo_fk: () => 'El vehículo elegido no existe en esta organización.',
+  parametro_fecha_unica: () => 'Ya hay un valor que empieza en esa fecha. Edítalo en lugar de crear otro.',
+  parametro_valor_no_negativo: () => 'El valor no puede ser negativo.',
+  parametro_empresa_segun_clave: () => 'Elige la empresa a la que corresponde ese valor.',
+  concepto_nombre_unico: () => 'Ya existe un concepto con ese nombre.',
+  concepto_nombre_valido: () => 'Escribe el nombre del concepto.',
+  concepto_basico_activo: () => 'El sueldo y la alistada no se pueden inactivar: los usa el recibo diario.',
+
   invitacion_pendiente_unica: () => 'Ya hay una invitación pendiente para ese correo. Puedes reenviarla o anularla.',
   invitacion_correo_canonico: () => 'Escribe un correo válido.',
   invitacion_rol_permitido: () => 'Por ahora solo se puede invitar como propietario o administrador.',

@@ -21,13 +21,14 @@ export type DatosAsignacion = {
   motivo_fin: string
   salario_mensual: string
   comision_por_pasajero: string
+  valor_por_viaje: string
   observaciones: string
 }
 
 export type FiltroAsignaciones = { vehiculoId?: string; conductorId?: string }
 
 const COLUMNAS =
-  'id, vehiculo_id, conductor_id, rol, fecha_inicio, fecha_fin, motivo_fin, salario_mensual, comision_por_pasajero, observaciones, placa, movil, conductor_nombre, conductor_cedula, estado'
+  'id, vehiculo_id, conductor_id, rol, fecha_inicio, fecha_fin, motivo_fin, salario_mensual, comision_por_pasajero, valor_por_viaje, observaciones, placa, movil, conductor_nombre, conductor_cedula, estado'
 
 const NOMBRE_ROL: Record<RolAsignacion, string> = { principal: 'principal', secundario: 'secundario' }
 
@@ -42,6 +43,7 @@ function aFila(datos: DatosAsignacion) {
     motivo_fin: fechaFin ? textoONulo(datos.motivo_fin) : null,
     salario_mensual: pesosDesdeTexto(datos.salario_mensual),
     comision_por_pasajero: pesosDesdeTexto(datos.comision_por_pasajero),
+    valor_por_viaje: pesosDesdeTexto(datos.valor_por_viaje),
     observaciones: textoONulo(datos.observaciones),
   }
 }

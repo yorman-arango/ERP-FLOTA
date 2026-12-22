@@ -30,6 +30,7 @@ function aFormulario(a: Asignacion): DatosAsignacion {
     motivo_fin: a.motivo_fin ?? '',
     salario_mensual: a.salario_mensual === null ? '' : String(a.salario_mensual),
     comision_por_pasajero: a.comision_por_pasajero === null ? '' : String(a.comision_por_pasajero),
+    valor_por_viaje: a.valor_por_viaje === null ? '' : String(a.valor_por_viaje),
     observaciones: a.observaciones ?? '',
   }
 }
@@ -84,6 +85,7 @@ export function FormularioAsignacion() {
         motivo_fin: '',
         salario_mensual: '',
         comision_por_pasajero: '',
+        valor_por_viaje: '',
         observaciones: '',
       }
 
@@ -138,6 +140,7 @@ function Editor({ id, organizacionId, inicial, opciones, volver }: PropsEditor) 
 
   const salario = pesosDesdeTexto(datos.salario_mensual)
   const comision = pesosDesdeTexto(datos.comision_por_pasajero)
+  const viaje = pesosDesdeTexto(datos.valor_por_viaje)
 
   return (
     <section>
@@ -223,6 +226,19 @@ function Editor({ id, organizacionId, inicial, opciones, volver }: PropsEditor) 
           </label>
         )}
 
+        <label>
+          Valor por viaje
+          <input
+            inputMode="numeric"
+            placeholder="0"
+            value={datos.valor_por_viaje}
+            onChange={(e) => cambiar('valor_por_viaje', e.target.value)}
+          />
+          {viaje !== null && <small className="ayuda">{formatearPesos(viaje)} por viaje</small>}
+          <small className="ayuda">
+            Si el valor cambia, termina esta asignación y crea otra con el valor nuevo: así no se alteran los días anteriores.
+          </small>
+        </label>
         <label>
           Salario mensual
           <input

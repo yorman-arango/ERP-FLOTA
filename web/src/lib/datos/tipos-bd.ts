@@ -8,6 +8,9 @@
 export type RolMembresia = 'propietario' | 'administrador' | 'conductor'
 export type RolAsignacion = 'principal' | 'secundario'
 export type EstadoAsignacion = 'vigente' | 'programada' | 'terminada'
+export type ClaveParametro = 'pasaje' | 'alistada' | 'tolerancia_cuadre'
+export type EstadoParametro = 'vigente' | 'programado' | 'anterior'
+export type SentidoConcepto = 'descuento' | 'adicion'
 
 type Marcas = { created_at: string; updated_at: string }
 
@@ -140,6 +143,7 @@ export type Database = {
           salario_mensual: number | null
           comision_por_pasajero: number | null
           comision_tramos: unknown
+          valor_por_viaje: number | null
           observaciones: string | null
           soporte_path: string | null
           creado_por: string | null
@@ -154,6 +158,7 @@ export type Database = {
           motivo_fin?: string | null
           salario_mensual?: number | null
           comision_por_pasajero?: number | null
+          valor_por_viaje?: number | null
           observaciones?: string | null
         }
         Update: {
@@ -165,6 +170,7 @@ export type Database = {
           motivo_fin?: string | null
           salario_mensual?: number | null
           comision_por_pasajero?: number | null
+          valor_por_viaje?: number | null
           observaciones?: string | null
         }
         Relationships: []
@@ -191,6 +197,65 @@ export type Database = {
         Update: { anulada_en?: string }
         Relationships: []
       }
+      transportadora: {
+        Row: { id: string; nombre: string; created_at: string }
+        // Catálogo de la plataforma: se amplía con migraciones.
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      afiliacion: {
+        Row: {
+          id: string
+          organizacion_id: string
+          vehiculo_id: string
+          transportadora_id: string
+          fecha_inicio: string
+          fecha_fin: string | null
+        } & Marcas
+        Insert: {
+          organizacion_id: string
+          vehiculo_id: string
+          transportadora_id: string
+          fecha_inicio: string
+          fecha_fin?: string | null
+        }
+        Update: { vehiculo_id?: string; transportadora_id?: string; fecha_inicio?: string; fecha_fin?: string | null }
+        Relationships: []
+      }
+      parametro_operativo: {
+        Row: {
+          id: string
+          organizacion_id: string
+          transportadora_id: string | null
+          clave: ClaveParametro
+          valor: number
+          vigente_desde: string
+        } & Marcas
+        Insert: {
+          organizacion_id: string
+          transportadora_id?: string | null
+          clave: ClaveParametro
+          valor: number
+          vigente_desde: string
+        }
+        Update: { transportadora_id?: string | null; clave?: ClaveParametro; valor?: number; vigente_desde?: string }
+        Relationships: []
+      }
+      concepto: {
+        Row: {
+          id: string
+          organizacion_id: string
+          codigo: string | null
+          nombre: string
+          sentido: SentidoConcepto
+          activo: boolean
+        } & Marcas
+        // codigo no se puede escribir: lo asigna el sistema.
+        Insert: { organizacion_id: string; nombre: string; sentido?: SentidoConcepto }
+        Update: { nombre?: string; sentido?: SentidoConcepto; activo?: boolean }
+        Relationships: []
+      }
     }
     Views: {
       asignacion_detalle: {
@@ -211,6 +276,35 @@ export type Database = {
           conductor_nombre: string
           conductor_cedula: string
           estado: EstadoAsignacion
+          valor_por_viaje: number | null
+        }
+        Relationships: []
+      }
+      afiliacion_detalle: {
+        Row: {
+          id: string
+          organizacion_id: string
+          vehiculo_id: string
+          transportadora_id: string
+          fecha_inicio: string
+          fecha_fin: string | null
+          placa: string
+          movil: string | null
+          transportadora_nombre: string
+          estado: EstadoAsignacion
+        }
+        Relationships: []
+      }
+      parametro_detalle: {
+        Row: {
+          id: string
+          organizacion_id: string
+          transportadora_id: string | null
+          clave: ClaveParametro
+          valor: number
+          vigente_desde: string
+          transportadora_nombre: string | null
+          estado: EstadoParametro
         }
         Relationships: []
       }
@@ -241,4 +335,7 @@ export type Database = {
 export type FilaVehiculo = Database['public']['Tables']['vehiculo']['Row']
 export type FilaConductor = Database['public']['Tables']['conductor']['Row']
 export type FilaAsignacionDetalle = Database['public']['Views']['asignacion_detalle']['Row']
+export type FilaAfiliacionDetalle = Database['public']['Views']['afiliacion_detalle']['Row']
+export type FilaParametroDetalle = Database['public']['Views']['parametro_detalle']['Row']
+export type FilaConcepto = Database['public']['Tables']['concepto']['Row']
 export type FilaInvitacion = Database['public']['Tables']['invitacion']['Row']

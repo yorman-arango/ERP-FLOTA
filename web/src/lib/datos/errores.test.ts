@@ -124,6 +124,21 @@ describe('traducirError', () => {
     )
   })
 
+  it('configuración: traslape de afiliación y valor repetido', () => {
+    expect(
+      traducirError({
+        code: '23P01',
+        message: 'conflicting key value violates exclusion constraint "afiliacion_sin_traslape"',
+      }).message,
+    ).toMatch(/^Ese bus ya está afiliado a una empresa/)
+    expect(
+      traducirError({
+        code: '23505',
+        message: 'duplicate key value violates unique constraint "parametro_fecha_unica"',
+      }).message,
+    ).toMatch(/^Ya hay un valor que empieza en esa fecha/)
+  })
+
   it('contraseña débil (Supabase Auth)', () => {
     expect(traducirError({ code: 'weak_password', message: 'Password should be at least 6 characters' }).message).toMatch(
       /^La contraseña es muy débil/,

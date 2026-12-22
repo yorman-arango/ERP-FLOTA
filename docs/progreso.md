@@ -3,6 +3,33 @@
 Actualizar al final de cada sesión: qué quedó hecho, qué quedó a medias y qué decisiones se tomaron.
 Es la memoria del proyecto entre sesiones.
 
+## Estado al 2026-12-22: Módulo 2, **etapa A probada** ✅ (rama `modulo-2a-configuracion`)
+
+**Fase:** migración aplicada en el Supabase de pruebas y recorrido probado por el usuario. La rama parte de la del
+Módulo 1: se fusiona después del PR #3.
+
+### Hecho
+- Plan del Módulo 2 aprobado (`docs/plan-modulo-2.md`), a partir de los recibos diarios reales del cliente.
+- Migración `20261221120000_transportadora_configuracion.sql`: `transportadora`, `afiliacion`, `parametro_operativo`,
+  `concepto`, `asignacion.valor_por_viaje` y las funciones que resuelven el valor vigente en una fecha.
+- Pantalla **Configuración** (empresa de cada bus, valores y conceptos) y campo «Valor por viaje» en asignaciones.
+- **133 comprobaciones** de base de datos (83 + 50) pasan en un Postgres local (PGlite); las nuevas fallan al romper a
+  propósito 8 reglas. Lint, 26 pruebas unitarias y compilación pasan.
+- Pantalla recorrida en el navegador, en escritorio y tamaño celular, contra ese Postgres local con una API **imitada**.
+
+### Decisiones
+- Registran solo el propietario y el administrador. Un conductor por bus y día, por ahora (P-16).
+- Un recibo que no cuadra se guarda «por revisar».
+- Lo de Transportes Medellín es configuración: no se supone que otra empresa funcione igual.
+- Un préstamo a otro bus no es un gasto (RN-GAS-08).
+- Los valores llevan solo `vigente_desde`, en lugar del rango de fechas que decía el plan.
+- Los recibos reales están **fuera del repositorio**; las pruebas usan valores ficticios.
+
+### Siguiente paso
+1. Fusionar el PR #3 y después el de la etapa A.
+2. Preguntar al cliente **P-16** (dos conductores el mismo día) y **P-17** (ACPM que no sale en el recibo).
+3. Con esas respuestas, etapa B: base de datos del registro diario.
+
 ## Estado al 2026-12-10: **Módulo 1 probado** ✅ (falta fusionar el PR #3)
 
 **Fase:** Módulo 1 aplicado y probado en el Supabase de pruebas. Al fusionar el PR #3 queda cerrado.

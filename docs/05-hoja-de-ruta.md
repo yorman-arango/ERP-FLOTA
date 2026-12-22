@@ -25,20 +25,22 @@ Objetivo: validar herramientas y flujo de trabajo de punta a punta con lo mínim
 - [x] Alta de usuarios por invitación; registro público desactivado. *(probado contra Supabase de pruebas, 2026-12-10)*
 
 **Decisión 2026-12-09:** por ahora los conductores son **solo datos**; el propietario ingresa toda la información
-(ver `docs/04-roles-y-permisos.md`). Se confirma con el cliente antes del Módulo 2 (P-04).
+(ver `docs/04-roles-y-permisos.md`). Confirmada el 2026-12-21.
 
 **Terminado cuando:** el propietario administra conductores y asignaciones (el traslape se explica con nombre y fechas),
 y un administrador invitado entra por el enlace del correo, ve la operación y no puede gestionar miembros.
 
-## Módulo 2 · Registro diario y combustible (PWA del conductor)
+## Módulo 2 · Registro diario y combustible
 
-- [ ] `registro_diario` y `carga_combustible` con RLS, pruebas y estado de confirmación.
-- [ ] Pantalla de conductor: pasajeros, tanqueo con foto del recibo (comprimida), novedades; solo el día de hoy.
-- [ ] Pantalla de confirmación para propietario/administrador.
-- [ ] El ACPM del día es la suma de cargas (RN-OPE-05).
-- [ ] Instalable en el celular, con subida de fotos probada con mala conexión.
+Plan aprobado el 2026-12-21: `docs/plan-modulo-2.md`.
 
-**Terminado cuando:** un conductor registra un tanqueo con foto, el propietario lo confirma y el total del día cuadra.
+- [x] A · Configuración: empresa de cada bus, valores con vigencia, conceptos y pago por viaje. *(probado contra Supabase de pruebas, 2026-12-22)*
+- [ ] B · Registro diario, base de datos.
+- [ ] C · Registro diario, pantallas. Demostración al cliente.
+- [ ] D · Recolecciones y saldo por recoger.
+- [ ] E · Foto del recibo (opcional).
+
+**Terminado cuando:** el cliente registra una semana real de recibos sin ayuda y la app señala los que no cuadran.
 
 ## Módulo 3 · Gastos, proveedores, talleres, facturas
 

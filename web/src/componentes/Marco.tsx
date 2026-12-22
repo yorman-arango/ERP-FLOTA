@@ -59,6 +59,7 @@ export function Marco() {
           <NavLink to="/vehiculos">Vehículos</NavLink>
           <NavLink to="/conductores">Conductores</NavLink>
           <NavLink to="/asignaciones">Asignaciones</NavLink>
+          <NavLink to="/configuracion">Configuración</NavLink>
           <NavLink to="/miembros">Miembros</NavLink>
         </nav>
       )}
