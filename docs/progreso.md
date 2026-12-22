@@ -3,7 +3,29 @@
 Actualizar al final de cada sesión: qué quedó hecho, qué quedó a medias y qué decisiones se tomaron.
 Es la memoria del proyecto entre sesiones.
 
-## Estado al 2026-12-22: Módulo 2 publicado; Módulo 3 en plan
+## Estado al 2026-12-22: Módulo 3, etapa A · Gastos (rama `modulo-3a-gastos`)
+
+**Fase:** plan del Módulo 3 aprobado. La etapa A está lista y probada en local, con las pantallas recorridas contra una imitación de
+Supabase. **Falta aplicar su migración en el Supabase de pruebas** (`README.md` §11) antes de fusionar.
+
+### Hecho
+- Migración `20261223120000_gastos.sql`: categorías, proveedores, gastos, vista de todos los gastos y totales del mes.
+- Pantallas: Gastos (`/gastos`), registrar, corregir y anular; en Configuración, categorías, proveedores y la categoría de cada concepto.
+- **272 comprobaciones** de base de datos (83 + 50 + 47 + 31 + 61) pasan en local; las nuevas detectan 12 reglas rotas a propósito.
+  También pasan 41 pruebas unitarias, lint y compilación.
+
+### Decisiones
+- Las cinco del plan. Además: si un gasto se debe, hay que decir a quién.
+- Lo que viene en el recibo se corrige en el recibo; en Gastos solo se ve.
+- Cambiar la categoría de un concepto reclasifica también los meses anteriores.
+- Lavado empieza en Mantenimiento; devolución y rifa, en Otros. Todo se cambia en Configuración.
+
+### Siguiente paso
+1. Aplicar README §11 y fusionar.
+2. Etapa B: facturas y abonos.
+3. Digitar octubre en la app y mostrarla al cliente (sigue pendiente del Módulo 2).
+
+## Estado al 2026-12-22 (antes): Módulo 2 publicado; Módulo 3 en plan
 
 **Fase:** las etapas A a D del Módulo 2 están en `main` y publicadas; quien lidera aplicó la migración de la etapa D e informó que sus
 pruebas pasaron. La etapa E (foto del recibo) se aplazó: no es prioridad. El plan del Módulo 3 (`docs/plan-modulo-3.md`) está **pendiente de aprobación**.

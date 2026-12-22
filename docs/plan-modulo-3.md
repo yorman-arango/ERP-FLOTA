@@ -1,6 +1,6 @@
 # Plan · Módulo 3: gastos, facturas y talleres
 
-Estado: **propuesto el 2026-12-22, pendiente de aprobación.** No se programa nada hasta aprobarlo.
+Estado: **aprobado el 2026-12-22**, con las cinco decisiones del final. Etapa A programada; faltan B, C y D.
 
 ## Objetivo
 
@@ -79,7 +79,7 @@ Las tablas siguen el patrón de `docs/02` (RLS, claves compuestas, auditoría y 
 
 ## Etapas (una rama y un PR cada una)
 
-- [ ] **A · Gastos:** categorías, proveedores, gastos y gastos del mes; pantallas 1 y 2.
+- [x] **A · Gastos:** categorías, proveedores, gastos y gastos del mes; pantallas 1 y 2.
 - [ ] **B · Facturas y abonos:** facturas, pagos, enlazar; pantalla 3.
 - [ ] **C · Talleres:** servicios y próximos mantenimientos; pantalla 4.
 - [ ] **D · Gastos fijos del mes:** pantalla 5.
@@ -98,9 +98,9 @@ La etapa A ya sirve sola: se puede publicar y mostrar al cliente antes de seguir
 Foto del recibo y de facturas, lectura automática (OCR), importar las facturas viejas de Base44 (cuando se tenga la exportación),
 alertas por correo (Módulo 4), préstamos y utilidad del mes (Módulo 5), tarjeta integral, giros y fondo (Módulo 6).
 
-## Decisiones por aprobar
+## Decisiones aprobadas (2026-12-22)
 
-| # | Decisión | Recomendación |
+| # | Decisión | Respuesta |
 |---|---|---|
 | 1 | ¿Un gasto cuenta en el mes en que ocurrió o en el que se pagó? | En el que ocurrió; el pago lleva su propia fecha |
 | 2 | ¿Los gastos generales se reparten entre los buses? | No: se muestran aparte |

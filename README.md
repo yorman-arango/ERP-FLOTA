@@ -171,6 +171,13 @@ En el proyecto de pruebas, **antes de publicar la app**: la pantalla Recogidas n
 1. En SQL Editor, ejecuta `supabase/migrations/20261222180000_recolecciones.sql` una sola vez.
 2. Ejecuta `supabase/tests/recolecciones.sql` (31 comprobaciones).
 
+## 11. Módulo 3, etapa A: gastos (pasos en Supabase)
+
+En el proyecto de pruebas, **antes de publicar la app**: Gastos y Configuración necesitan estas tablas.
+
+1. En SQL Editor, ejecuta `supabase/migrations/20261223120000_gastos.sql` una sola vez.
+2. Ejecuta `supabase/tests/gastos.sql` (47 comprobaciones).
+
 ## Hábitos que protegen el proyecto
 
 - `git push` al terminar cada tarea: es tu respaldo real.

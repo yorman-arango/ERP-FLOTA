@@ -44,12 +44,13 @@ Plan aprobado el 2026-12-21: `docs/plan-modulo-2.md`.
 
 ## Módulo 3 · Gastos, proveedores, talleres, facturas
 
-Plan propuesto, pendiente de aprobación: `docs/plan-modulo-3.md`.
+Plan aprobado el 2026-12-22: `docs/plan-modulo-3.md`. Una rama y un PR por etapa:
 
-- [ ] Categorías, proveedores, gastos, reglas recurrentes sin repetición.
-- [ ] Talleres y servicios (un solo registro por servicio).
-- [ ] Facturas con bandeja de captura/OCR, pagos y aplicación de pagos; conciliar es enlazar (RN-GAS-02).
-- [ ] Importación de las facturas ya existentes.
+- [x] A · Categorías, proveedores, gastos y gastos del mes. *(programada; falta aplicar la migración y fusionar)*
+- [ ] B · Facturas, pagos y abonos; conciliar es enlazar (RN-GAS-02).
+- [ ] C · Talleres y servicios (un solo registro por servicio).
+- [ ] D · Gastos fijos del mes, sin repetición.
+- Aplazado: captura de facturas con foto u OCR, e importación de las facturas de Base44.
 
 **Terminado cuando:** una factura pagada en dos abonos queda con saldo correcto y un solo gasto.
 

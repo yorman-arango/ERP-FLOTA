@@ -69,6 +69,19 @@ Una organización nueva nace con 9 conceptos y su tolerancia (trigger `organizac
 Se escribe solo por `fijar_inicio_recoleccion()`, `registrar_recoleccion()` y `anular_recoleccion()`.
 No se guarda quién recibe ni quién recoge el neto (P-20).
 
+## Módulo 3, etapa A · Gastos (HECHO: `20261223120000_gastos.sql`)
+
+| Tabla o vista | Para qué | Reglas que impone la base de datos |
+|---|---|---|
+| `categoria_gasto` | Cómo se agrupan los gastos | nombre único; `codigo` solo del sistema; ACPM y Otros no se inactivan |
+| `proveedor` | A quién se le compra; `es_taller` marca los talleres | nombre y NIT únicos; NIT solo números, sin dígito de verificación |
+| `gasto` | Lo que **no** viene en el recibo ni es ACPM | valor > 0; `vehiculo_id` null = gasto general; `fecha_caja` null = se debe, y exige proveedor; se anula |
+| `gasto_detalle` (vista) | Une gastos, descuentos de los recibos y tanqueos, sin copiarlos | no incluye anulados |
+
+`concepto.categoria_id` dice en qué categoría cae cada concepto del recibo; cambiarla reclasifica también los meses anteriores.
+Un gasto se escribe solo por `guardar_gasto(jsonb)` y `anular_gasto()`. Los totales salen solo de `gastos_mes()`; `gastos_parecidos()`
+avisa de posibles repetidos según el parámetro `dias_gasto_repetido`. Una organización nueva nace con 8 categorías.
+
 ## Módulos siguientes (PLANEADO)
 
 Se listan las tablas y lo esencial. Cada módulo se diseña en detalle (columnas, políticas, pruebas) cuando se construye.
@@ -82,11 +95,11 @@ Diseño aprobado en `docs/plan-modulo-2.md`.
 - Archivos (fotos de recibos) en Supabase Storage, con ruta guardada en la fila, comprimidos al subir.
 
 ### 3 · Gastos, proveedores, talleres, facturas
-- `categoria_gasto` (parte del catálogo `concepto`), `proveedor`, `gasto` (vehículo opcional para gastos de organización; `fecha_servicio`, `fecha_caja`),
-  `regla_gasto_recurrente` (alistada, varios, fondo de emergencia...).
-- `taller`, `especialidad_taller`, `taller_especialidad` (muchos a muchos), `servicio_taller` (reemplaza Mantenimiento e
-  historial de taller; incluye `proximo_km` / `proxima_fecha`).
-- `factura` + `factura_archivo`, `bandeja_factura` (captura/OCR), `pago` + `aplicacion_pago`.
+Diseño aprobado en `docs/plan-modulo-3.md`. Falta:
+- Etapa B: `factura` (sin valor propio), `factura_linea_recibo`, `pago` + `aplicacion_pago`.
+- Etapa C: `servicio_taller` (reemplaza Mantenimiento e historial de taller). Un taller es un `proveedor`.
+- Etapa D: `gasto_fijo`; la app los propone y una persona los confirma.
+- Aplazado: archivos de facturas y bandeja de captura (OCR).
 
 ### 4 · Documentos y alertas
 - `tipo_documento` (catálogo), `documento_vehiculo` (**una fila por versión**, sin `es_version_actual` ni historial aparte),
