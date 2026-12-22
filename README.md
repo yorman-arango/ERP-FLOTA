@@ -178,6 +178,13 @@ En el proyecto de pruebas, **antes de publicar la app**: Gastos y Configuración
 1. En SQL Editor, ejecuta `supabase/migrations/20261223120000_gastos.sql` una sola vez.
 2. Ejecuta `supabase/tests/gastos.sql` (47 comprobaciones).
 
+## 12. Módulo 3, etapa B: facturas (pasos en Supabase)
+
+En el proyecto de pruebas, **antes de publicar la app**: Facturas y Gastos necesitan estas tablas y columnas.
+
+1. En SQL Editor, ejecuta `supabase/migrations/20261223180000_facturas.sql` una sola vez.
+2. Ejecuta `supabase/tests/facturas.sql` (49 comprobaciones).
+
 ## Hábitos que protegen el proyecto
 
 - `git push` al terminar cada tarea: es tu respaldo real.

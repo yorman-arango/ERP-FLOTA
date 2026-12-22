@@ -23,8 +23,8 @@ con roles distintos. Las políticas RLS usan `tiene_rol(org, roles)`; la interfa
 | Configuración (empresa del bus, valores, conceptos) | todo | todo | sin acceso |
 | Auditoría | leer | leer | sin acceso |
 | Registro diario y combustible *(módulo 2)* | todo | todo | sin acceso |
-| Gastos, categorías y proveedores *(módulo 3, hecho)* | todo | todo | sin acceso |
-| Facturas, pagos y talleres *(módulo 3, por hacer)* | todo | todo | sin acceso |
+| Gastos, categorías, proveedores, facturas y pagos *(módulo 3, hecho)* | todo | todo | sin acceso |
+| Talleres y gastos fijos *(módulo 3, por hacer)* | todo | todo | sin acceso |
 | Documentos *(módulo 4)* | todo | todo | solo lectura de los de su vehículo |
 | Liquidaciones y cierres *(módulo 5)* | todo (reabrir cierre solo propietario) | ver, preparar | sin acceso (ve solo su propia comisión, por definir) |
 

@@ -76,7 +76,7 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 | ID | Regla | Cómo se garantiza | Estado |
 |---|---|---|---|
 | RN-GAS-01 | Las categorías de gasto son un catálogo por organización, no texto libre. Iniciales: ACPM, Conductor, Alistadas, Varios, Mantenimiento, Seguros e impuestos, Administración y Otros. ACPM y Otros no se inactivan | Tabla `categoria_gasto` | ✅ · ❓ P-07 (lista) |
-| RN-GAS-02 | Cada gasto cuenta una sola vez: lo del recibo, el ACPM y los demás gastos se unen sin copiarse. Conciliar una factura es **enlazar** gastos o líneas del recibo que ya existen, nunca crear otro | Vista `gasto_detalle` | ✅ total del mes · ⏳ facturas, etapa B |
+| RN-GAS-02 | Cada gasto cuenta una sola vez: lo del recibo, el ACPM y los demás gastos se unen sin copiarse. Conciliar una factura es **enlazar** gastos o líneas del recibo que ya existen, nunca crear otro | Vista `gasto_detalle`; `enlazar_a_factura()` | ✅ |
 | RN-GAS-03 | El **fondo no es gasto**: reduce la caja pero no la utilidad. Utilidad = ingresos − gastos; caja = ingresos − gastos − movimientos de fondo | Tablas y reportes separados | ⏳ módulo 6 |
 | RN-GAS-04 | Los gastos automáticos no se repiten: se aplican una vez por regla y fecha | UNIQUE (regla, fecha) | ⏳ |
 | RN-GAS-05 | Clasificar un concepto por texto **sugiere** una categoría; nunca cambia la de un gasto existente sin avisar | Lógica en revisión | ⏳ |
@@ -94,10 +94,13 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 
 | ID | Regla | Cómo se garantiza | Estado |
 |---|---|---|---|
-| RN-FAC-01 | El OCR **solo llena la bandeja de revisión**; una persona confirma antes de crear la factura | Flujo de captura | ⏳ módulo 3 |
-| RN-FAC-02 | Estado, total pagado y saldo de una factura se calculan desde sus pagos | Vista | ⏳ módulo 3 |
-| RN-FAC-03 | Un pago puede cubrir varias facturas o cargos (`pago` + `aplicacion_pago`) | Modelo | ⏳ |
-| RN-FAC-04 | Anular un pago o una tarjeta revierte sus aplicaciones; no deja abonos huérfanos | Función de anulación + prueba | ⏳ |
+| RN-FAC-01 | El OCR **solo llena la bandeja de revisión**; una persona confirma antes de crear la factura | Flujo de captura | ⏳ aplazado |
+| RN-FAC-02 | Total, pagado, saldo y estado de una factura se calculan desde sus gastos y pagos; lo que ya se pagó en el recibo cuenta como pagado | Vista `factura_detalle` | ✅ |
+| RN-FAC-03 | Un pago puede cubrir varias facturas del mismo proveedor | `pago` + `aplicacion_pago`; `registrar_pago()` | ✅ |
+| RN-FAC-04 | Anular un pago o una tarjeta revierte sus aplicaciones; no deja abonos huérfanos | `anular_pago()`; `abonado_factura()` | ✅ pagos · ⏳ tarjeta, módulo 6 |
+| RN-FAC-05 | Los abonos nunca pasan de lo que se debe en la factura, tampoco al corregir después el valor de un gasto | Trigger con `verificar_factura()` | ✅ |
+| RN-FAC-06 | Si una factura tiene abonos, primero se anulan: antes no se anula la factura, ni se anula o saca un gasto o una línea de recibo de ella | Trigger con `verificar_factura()` | ✅ |
+| RN-FAC-07 | Una factura no se repite para el mismo proveedor y número | Índice único | ✅ |
 
 ## Documentos y alertas (RN-ALE)
 
