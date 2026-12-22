@@ -36,18 +36,21 @@ Plan aprobado el 2026-12-21: `docs/plan-modulo-2.md`.
 
 - [x] A · Configuración: empresa de cada bus, valores con vigencia, conceptos y pago por viaje. *(probado contra Supabase de pruebas, 2026-12-22)*
 - [x] B · Registro diario, base de datos.
-- [ ] C · Registro diario, pantallas. Demostración al cliente.
-- [ ] D · Recolecciones y saldo por recoger. *(código y pruebas listos; falta aplicarlo en Supabase)*
-- [ ] E · Foto del recibo (opcional).
+- [x] C · Registro diario, pantallas. *(publicada; falta la demostración al cliente)*
+- [x] D · Recolecciones y saldo por recoger. *(publicada, 2026-12-22)*
+- [ ] E · Foto del recibo (opcional). **Aplazada el 2026-12-22: no es prioridad.**
 
 **Terminado cuando:** el cliente registra una semana real de recibos sin ayuda y la app señala los que no cuadran.
 
 ## Módulo 3 · Gastos, proveedores, talleres, facturas
 
-- [ ] Categorías, proveedores, gastos, reglas recurrentes sin repetición.
-- [ ] Talleres y servicios (un solo registro por servicio).
-- [ ] Facturas con bandeja de captura/OCR, pagos y aplicación de pagos; conciliar es enlazar (RN-GAS-02).
-- [ ] Importación de las facturas ya existentes.
+Plan aprobado el 2026-12-22: `docs/plan-modulo-3.md`. Una rama y un PR por etapa:
+
+- [x] A · Categorías, proveedores, gastos y gastos del mes. *(programada; falta aplicar la migración y fusionar)*
+- [ ] B · Facturas, pagos y abonos; conciliar es enlazar (RN-GAS-02).
+- [ ] C · Talleres y servicios (un solo registro por servicio).
+- [ ] D · Gastos fijos del mes, sin repetición.
+- Aplazado: captura de facturas con foto u OCR, e importación de las facturas de Base44.
 
 **Terminado cuando:** una factura pagada en dos abonos queda con saldo correcto y un solo gasto.
 

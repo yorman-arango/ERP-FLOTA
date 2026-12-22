@@ -8,10 +8,18 @@
 export type RolMembresia = 'propietario' | 'administrador' | 'conductor'
 export type RolAsignacion = 'principal' | 'secundario'
 export type EstadoAsignacion = 'vigente' | 'programada' | 'terminada'
-export type ClaveParametro = 'pasaje' | 'alistada' | 'tolerancia_cuadre'
+export type ClaveParametro = 'pasaje' | 'alistada' | 'tolerancia_cuadre' | 'dias_gasto_repetido'
 export type EstadoParametro = 'vigente' | 'programado' | 'anterior'
 export type SentidoConcepto = 'descuento' | 'adicion'
 export type PagadoCon = 'producido' | 'otro_medio'
+
+/** Fila de gastos_mes(). En 'vehiculo', id null son los gastos generales. */
+export type TotalGastos = {
+  tipo: 'total' | 'pendiente' | 'reposicion' | 'categoria' | 'vehiculo'
+  id: string | null
+  nombre: string | null
+  valor: number
+}
 export type EstadoDia = 'cuadra' | 'aceptado' | 'por_revisar' | 'no_trabajo' | 'sin_dato' | 'futuro'
 
 /** Respuesta de cuadre_registro(). null = no se pudo comprobar (falta un valor vigente). */
@@ -299,10 +307,58 @@ export type Database = {
           nombre: string
           sentido: SentidoConcepto
           activo: boolean
+          categoria_id: string
         } & Marcas
         // codigo no se puede escribir: lo asigna el sistema.
         Insert: { organizacion_id: string; nombre: string; sentido?: SentidoConcepto }
-        Update: { nombre?: string; sentido?: SentidoConcepto; activo?: boolean }
+        Update: { nombre?: string; sentido?: SentidoConcepto; activo?: boolean; categoria_id?: string }
+        Relationships: []
+      }
+      categoria_gasto: {
+        Row: {
+          id: string
+          organizacion_id: string
+          codigo: string | null
+          nombre: string
+          activo: boolean
+        } & Marcas
+        // codigo no se puede escribir: lo asigna el sistema.
+        Insert: { organizacion_id: string; nombre: string }
+        Update: { nombre?: string; activo?: boolean }
+        Relationships: []
+      }
+      proveedor: {
+        Row: {
+          id: string
+          organizacion_id: string
+          nombre: string
+          nit: string | null
+          telefono: string | null
+          es_taller: boolean
+          activo: boolean
+        } & Marcas
+        Insert: { organizacion_id: string; nombre: string; nit?: string | null; telefono?: string | null; es_taller?: boolean }
+        Update: { nombre?: string; nit?: string | null; telefono?: string | null; es_taller?: boolean; activo?: boolean }
+        Relationships: []
+      }
+      // Sin escritura directa: solo por guardar_gasto() y anular_gasto().
+      gasto: {
+        Row: {
+          id: string
+          organizacion_id: string
+          vehiculo_id: string | null
+          categoria_id: string
+          proveedor_id: string | null
+          valor: number
+          fecha_servicio: string
+          fecha_caja: string | null
+          detalle: string | null
+          anulado_en: string | null
+          anulado_por: string | null
+          anulado_motivo: string | null
+        } & Marcas
+        Insert: never
+        Update: never
         Relationships: []
       }
       // Sin escritura directa: solo por registrar_recoleccion() y anular_recoleccion().
@@ -359,6 +415,25 @@ export type Database = {
       }
     }
     Views: {
+      gasto_detalle: {
+        Row: {
+          origen: 'gasto' | 'recibo' | 'acpm'
+          id: string
+          organizacion_id: string
+          vehiculo_id: string | null
+          fecha_servicio: string
+          mes: string
+          fecha_caja: string | null
+          categoria_id: string
+          categoria_nombre: string
+          descripcion: string | null
+          proveedor_id: string | null
+          proveedor_nombre: string | null
+          valor: number
+          placa: string | null
+        }
+        Relationships: []
+      }
       // desde, saldo_inicial, saldo y dias_sin_dato son null si el bus no tiene punto de partida.
       saldo_por_recoger: {
         Row: {
@@ -476,6 +551,16 @@ export type Database = {
         Returns: string
       }
       anular_recoleccion: { Args: { p_id: string; p_motivo: string }; Returns: undefined }
+      gastos_mes: {
+        Args: { p_org: string; p_mes: string; p_vehiculo: string | null; p_generales: boolean }
+        Returns: TotalGastos[]
+      }
+      gastos_parecidos: {
+        Args: { p_org: string; p_vehiculo: string | null; p_valor: number; p_fecha: string; p_excluir: string | null }
+        Returns: Database['public']['Views']['gasto_detalle']['Row'][]
+      }
+      guardar_gasto: { Args: { p: object }; Returns: string }
+      anular_gasto: { Args: { p_id: string; p_motivo: string }; Returns: undefined }
       crear_organizacion: { Args: { p_nombre: string }; Returns: string }
       aceptar_invitaciones: { Args: Record<string, never>; Returns: string[] }
       renovar_invitacion: { Args: { p_id: string }; Returns: string | null }
@@ -507,6 +592,10 @@ export type FilaConcepto = Database['public']['Tables']['concepto']['Row']
 export type FilaRegistroDetalle = Database['public']['Views']['registro_diario_detalle']['Row']
 export type FilaSaldoPorRecoger = Database['public']['Views']['saldo_por_recoger']['Row']
 export type FilaRecoleccion = Database['public']['Tables']['recoleccion']['Row']
+export type FilaCategoria = Database['public']['Tables']['categoria_gasto']['Row']
+export type FilaProveedor = Database['public']['Tables']['proveedor']['Row']
+export type FilaGasto = Database['public']['Tables']['gasto']['Row']
+export type FilaGastoDetalle = Database['public']['Views']['gasto_detalle']['Row']
 export type FilaLinea = Database['public']['Tables']['registro_diario_linea']['Row']
 export type FilaCarga = Database['public']['Tables']['carga_combustible']['Row']
 export type FilaInvitacion = Database['public']['Tables']['invitacion']['Row']

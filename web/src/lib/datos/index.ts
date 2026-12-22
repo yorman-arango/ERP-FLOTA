@@ -68,6 +68,7 @@ export {
   guardarParametro,
   quitarParametro,
   listarConceptos,
+  cambiarCategoriaConcepto,
   crearConcepto,
   cambiarEstadoConcepto,
   type Transportadora,
@@ -103,6 +104,27 @@ export {
   type SaldoPorRecoger,
   type Recoleccion,
 } from './recolecciones'
+export {
+  totalesGastos,
+  listarGastos,
+  obtenerGasto,
+  gastosParecidos,
+  guardarGasto,
+  anularGasto,
+  listarCategorias,
+  crearCategoria,
+  cambiarEstadoCategoria,
+  listarProveedores,
+  opcionesProveedores,
+  guardarProveedor,
+  type AlcanceGastos,
+  type Categoria,
+  type DatosGasto,
+  type DatosProveedor,
+  type Gasto,
+  type GastoDetalle,
+  type Proveedor,
+} from './gastos'
 export type {
   RolMembresia,
   RolAsignacion,
@@ -115,4 +137,5 @@ export type {
   CuadreRecibo,
   DiaOperacion,
   ResumenMes,
+  TotalGastos,
 } from './tipos-bd'

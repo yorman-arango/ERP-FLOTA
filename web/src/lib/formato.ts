@@ -33,6 +33,11 @@ export function esFecha(texto: string): boolean {
   return !Number.isNaN(d.getTime()) && aTexto(d) === texto
 }
 
+/** "2026-10". */
+export function esMes(texto: string): boolean {
+  return /^\d{4}-(0[1-9]|1[0-2])$/.test(texto)
+}
+
 export function sumarDias(fecha: string, dias: number): string {
   const d = enUTC(fecha)
   d.setUTCDate(d.getUTCDate() + dias)

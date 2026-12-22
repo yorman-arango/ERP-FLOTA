@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { listarTransportadoras, opcionesVehiculos } from '../../lib/datos'
 import { puedeAdministrar, useSesion } from '../../sesion/ContextoSesion'
@@ -7,12 +8,15 @@ import { useCarga } from '../../componentes/useCarga'
 import { SeccionAfiliaciones } from './SeccionAfiliaciones'
 import { SeccionValores } from './SeccionValores'
 import { SeccionConceptos } from './SeccionConceptos'
+import { SeccionCategorias } from './SeccionCategorias'
+import { SeccionProveedores } from './SeccionProveedores'
 
-/** Empresa de cada bus, valores con fecha de vigencia y conceptos de los recibos. */
+/** Empresa de cada bus, valores con vigencia, conceptos de los recibos, categorías de gasto y proveedores. */
 export function Configuracion() {
   const { organizacionActiva } = useSesion()
   const admin = puedeAdministrar(organizacionActiva)
   const orgId = organizacionActiva?.id
+  const [versionCategorias, setVersionCategorias] = useState(0)
   const carga = useCarga(orgId && admin ? orgId : null, async () => {
     const [transportadoras, vehiculos] = await Promise.all([listarTransportadoras(), opcionesVehiculos(orgId!)])
     return { transportadoras, vehiculos }
@@ -28,7 +32,9 @@ export function Configuracion() {
       <h1>Configuración</h1>
       <SeccionAfiliaciones organizacionId={orgId!} transportadoras={transportadoras} vehiculos={vehiculos} />
       <SeccionValores organizacionId={orgId!} transportadoras={transportadoras} />
-      <SeccionConceptos organizacionId={orgId!} />
+      <SeccionConceptos organizacionId={orgId!} version={versionCategorias} />
+      <SeccionCategorias organizacionId={orgId!} alCambiar={() => setVersionCategorias((v) => v + 1)} />
+      <SeccionProveedores organizacionId={orgId!} />
     </div>
   )
 }

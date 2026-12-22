@@ -1,0 +1,207 @@
+import { useState } from 'react'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
+import {
+  hoyEnOrganizacion,
+  listarGastos,
+  obtenerMes,
+  opcionesVehiculos,
+  TAMANO_PAGINA,
+  totalesGastos,
+  type AlcanceGastos,
+  type GastoDetalle,
+  type ResumenMes,
+  type TotalGastos,
+} from '../../lib/datos'
+import { esMes, formatearFecha, formatearPesos, nombreMes } from '../../lib/formato'
+import { puedeAdministrar, useSesion } from '../../sesion/ContextoSesion'
+import { Cargando } from '../../componentes/Cargando'
+import { ErrorConReintento } from '../../componentes/ErrorConReintento'
+import { NavegarMes } from '../../componentes/NavegarMes'
+import { Paginador } from '../../componentes/Paginador'
+import { useCarga } from '../../componentes/useCarga'
+
+/** Gastos del mes (/gastos?ver=todos|generales|<id del bus>&mes=2026-10). */
+export function GastosMes() {
+  const { organizacionActiva } = useSesion()
+  const admin = puedeAdministrar(organizacionActiva)
+  const orgId = organizacionActiva?.id
+  const [parametros, setParametros] = useSearchParams()
+  const inicio = useCarga(orgId && admin ? orgId : null, async () => {
+    const [vehiculos, hoy] = await Promise.all([opcionesVehiculos(orgId!), hoyEnOrganizacion(orgId!)])
+    return { vehiculos, hoy }
+  })
+
+  if (!admin) return <Navigate to="/vehiculos" replace />
+  if (inicio.cargando) return <Cargando />
+  if (inicio.error) return <ErrorConReintento mensaje={inicio.error} alReintentar={inicio.recargar} />
+  const { vehiculos, hoy } = inicio.datos!
+  const mesActual = hoy.slice(0, 7)
+  const pedido = parametros.get('mes')
+  const mes = pedido && esMes(pedido) && pedido <= mesActual ? pedido : mesActual
+  const ver = parametros.get('ver')
+  const bus = vehiculos.find((v) => v.id === ver)
+  const valorVer = bus ? bus.id : ver === 'generales' ? 'generales' : 'todos'
+  const alcance: AlcanceGastos = bus ? { vehiculoId: bus.id } : valorVer === 'generales' ? 'generales' : 'todos'
+  const ir = (nuevoVer: string, nuevoMes: string) => setParametros({ ver: nuevoVer, mes: nuevoMes })
+
+  return (
+    <section>
+      <div className="titulo-seccion">
+        <h1>Gastos</h1>
+        <Link className="boton" to={bus ? `/gastos/nuevo?bus=${bus.id}` : '/gastos/nuevo'}>
+          Registrar gasto
+        </Link>
+      </div>
+      <div className="filtros">
+        <label>
+          Ver
+          <select value={valorVer} onChange={(e) => ir(e.target.value, mes)}>
+            <option value="todos">Todos los buses y generales</option>
+            <option value="generales">Solo gastos generales</option>
+            {vehiculos.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.placa}
+                {v.movil ? ` · móvil ${v.movil}` : ''}
+                {v.activo ? '' : ' (inactivo)'}
+              </option>
+            ))}
+          </select>
+        </label>
+        <NavegarMes mes={mes} mesActual={mesActual} alCambiar={(m) => ir(valorVer, m)} />
+      </div>
+      <Contenido key={`${orgId}:${valorVer}:${mes}`} organizacionId={orgId!} alcance={alcance} mes={mes} alVer={(v) => ir(v, mes)} />
+    </section>
+  )
+}
+
+type PropsContenido = { organizacionId: string; alcance: AlcanceGastos; mes: string; alVer: (ver: string) => void }
+
+function Contenido({ organizacionId, alcance, mes, alVer }: PropsContenido) {
+  const [pagina, setPagina] = useState(1)
+  const busId = typeof alcance === 'object' ? alcance.vehiculoId : null
+  const totales = useCarga('totales', async () => {
+    const [filas, operacion] = await Promise.all([
+      totalesGastos(organizacionId, mes, alcance),
+      busId ? obtenerMes(busId, `${mes}-01`) : null,
+    ])
+    return { filas, resumen: operacion?.resumen ?? null }
+  })
+  const lista = useCarga(String(pagina), () => listarGastos(organizacionId, mes, alcance, pagina))
+
+  return (
+    <>
+      {totales.cargando ? (
+        <Cargando />
+      ) : totales.error ? (
+        <ErrorConReintento mensaje={totales.error} alReintentar={totales.recargar} />
+      ) : (
+        <Totales filas={totales.datos!.filas} resumen={totales.datos!.resumen} mes={mes} porBus={alcance === 'todos'} alVer={alVer} />
+      )}
+      <section className="seccion">
+        <h2>Detalle</h2>
+        {lista.cargando ? (
+          <Cargando />
+        ) : lista.error ? (
+          <ErrorConReintento mensaje={lista.error} alReintentar={lista.recargar} />
+        ) : lista.datos!.total === 0 ? (
+          <p className="vacio">No hay gastos en {nombreMes(mes)}.</p>
+        ) : (
+          <>
+            <ul className="lista">
+              {lista.datos!.filas.map((g) => (
+                <Fila key={`${g.origen}:${g.id}`} gasto={g} conBus={busId === null} />
+              ))}
+            </ul>
+            {lista.datos!.total > TAMANO_PAGINA && (
+              <Paginador pagina={pagina} tamano={TAMANO_PAGINA} total={lista.datos!.total} alCambiar={setPagina} />
+            )}
+          </>
+        )}
+      </section>
+    </>
+  )
+}
+
+function Fila({ gasto: g, conBus }: { gasto: GastoDetalle; conBus: boolean }) {
+  const titulo = g.origen === 'gasto' ? g.descripcion || g.categoria_nombre : g.origen === 'acpm' ? 'ACPM' : g.descripcion
+  const detalle = [
+    formatearFecha(g.fecha_servicio),
+    conBus && (g.placa ?? 'General'),
+    titulo !== g.categoria_nombre && g.categoria_nombre,
+    g.proveedor_nombre,
+  ].filter(Boolean)
+  // Lo del recibo se corrige en el recibo: su valor vive allá.
+  const destino = g.origen === 'gasto' ? `/gastos/${g.id}` : `/operacion/${g.vehiculo_id}/${g.fecha_servicio}`
+  return (
+    <li>
+      <div>
+        <strong>{formatearPesos(g.valor)}</strong> · {titulo}{' '}
+        {g.origen !== 'gasto' && <span className="etiqueta">Recibo</span>}
+        {g.fecha_caja === null && <span className="etiqueta alerta">Se debe</span>}
+      </div>
+      <div className="detalle">{detalle.join(' · ')}</div>
+      <Link className="enlace-editar" to={destino} aria-label={`Abrir ${titulo} del ${formatearFecha(g.fecha_servicio)}`}>
+        {g.origen === 'gasto' ? 'Abrir' : 'Ver recibo'}
+      </Link>
+    </li>
+  )
+}
+
+type PropsTotales = {
+  filas: TotalGastos[]
+  resumen: ResumenMes | null
+  mes: string
+  porBus: boolean
+  alVer: (ver: string) => void
+}
+
+function Totales({ filas, resumen, mes, porBus, alVer }: PropsTotales) {
+  const valorDe = (tipo: TotalGastos['tipo']) => filas.find((f) => f.tipo === tipo)?.valor ?? 0
+  const buses = filas.filter((f) => f.tipo === 'vehiculo')
+  const falta = resumen
+    ? [
+        resumen.dias_sin_dato > 0 && `${resumen.dias_sin_dato} días sin dato`,
+        resumen.dias_sin_acpm > 0 && `${resumen.dias_sin_acpm} días sin ACPM`,
+      ].filter(Boolean)
+    : []
+  return (
+    <>
+      <dl className="totales">
+        {filas
+          .filter((f) => f.tipo === 'categoria')
+          .map((f) => (
+            <div key={f.id}>
+              <dt>{f.nombre}</dt>
+              <dd>{formatearPesos(f.valor)}</dd>
+            </div>
+          ))}
+        <div className="total-final">
+          <dt>Total de {nombreMes(mes)}</dt>
+          <dd>{formatearPesos(valorDe('total'))}</dd>
+        </div>
+      </dl>
+      {valorDe('pendiente') > 0 && <p className="ayuda">De ese total, todavía se deben {formatearPesos(valorDe('pendiente'))}.</p>}
+      {valorDe('reposicion') > 0 && (
+        <p className="ayuda">Aparte, la empresa repuso {formatearPesos(valorDe('reposicion'))}: es un ingreso, no un gasto.</p>
+      )}
+      {falta.length > 0 && <p className="ayuda">El total puede subir: en el registro diario hay {falta.join(' y ')}.</p>}
+      {porBus && buses.length > 0 && (
+        <section className="seccion">
+          <h2>Por bus</h2>
+          <ul className="lista">
+            {buses.map((f) => (
+              <li key={f.id ?? 'generales'}>
+                <strong>{f.nombre ?? 'Gastos generales'}</strong>
+                <div className="detalle">{formatearPesos(f.valor)}</div>
+                <button className="secundario enlace-editar" onClick={() => alVer(f.id ?? 'generales')} aria-label={`Ver ${f.nombre ?? 'gastos generales'}`}>
+                  Ver
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="ayuda">Los gastos generales no se reparten entre los buses.</p>
+        </section>
+      )}
+    </>
+  )
+}

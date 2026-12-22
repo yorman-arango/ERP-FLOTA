@@ -15,6 +15,8 @@ import { FormularioAsignacion } from './paginas/asignaciones/FormularioAsignacio
 import { Configuracion } from './paginas/configuracion/Configuracion'
 import { MesOperacion } from './paginas/operacion/MesOperacion'
 import { ReciboDiario } from './paginas/operacion/ReciboDiario'
+import { GastosMes } from './paginas/gastos/GastosMes'
+import { FormularioGasto } from './paginas/gastos/FormularioGasto'
 import { Recogidas } from './paginas/recogidas/Recogidas'
 import { RecogidasBus } from './paginas/recogidas/RecogidasBus'
 import { Miembros } from './paginas/miembros/Miembros'
@@ -36,6 +38,9 @@ export function App() {
           <Route element={<RutaProtegida />}>
             <Route element={<Marco />}>
               <Route index element={<Navigate to="/operacion" replace />} />
+              <Route path="/gastos" element={<GastosMes />} />
+              <Route path="/gastos/nuevo" element={<FormularioGasto />} />
+              <Route path="/gastos/:id" element={<FormularioGasto />} />
               <Route path="/recogidas" element={<Recogidas />} />
               <Route path="/recogidas/:vehiculoId" element={<RecogidasBus />} />
               <Route path="/operacion" element={<MesOperacion />} />

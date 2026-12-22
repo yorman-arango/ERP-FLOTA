@@ -9,6 +9,7 @@ const concepto = (id: string, codigo: string | null, sentido: Concepto['sentido'
   nombre: id,
   sentido,
   activo: true,
+  categoria_id: 'cat',
 })
 const CONCEPTOS = [
   concepto('c-sueldo', 'sueldo'),

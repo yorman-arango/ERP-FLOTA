@@ -1,6 +1,6 @@
 # Plan · Módulo 2: registro diario y combustible
 
-Estado: **aprobado el 2026-12-21.** Etapa A probada contra Supabase de pruebas el 2026-12-22.
+Estado: **aprobado el 2026-12-21.** Etapas A a D publicadas el 2026-12-22; la E se aplazó.
 
 ## Objetivo
 
@@ -83,10 +83,10 @@ conductores no tengan acceso; RN-OPE-05 se mantiene.
 ## Etapas (una rama y un PR cada una)
 
 - [x] **A · Configuración:** actualizar `docs/`; transportadora, afiliación, parámetros, conceptos, valor por viaje; pantalla 3.
-- [ ] **B · Registro diario, base de datos:** tablas, funciones, RLS y pruebas.
-- [ ] **C · Registro diario, pantallas:** pantallas 1 y 2. **Demostración al cliente.**
-- [ ] **D · Recolecciones:** tabla, saldo y pantalla 4.
-- [ ] **E · Foto del recibo:** bucket privado, compresión en el celular.
+- [x] **B · Registro diario, base de datos:** tablas, funciones, RLS y pruebas.
+- [x] **C · Registro diario, pantallas:** pantallas 1 y 2. **Demostración al cliente.**
+- [x] **D · Recolecciones:** tabla, saldo y pantalla 4.
+- [ ] **E · Foto del recibo (aplazada, no es prioridad):** bucket privado, compresión en el celular.
 
 ## Terminado cuando
 
