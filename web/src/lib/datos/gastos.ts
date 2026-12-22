@@ -31,8 +31,8 @@ export type DatosGasto = {
 export type DatosProveedor = { nombre: string; nit: string; telefono: string; es_taller: boolean; activo: boolean }
 
 const SIN_PERMISO = 'No se pudo guardar: el registro no existe o no tienes permiso para editarlo.'
-const COLUMNAS_DETALLE =
-  'origen, id, vehiculo_id, fecha_servicio, mes, fecha_caja, categoria_id, categoria_nombre, descripcion, proveedor_id, proveedor_nombre, valor, placa'
+export const COLUMNAS_DETALLE =
+  'origen, id, vehiculo_id, fecha_servicio, mes, fecha_caja, categoria_id, categoria_nombre, descripcion, proveedor_id, proveedor_nombre, valor, placa, factura_id, factura_numero, pendiente'
 const COLUMNAS_PROVEEDOR = 'id, nombre, nit, telefono, es_taller, activo'
 
 // ---------------------------------------------------------------- gastos
@@ -74,7 +74,7 @@ export async function listarGastos(
 export async function obtenerGasto(organizacionId: string, id: string): Promise<Gasto> {
   const { data, error } = await supabase
     .from('gasto')
-    .select('id, vehiculo_id, categoria_id, proveedor_id, valor, fecha_servicio, fecha_caja, detalle, anulado_en, anulado_motivo')
+    .select('id, vehiculo_id, categoria_id, proveedor_id, valor, fecha_servicio, fecha_caja, detalle, factura_id, anulado_en, anulado_motivo')
     .eq('organizacion_id', organizacionId)
     .eq('id', id)
     .maybeSingle()

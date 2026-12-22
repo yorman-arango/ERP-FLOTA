@@ -17,6 +17,9 @@ import { MesOperacion } from './paginas/operacion/MesOperacion'
 import { ReciboDiario } from './paginas/operacion/ReciboDiario'
 import { GastosMes } from './paginas/gastos/GastosMes'
 import { FormularioGasto } from './paginas/gastos/FormularioGasto'
+import { Facturas } from './paginas/facturas/Facturas'
+import { DetalleFactura } from './paginas/facturas/DetalleFactura'
+import { FormularioFactura } from './paginas/facturas/FormularioFactura'
 import { Recogidas } from './paginas/recogidas/Recogidas'
 import { RecogidasBus } from './paginas/recogidas/RecogidasBus'
 import { Miembros } from './paginas/miembros/Miembros'
@@ -41,6 +44,10 @@ export function App() {
               <Route path="/gastos" element={<GastosMes />} />
               <Route path="/gastos/nuevo" element={<FormularioGasto />} />
               <Route path="/gastos/:id" element={<FormularioGasto />} />
+              <Route path="/facturas" element={<Facturas />} />
+              <Route path="/facturas/nueva" element={<FormularioFactura />} />
+              <Route path="/facturas/:id" element={<DetalleFactura />} />
+              <Route path="/facturas/:id/editar" element={<FormularioFactura />} />
               <Route path="/recogidas" element={<Recogidas />} />
               <Route path="/recogidas/:vehiculoId" element={<RecogidasBus />} />
               <Route path="/operacion" element={<MesOperacion />} />

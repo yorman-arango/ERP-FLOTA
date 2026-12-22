@@ -13,6 +13,9 @@ export type EstadoParametro = 'vigente' | 'programado' | 'anterior'
 export type SentidoConcepto = 'descuento' | 'adicion'
 export type PagadoCon = 'producido' | 'otro_medio'
 
+/** Fila única de resumen_deudas(). `vencido` es parte de `en_facturas`. */
+export type ResumenDeudas = { total: number; en_facturas: number; vencido: number; sin_factura: number }
+
 /** Fila de gastos_mes(). En 'vehiculo', id null son los gastos generales. */
 export type TotalGastos = {
   tipo: 'total' | 'pendiente' | 'reposicion' | 'categoria' | 'vehiculo'
@@ -353,6 +356,7 @@ export type Database = {
           fecha_servicio: string
           fecha_caja: string | null
           detalle: string | null
+          factura_id: string | null
           anulado_en: string | null
           anulado_por: string | null
           anulado_motivo: string | null
@@ -431,6 +435,44 @@ export type Database = {
           proveedor_nombre: string | null
           valor: number
           placa: string | null
+          factura_id: string | null
+          factura_numero: string | null
+          /** Lo que falta por pagar, ya descontados los abonos de su factura. */
+          pendiente: number
+        }
+        Relationships: []
+      }
+      factura_detalle: {
+        Row: {
+          id: string
+          organizacion_id: string
+          proveedor_id: string
+          proveedor_nombre: string
+          numero: string | null
+          fecha_emision: string
+          fecha_vencimiento: string | null
+          detalle: string | null
+          total: number
+          pagado: number
+          saldo: number
+          estado: 'sin_gastos' | 'pagada' | 'vencida' | 'abonada' | 'pendiente'
+        }
+        Relationships: []
+      }
+      // Un renglón por factura cubierta; un pago puede cubrir varias.
+      pago_detalle: {
+        Row: {
+          id: string
+          organizacion_id: string
+          factura_id: string
+          pago_id: string
+          valor: number
+          fecha_caja: string
+          detalle: string | null
+          anulado_en: string | null
+          anulado_motivo: string | null
+          total_pago: number
+          facturas: number
         }
         Relationships: []
       }
@@ -561,6 +603,13 @@ export type Database = {
       }
       guardar_gasto: { Args: { p: object }; Returns: string }
       anular_gasto: { Args: { p_id: string; p_motivo: string }; Returns: undefined }
+      resumen_deudas: { Args: { p_org: string }; Returns: ResumenDeudas[] }
+      guardar_factura: { Args: { p: object }; Returns: string }
+      enlazar_a_factura: { Args: { p_factura: string; p_gastos: string[]; p_lineas: string[] }; Returns: undefined }
+      quitar_de_factura: { Args: { p_factura: string; p_origen: string; p_id: string }; Returns: undefined }
+      anular_factura: { Args: { p_id: string; p_motivo: string; p_anular_gastos: boolean }; Returns: undefined }
+      registrar_pago: { Args: { p: object }; Returns: string }
+      anular_pago: { Args: { p_id: string; p_motivo: string }; Returns: undefined }
       crear_organizacion: { Args: { p_nombre: string }; Returns: string }
       aceptar_invitaciones: { Args: Record<string, never>; Returns: string[] }
       renovar_invitacion: { Args: { p_id: string }; Returns: string | null }
@@ -596,6 +645,8 @@ export type FilaCategoria = Database['public']['Tables']['categoria_gasto']['Row
 export type FilaProveedor = Database['public']['Tables']['proveedor']['Row']
 export type FilaGasto = Database['public']['Tables']['gasto']['Row']
 export type FilaGastoDetalle = Database['public']['Views']['gasto_detalle']['Row']
+export type FilaFacturaDetalle = Database['public']['Views']['factura_detalle']['Row']
+export type FilaPagoDetalle = Database['public']['Views']['pago_detalle']['Row']
 export type FilaLinea = Database['public']['Tables']['registro_diario_linea']['Row']
 export type FilaCarga = Database['public']['Tables']['carga_combustible']['Row']
 export type FilaInvitacion = Database['public']['Tables']['invitacion']['Row']
