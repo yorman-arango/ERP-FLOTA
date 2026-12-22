@@ -77,6 +77,22 @@ export {
   type DatosParametro,
   type Concepto,
 } from './configuracion'
+export {
+  hoyEnOrganizacion,
+  obtenerMes,
+  obtenerRecibo,
+  sugerenciasRecibo,
+  calcularRecibo,
+  guardarRecibo,
+  aceptarDiferencia,
+  anularRecibo,
+  type Registro,
+  type LineaRecibo,
+  type CargaRecibo,
+  type Recibo,
+  type DatosRecibo,
+  type Sugerencias,
+} from './operacion'
 export type {
   RolMembresia,
   RolAsignacion,
@@ -84,4 +100,9 @@ export type {
   ClaveParametro,
   EstadoParametro,
   SentidoConcepto,
+  PagadoCon,
+  EstadoDia,
+  CuadreRecibo,
+  DiaOperacion,
+  ResumenMes,
 } from './tipos-bd'

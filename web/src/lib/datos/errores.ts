@@ -62,6 +62,10 @@ const MENSAJES_RESTRICCION: Record<string, (detalle: string | undefined) => stri
   concepto_nombre_valido: () => 'Escribe el nombre del concepto.',
   concepto_basico_activo: () => 'El sueldo y la alistada no se pueden inactivar: los usa el recibo diario.',
 
+  registro_diario_unico: () => 'Ese bus ya tiene un registro para ese día. Vuelve al mes y ábrelo para corregirlo.',
+  registro_diario_trabajo_completo: () => 'Faltan datos del recibo: conductor, pasajeros, viajes, total y neto.',
+  registro_diario_conductor_fk: () => 'El conductor elegido no existe en esta organización.',
+
   invitacion_pendiente_unica: () => 'Ya hay una invitación pendiente para ese correo. Puedes reenviarla o anularla.',
   invitacion_correo_canonico: () => 'Escribe un correo válido.',
   invitacion_rol_permitido: () => 'Por ahora solo se puede invitar como propietario o administrador.',
@@ -72,6 +76,14 @@ const MENSAJES_REGLA: Record<string, string> = {
   invitacion_ya_es_miembro: 'Esa persona ya es miembro activo de la organización.',
   invitacion_no_modificable: 'Una invitación no se puede cambiar: anúlala y crea otra.',
   invitacion_cerrada: 'Esa invitación ya fue aceptada o anulada.',
+  registro_fecha_futura: 'No se puede registrar un día que todavía no llega.',
+  registro_anulado: 'Ese registro ya fue anulado. Vuelve al mes y ábrelo de nuevo.',
+  registro_parte_no_encontrada: 'Alguien cambió este recibo mientras lo editabas. Vuelve al mes y ábrelo de nuevo.',
+  registro_bus_y_fecha_fijos: 'El bus y la fecha no se pueden cambiar: anula el registro y crea otro.',
+  registro_no_trabajo_con_movimientos: 'Un día sin trabajar no puede llevar conceptos ni combustible.',
+  registro_sin_tanqueo_con_cargas: 'Marcaste que no tanqueó, pero hay un tanqueo registrado.',
+  registro_motivo_requerido: 'Escribe el motivo.',
+  registro_sin_diferencia: 'Este recibo ya no tiene diferencias por aceptar.',
   membresia_ultimo_propietario: 'La organización debe tener al menos un propietario activo.',
 }
 

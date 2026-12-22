@@ -59,7 +59,7 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 | RN-OPE-12 | Un día «no trabajó» no lleva pasajeros, dinero, conceptos ni combustible | CHECK + función | ✅ |
 | RN-OPE-13 | «Sin dato» no es «no trabajó»; un mes con días sin dato, por revisar o sin ACPM es provisional | `mes_operacion()`, `resumen_mes_operacion()` | ✅ |
 | RN-OPE-14 | No se registran fechas futuras | `guardar_registro_diario()` | ✅ |
-| RN-OPE-15 | Los valores prellenados son sugerencias; manda el recibo | Pantalla | ⏳ etapa C |
+| RN-OPE-15 | Los valores prellenados son sugerencias; manda el recibo | Pantalla del recibo (`recibo.test.ts`) | ✅ |
 | RN-OPE-16 | Un día trabajado sin ACPM se avisa como incompleto, aunque cuadre, hasta registrarlo o confirmar que no tanqueó | `falta_acpm` | ✅ |
 
 ## Gastos y fondo (RN-GAS)

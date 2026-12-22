@@ -3,7 +3,27 @@
 Actualizar al final de cada sesión: qué quedó hecho, qué quedó a medias y qué decisiones se tomaron.
 Es la memoria del proyecto entre sesiones.
 
-## Estado al 2026-12-22: Módulo 2, etapa B con el código terminado (rama `modulo-2b-registro-diario`)
+## Estado al 2026-12-22: Módulo 2, etapa C con el código terminado (rama `modulo-2c-pantallas-registro`)
+
+**Fase:** la migración de la etapa B ya está aplicada en el Supabase de pruebas. Las pantallas del registro diario están listas y
+recorridas en local contra una imitación de Supabase. **Falta probarlas con el Supabase real** y mostrarlas al cliente.
+
+### Hecho
+- Registro diario (`/operacion`, ahora la pantalla de inicio): calendario del mes por bus, lista «Para revisar» y totales.
+- Recibo (`/operacion/:bus/:fecha`): crear, corregir, aceptar una diferencia y anular; dice si cuadra mientras se digita.
+- 38 pruebas unitarias, lint y compilación pasan. No hay migraciones nuevas.
+
+### Decisiones
+- El cuadre en vivo lo calcula la base de datos, no la pantalla.
+- Solo propietario y administrador ven el registro diario; al conductor se le lleva a Vehículos.
+- «Tomado de Base44» se marca en cada recibo.
+
+### Siguiente paso
+1. Fusionar los PR de las etapas B y C, en ese orden.
+2. Digitar octubre en la app y mostrarla al cliente.
+3. Etapa D: recolecciones del neto (falta la respuesta a P-20).
+
+## Estado al 2026-12-22 (antes): etapa B, base de datos (rama `modulo-2b-registro-diario`)
 
 **Fase:** base de datos del registro diario lista y probada en local. **Falta aplicar la migración en el Supabase de pruebas**
 (`README.md` §9). Módulo 1 y etapa A ya están en `main` y publicados.
