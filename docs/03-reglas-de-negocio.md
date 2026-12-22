@@ -62,6 +62,15 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 | RN-OPE-15 | Los valores prellenados son sugerencias; manda el recibo | Pantalla del recibo (`recibo.test.ts`) | ✅ |
 | RN-OPE-16 | Un día trabajado sin ACPM se avisa como incompleto, aunque cuadre, hasta registrarlo o confirmar que no tanqueó | `falta_acpm` | ✅ |
 
+## Recogidas (RN-REC)
+
+| ID | Regla | Cómo se garantiza | Estado |
+|---|---|---|---|
+| RN-REC-01 | Sin punto de partida (fecha y saldo) un bus no tiene saldo ni admite recogidas | `registrar_recoleccion()` + vista | ✅ |
+| RN-REC-02 | Por recoger = saldo inicial + netos **según los recibos** desde esa fecha − recogidas desde esa fecha, sin anulados | Vista `saldo_por_recoger` | ✅ |
+| RN-REC-03 | No hay recogidas ni puntos de partida futuros, ni recogidas anteriores al punto de partida | Funciones | ✅ |
+| RN-REC-04 | Recoger más de lo registrado se permite (puede faltar un recibo): el saldo queda negativo y se avisa | Vista + pantalla | ✅ |
+
 ## Gastos y fondo (RN-GAS)
 
 | ID | Regla | Cómo se garantiza | Estado |

@@ -37,7 +37,7 @@ Plan aprobado el 2026-12-21: `docs/plan-modulo-2.md`.
 - [x] A · Configuración: empresa de cada bus, valores con vigencia, conceptos y pago por viaje. *(probado contra Supabase de pruebas, 2026-12-22)*
 - [x] B · Registro diario, base de datos.
 - [ ] C · Registro diario, pantallas. Demostración al cliente.
-- [ ] D · Recolecciones y saldo por recoger.
+- [ ] D · Recolecciones y saldo por recoger. *(código y pruebas listos; falta aplicarlo en Supabase)*
 - [ ] E · Foto del recibo (opcional).
 
 **Terminado cuando:** el cliente registra una semana real de recibos sin ayuda y la app señala los que no cuadran.
