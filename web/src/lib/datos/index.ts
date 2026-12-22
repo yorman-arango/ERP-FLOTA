@@ -93,6 +93,16 @@ export {
   type DatosRecibo,
   type Sugerencias,
 } from './operacion'
+export {
+  listarSaldos,
+  obtenerSaldo,
+  listarRecolecciones,
+  fijarInicioRecoleccion,
+  registrarRecoleccion,
+  anularRecoleccion,
+  type SaldoPorRecoger,
+  type Recoleccion,
+} from './recolecciones'
 export type {
   RolMembresia,
   RolAsignacion,

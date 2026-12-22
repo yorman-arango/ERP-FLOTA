@@ -1,0 +1,31 @@
+import { useState } from 'react'
+
+type PropsMotivo = { titulo: string; ayuda: string; boton: string; ocupado: boolean; alConfirmar: (motivo: string) => void }
+
+/** Acción que exige escribir un motivo (anular, aceptar una diferencia). */
+export function ConMotivo({ titulo, ayuda, boton, ocupado, alConfirmar }: PropsMotivo) {
+  const [motivo, setMotivo] = useState('')
+  return (
+    <details className="plegable">
+      <summary>{titulo}</summary>
+      <form
+        className="formulario"
+        onSubmit={(e) => {
+          e.preventDefault()
+          alConfirmar(motivo)
+        }}
+      >
+        <p className="ayuda">{ayuda}</p>
+        <label>
+          Motivo *
+          <input required value={motivo} onChange={(e) => setMotivo(e.target.value)} />
+        </label>
+        <div className="acciones">
+          <button type="submit" className="secundario" disabled={ocupado}>
+            {boton}
+          </button>
+        </div>
+      </form>
+    </details>
+  )
+}
