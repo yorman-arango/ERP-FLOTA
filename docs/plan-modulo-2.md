@@ -66,6 +66,7 @@ Los gastos del recibo viven **solo** en `registro_diario_linea`. El Módulo 3 lo
 | RN-OPE-13 | «Sin dato» es distinto de «no trabajó»: un día sin registro se muestra como faltante |
 | RN-OPE-14 | No se registran fechas futuras |
 | RN-OPE-15 | Los valores prellenados (alistada, conductor) son sugerencias; manda el recibo |
+| RN-OPE-16 | Un día trabajado sin ACPM se avisa como incompleto, aunque cuadre *(agregada en la etapa B)* |
 
 Ajustes a reglas existentes: RN-OPE-01 pasa a contar solo registros no anulados; RN-OPE-04 queda en pausa mientras los
 conductores no tengan acceso; RN-OPE-05 se mantiene.
@@ -111,9 +112,9 @@ devoluciones, liquidación y cierre del mes, y funcionamiento sin conexión.
 
 ## Preguntas al cliente
 
-Antes de la etapa B:
-1. ¿Pueden manejar dos conductores el mismo día? ¿Cada uno cobra sus viajes?
-2. ¿Cómo se pagó el ACPM en los días en que el recibo no lo trae?
+Respondidas el 2026-12-22 (ver P-16 y P-17):
+1. Un solo conductor por bus y día.
+2. El ACPM se compra con el chip y debería anotarse siempre. Falta confirmar cómo se recarga.
 
 No bloquean:
 3. ¿Cómo se calculan la devolución y la reposición, y quién las asume?

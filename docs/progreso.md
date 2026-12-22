@@ -3,7 +3,29 @@
 Actualizar al final de cada sesión: qué quedó hecho, qué quedó a medias y qué decisiones se tomaron.
 Es la memoria del proyecto entre sesiones.
 
-## Estado al 2026-12-22: Módulo 2, **etapa A probada** ✅ (rama `modulo-2a-configuracion`)
+## Estado al 2026-12-22: Módulo 2, etapa B con el código terminado (rama `modulo-2b-registro-diario`)
+
+**Fase:** base de datos del registro diario lista y probada en local. **Falta aplicar la migración en el Supabase de pruebas**
+(`README.md` §9). Módulo 1 y etapa A ya están en `main` y publicados.
+
+### Hecho
+- Migración `20261222120000_registro_diario.sql`: recibo, conceptos, tanqueos, cuadre, aceptar diferencia, anular y mes del bus.
+- **194 comprobaciones** de base de datos (83 + 50 + 61) pasan en un Postgres local. Las nuevas detectan 12 reglas rotas a propósito.
+- Los recibos reales de octubre, guardados fuera del repositorio, dan lo que pedía el plan: 21 días cuadran, 7 por revisar
+  y 3 sin trabajar. Además, 14 días trabajados quedan avisados por falta de ACPM.
+
+### Decisiones
+- Un conductor por bus y día (P-16).
+- Un recibo sin ACPM puede cuadrar, pero se avisa que falta (RN-OPE-16). Lo pagado con el chip cuenta como gasto y no baja el neto.
+- Los recibos solo se escriben por funciones: o se guarda todo, o nada.
+- El bus y la fecha de un recibo no se editan: se anula y se crea otro.
+
+### Siguiente paso
+1. Aplicar README §9.
+2. Etapa C: pantallas del mes y del recibo.
+3. Preguntar al cliente cómo se recarga el chip (P-17).
+
+## Estado al 2026-12-22 (antes): Módulo 2, **etapa A probada** ✅ (rama `modulo-2a-configuracion`)
 
 **Fase:** migración aplicada en el Supabase de pruebas y recorrido probado por el usuario. La rama parte de la del
 Módulo 1: se fusiona después del PR #3.

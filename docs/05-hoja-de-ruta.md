@@ -35,7 +35,7 @@ y un administrador invitado entra por el enlace del correo, ve la operación y n
 Plan aprobado el 2026-12-21: `docs/plan-modulo-2.md`.
 
 - [x] A · Configuración: empresa de cada bus, valores con vigencia, conceptos y pago por viaje. *(probado contra Supabase de pruebas, 2026-12-22)*
-- [ ] B · Registro diario, base de datos.
+- [ ] B · Registro diario, base de datos. *(código y pruebas listos; falta aplicarlo en Supabase)*
 - [ ] C · Registro diario, pantallas. Demostración al cliente.
 - [ ] D · Recolecciones y saldo por recoger.
 - [ ] E · Foto del recibo (opcional).

@@ -45,15 +45,26 @@ Funciones: `mis_organizaciones()`, `tiene_rol()`, `hoy(org)`, `crear_organizacio
 `parametro_vigente(org, transportadora, clave, fecha)`. Vistas: `afiliacion_detalle` y `parametro_detalle`, con estado calculado.
 Una organización nueva nace con 9 conceptos y su tolerancia (trigger `organizacion_configuracion_inicial`).
 
+## Módulo 2, etapa B · Registro diario (HECHO: `20261222120000_registro_diario.sql`)
+
+| Tabla | Para qué | Reglas que impone la base de datos |
+|---|---|---|
+| `registro_diario` | El recibo de un bus en un día; total y neto **como los trae el papel** | uno por bus y fecha (sin contar anulados); datos completos si trabajó, vacío si no |
+| `registro_diario_linea` | Un concepto del recibo por fila, con sentido | valor > 0; FK compuestas |
+| `carga_combustible` | Un tanqueo por fila, de un bus y un día | `pagado_con`: `producido` baja el neto; `otro_medio` (chip) no |
+
+**No hay escritura directa** en estas tablas: solo `guardar_registro_diario(jsonb)`, `aceptar_diferencia()` y
+`anular_registro_diario()`. El cálculo vive solo en `cuadre_registro()`, que usan la vista previa
+(`calcular_registro_diario`), la vista `registro_diario_detalle` y el mes (`mes_operacion`, `resumen_mes_operacion`).
+`mes_de(fecha)` es la única función que deriva el mes.
+
 ## Módulos siguientes (PLANEADO)
 
 Se listan las tablas y lo esencial. Cada módulo se diseña en detalle (columnas, políticas, pruebas) cuando se construye.
 
 ### 2 · Operación diaria y combustible
 Diseño aprobado en `docs/plan-modulo-2.md`.
-- `registro_diario` — único por (vehículo, fecha): trabajó o no, conductor, pasajeros, viajes, y el total y el neto **tal como
-  los informa el recibo**. El neto calculado no se guarda.
-- `registro_diario_linea` — un concepto del recibo por fila, con valor y sentido. El Módulo 3 suma estos gastos con una vista, sin copiarlos.
+- Los gastos de `registro_diario_linea` los sumará el Módulo 3 con una vista, sin copiarlos.
 - `recoleccion` — cuándo y cuánto recogió el propietario; el saldo por recoger se calcula.
 - `carga_combustible` — un tanqueo por fila: vehículo, fecha y hora, galones, valor, km, soporte (foto), origen (manual o importado),
   estado de conciliación.
