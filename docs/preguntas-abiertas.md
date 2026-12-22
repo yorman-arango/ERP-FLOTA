@@ -20,8 +20,8 @@ las demás las decide quien lidera el proyecto.
 | P-13 | ¿Los otros propietarios pagarán suscripción? Define cuándo se necesita plan de pago de Supabase y el módulo de cobro | Módulo 7 | [cliente] |
 | P-14 | Un pago externo (hecho por la transportadora): ¿se registra un movimiento de caja o solo una aplicación contra la tarjeta? | RN-CON-05 | [cliente] |
 | P-15 | Tratamiento de datos personales de conductores (cédula, salario, seguridad social): ¿hay política de privacidad y autorización de los conductores (Ley 1581 de 2012)? | Antes de usar datos reales | [cliente] |
-| P-16 | ¿Pueden manejar **dos conductores el mismo día** el mismo bus? ¿Cada uno cobra sus viajes? | **Módulo 2, etapa B** | [cliente] |
-| P-17 | ¿Cómo se paga el **ACPM** los días en que el recibo no lo trae? | **Módulo 2, etapa B** | [cliente] |
+| P-16 | ¿Dos conductores el mismo día en el mismo bus? **RESUELTA (2026-12-22): en Transportes Medellín, uno por día.** | — | — |
+| P-17 | El ACPM se compra con **el chip**, un saldo que se recarga; debería anotarse siempre en el recibo (según quien lidera, 2026-12-22). **Falta confirmar:** ¿con qué plata se recarga el chip, y el valor del recibo es la recarga o lo tanqueado? ¿Hay un reporte de consumos del chip? Los recibos sin ACPM cuadran sin él: ese día no salió del producido | Completar el ACPM que falta; saldo del chip (Módulo 6) | [cliente] |
 | P-18 | **Devolución y reposición** por pasajeros: ¿cómo se calculan, cada cuánto y quién las asume? Los recibos vistos no muestran un umbral diario fijo. Mientras tanto se digitan | Automatizarlas | [cliente] |
 | P-19 | ¿Qué es la **rifa**? ¿Cuándo no se cobra la **alistada**? | Módulo 3 | [cliente] |
 | P-20 | ¿Quién recibe el **neto** cada día y descuenta algo antes de que el propietario lo recoja? | Módulo 2, etapa D | [cliente] |

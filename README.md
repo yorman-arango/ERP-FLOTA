@@ -157,6 +157,13 @@ En el proyecto de pruebas y **antes** de publicar esta versión: la pantalla de 
 3. En la app, entra a **Configuración**: afilia un bus, agrega el pasaje y la alistada, y pon el valor por viaje en la
    asignación del conductor.
 
+## 9. Módulo 2, etapa B: registro diario (pasos en Supabase)
+
+En el proyecto de pruebas. Esta etapa solo agrega tablas y funciones: la app publicada no cambia.
+
+1. En SQL Editor, ejecuta `supabase/migrations/20261222120000_registro_diario.sql` una sola vez.
+2. Ejecuta `supabase/tests/registro_diario.sql` (61 comprobaciones).
+
 ## Hábitos que protegen el proyecto
 
 - `git push` al terminar cada tarea: es tu respaldo real.

@@ -26,7 +26,7 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 | ID | Regla | Cómo se garantiza | Estado |
 |---|---|---|---|
 | RN-TIE-01 | Todo registro financiero guarda `fecha_servicio` (día que se origina) y `fecha_caja` (día que sale/entra el dinero) | Columnas con nombre fijo | ⏳ |
-| RN-TIE-02 | El periodo (`periodo_key`) se deriva con **una sola función**; ninguna pantalla lo recalcula | Función SQL + pruebas | ⏳ |
+| RN-TIE-02 | El periodo se deriva con **una sola función**; ninguna pantalla lo recalcula | `mes_de(fecha)` | ✅ |
 | RN-TIE-03 | Tarjeta integral: el PDF trae el mes siguiente al del servicio. Se guardan `periodo_pdf` (lo que dice el documento) y `mes_servicio = periodo_pdf − 1 mes`, calculado **una vez** al importar | Función + prueba con casos reales | ⏳ módulo 6 |
 | RN-TIE-04 | Comprobante de empresa: su periodo **es** el mes de servicio (al contrario de la tarjeta) | Prueba específica | ⏳ módulo 6 |
 | RN-TIE-05 | `fecha_corte` (hoy 2026-10-01) es configuración visible por organización. Antes de ella, los huecos se muestran como "sin dato", no como "todo bien" | Tabla de configuración | ⏳ |
@@ -45,13 +45,22 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 
 | ID | Regla | Cómo se garantiza | Estado |
 |---|---|---|---|
-| RN-OPE-01 | Un vehículo tiene un solo registro diario por fecha | UNIQUE (vehículo, fecha) | ⏳ módulo 2 |
+| RN-OPE-01 | Un vehículo tiene un solo registro diario por fecha | Índice único parcial (los anulados no cuentan) | ✅ |
 | RN-OPE-02 | Un vehículo no puede tener dos conductores principales con fechas traslapadas | Restricción de exclusión; la pantalla dice con qué asignación choca | ✅ |
 | RN-OPE-03 | Un periodo cerrado no admite escrituras (validado en la base, no en la pantalla) | Trigger | ⏳ módulo 5 |
 | RN-OPE-04 | Lo que registra un conductor queda *pendiente* hasta que propietario/administrador lo confirma; los totales financieros solo cuentan lo confirmado o lo marcan como provisional | Columna de estado + vistas | En pausa: los conductores no tienen acceso |
-| RN-OPE-05 | El ACPM del día es **la suma de las cargas de combustible**; nada lo sobrescribe. Si hay un valor digitado y otro importado que difieren, se marca *conflicto* para revisar | Vista + estado de conciliación | ⏳ módulo 2 |
+| RN-OPE-05 | El ACPM del día es **la suma de las cargas de combustible**; nada lo sobrescribe. Si hay un valor digitado y otro importado que difieren, se marca *conflicto* para revisar | `registro_diario_detalle` | ✅ suma · ⏳ conflicto con importados, módulo 6 |
 | RN-OPE-06 | Un conductor no puede estar asignado a dos vehículos a la vez | Restricción de exclusión | ❓ P-05 |
-| RN-OPE-07 a 15 | Cuadre del recibo diario: ver la tabla de `docs/plan-modulo-2.md` (pasan aquí en la etapa B) | Funciones SQL | ⏳ módulo 2 |
+| RN-OPE-07 | Neto calculado = total − descuentos + adiciones − ACPM pagado con el producido; se compara con el neto del recibo | `cuadre_registro()` | ✅ |
+| RN-OPE-08 | Total esperado = pasajeros × pasaje vigente. Sin pasaje vigente no se comprueba | `cuadre_registro()` | ✅ |
+| RN-OPE-09 | Sueldo esperado = viajes × valor por viaje vigente, exacto. Sin valor no se comprueba | `cuadre_registro()` | ✅ |
+| RN-OPE-10 | Una diferencia dentro de la tolerancia cuadra; si la supera, el recibo se guarda «por revisar» | Parámetro `tolerancia_cuadre` | ✅ |
+| RN-OPE-11 | Una diferencia se acepta con motivo; si el recibo cambia, la aceptación se pierde | `aceptar_diferencia()` | ✅ |
+| RN-OPE-12 | Un día «no trabajó» no lleva pasajeros, dinero, conceptos ni combustible | CHECK + función | ✅ |
+| RN-OPE-13 | «Sin dato» no es «no trabajó»; un mes con días sin dato, por revisar o sin ACPM es provisional | `mes_operacion()`, `resumen_mes_operacion()` | ✅ |
+| RN-OPE-14 | No se registran fechas futuras | `guardar_registro_diario()` | ✅ |
+| RN-OPE-15 | Los valores prellenados son sugerencias; manda el recibo | Pantalla | ⏳ etapa C |
+| RN-OPE-16 | Un día trabajado sin ACPM se avisa como incompleto, aunque cuadre, hasta registrarlo o confirmar que no tanqueó | `falta_acpm` | ✅ |
 
 ## Gastos y fondo (RN-GAS)
 
@@ -93,7 +102,7 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 
 | ID | Regla | Cómo se garantiza | Estado |
 |---|---|---|---|
-| RN-COM-01 | Cada tanqueo es una fila (un bus puede tanquear varias veces al día) | Tabla `carga_combustible` | ⏳ módulo 2 |
+| RN-COM-01 | Cada tanqueo es una fila (un bus puede tanquear varias veces al día) | Tabla `carga_combustible` | ✅ |
 | RN-COM-02 | Tanqueo importado: único por (organización, código de factura) | UNIQUE | ⏳ módulo 6 |
 | RN-COM-03 | Placa sin mapear → cola "sin asignar" visible; nunca consumo huérfano | Estado + pantalla | ⏳ |
 | RN-COM-04 | Se guarda el historial de placas de cada vehículo (cambios de placa o de bus) | Tabla de historial | ⏳ |
@@ -108,7 +117,7 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 | RN-LIQ-02 | Al cerrar un mes se guarda una foto de totales y la **versión del motor** con la que se calculó | `cierre_periodo.totales_snapshot`, `motor_version` | ⏳ |
 | RN-LIQ-03 | Un mes cerrado no cambia aunque se edite un dato viejo | Trigger + snapshot | ⏳ |
 | RN-LIQ-04 | Reabrir un cierre exige motivo, solo el propietario, y queda auditado | Política + auditoría | ⏳ |
-| RN-LIQ-05 | En Transportes Medellín el conductor gana por viaje (RN-OPE-09), y se le paga cada día. La comisión por pasajeros o por tramos queda para otras empresas, si existe | Función | ⏳ módulo 2 |
+| RN-LIQ-05 | En Transportes Medellín el conductor gana por viaje (RN-OPE-09), y se le paga cada día. La comisión por pasajeros o por tramos queda para otras empresas, si existe | Función | ✅ por viaje |
 | RN-LIQ-06 | Los préstamos a conductores se descuentan mediante un movimiento explícito que la liquidación incluye | `movimiento_prestamo` | ⏳ |
 | RN-LIQ-07 | El reintegro lleva signo explícito (en Base44 suma en vez de restar y es fácil invertirlo) | Columna de signo/tipo | ⏳ |
 | RN-LIQ-08 | Caso de oro: un mes real que el cliente considere correcto debe dar exactamente su resultado | Prueba automática | ⏳ · ❓ P-03 |
