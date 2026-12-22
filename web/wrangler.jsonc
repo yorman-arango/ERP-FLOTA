@@ -4,6 +4,8 @@
 {
   "name": "erp-flota",
   "compatibility_date": "2026-12-01",
+  // Obligatorio para las vistas previas de cada rama (Cloudflare corre `wrangler preview`).
+  "previews": {},
   "assets": {
     "directory": "./dist",
     // Cualquier ruta desconocida (/vehiculos/nuevo, /ingresar...) abre la app y React decide qué mostrar.
