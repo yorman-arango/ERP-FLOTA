@@ -23,9 +23,14 @@ qué se construirá y qué patrón siguen todas. El detalle de cómo se llega de
 | `vehiculo` | Un bus | placa canónica y única por organización; inactivo exige motivo |
 | `conductor` | Persona que maneja | cédula canónica y única; `usuario_id` opcional para iniciar sesión |
 | `asignacion` | Quién maneja qué bus, con salario y comisión | sin traslape de principales por vehículo; fechas válidas; dinero ≥ 0; FK compuesta |
+| `invitacion` | Alta de usuarios por correo (2026-12-09) | solo el propietario; una pendiente por correo; se anula, no se borra; rol propietario/administrador |
+
+Vista `asignacion_detalle` (`security_invoker`): asignación + placa, móvil y conductor leídos por id, y `estado`
+(vigente / programada / terminada) **calculado** con `hoy(org)`; no se guarda.
 
 Funciones: `mis_organizaciones()`, `tiene_rol()`, `hoy(org)`, `crear_organizacion()`, `mis_vehiculos_asignados()`,
-`normalizar_placa()`, `auditar()`.
+`normalizar_placa()`, `auditar()`, `aceptar_invitaciones()`, `renovar_invitacion()`, `miembros_organizacion()`
+(paginada, lee el correo de `auth.users` sin copiarlo), `invitacion_vigencia()`.
 
 ## Módulos siguientes (PLANEADO)
 

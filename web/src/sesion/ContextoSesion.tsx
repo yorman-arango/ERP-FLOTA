@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
+  aceptarInvitaciones,
   escucharSesion,
   misOrganizaciones,
   organizacionRecordada,
@@ -40,9 +41,13 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     [],
   )
 
+  // Antes de leer las organizaciones se aceptan las invitaciones pendientes del usuario:
+  // así quien llega por invitación entra directo a su organización.
   const cargarOrganizaciones = useCallback(
     (usuarioId: string) =>
-      misOrganizaciones(usuarioId).then(
+      aceptarInvitaciones()
+        .then(() => misOrganizaciones(usuarioId))
+        .then(
         (lista) => {
           setOrgs({ usuarioId, lista })
           setErrorOrganizaciones(null)

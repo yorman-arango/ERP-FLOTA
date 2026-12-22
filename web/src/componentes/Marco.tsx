@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Link, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { traducirError } from '../lib/datos'
-import { useSesion } from '../sesion/ContextoSesion'
+import { puedeAdministrar, useSesion } from '../sesion/ContextoSesion'
 
 const NOMBRE_ROL = { propietario: 'Propietario', administrador: 'Administrador', conductor: 'Conductor' } as const
 
@@ -54,6 +54,14 @@ export function Marco() {
           </button>
         </div>
       </header>
+      {puedeAdministrar(organizacionActiva) && (
+        <nav className="menu" aria-label="Secciones">
+          <NavLink to="/vehiculos">Vehículos</NavLink>
+          <NavLink to="/conductores">Conductores</NavLink>
+          <NavLink to="/asignaciones">Asignaciones</NavLink>
+          <NavLink to="/miembros">Miembros</NavLink>
+        </nav>
+      )}
       {error && (
         <p className="error contenido" role="alert">
           {error}
