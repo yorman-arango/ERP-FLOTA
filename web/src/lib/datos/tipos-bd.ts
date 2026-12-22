@@ -11,6 +11,55 @@ export type EstadoAsignacion = 'vigente' | 'programada' | 'terminada'
 export type ClaveParametro = 'pasaje' | 'alistada' | 'tolerancia_cuadre'
 export type EstadoParametro = 'vigente' | 'programado' | 'anterior'
 export type SentidoConcepto = 'descuento' | 'adicion'
+export type PagadoCon = 'producido' | 'otro_medio'
+export type EstadoDia = 'cuadra' | 'aceptado' | 'por_revisar' | 'no_trabajo' | 'sin_dato' | 'futuro'
+
+/** Respuesta de cuadre_registro(). null = no se pudo comprobar (falta un valor vigente). */
+export type CuadreRecibo = {
+  neto_calculado: number | null
+  diferencia_neto: number | null
+  total_esperado: number | null
+  diferencia_total: number | null
+  sueldo_esperado: number | null
+  diferencia_sueldo: number | null
+  neto_cuadra: boolean | null
+  total_cuadra: boolean | null
+  sueldo_cuadra: boolean | null
+  cuadra: boolean
+  falta_acpm: boolean
+}
+
+export type DiaOperacion = {
+  fecha: string
+  estado: EstadoDia
+  registro_id: string | null
+  conductor_nombre: string | null
+  pasajeros: number | null
+  viajes: number | null
+  total_recibo: number | null
+  neto_recibo: number | null
+  diferencia_neto: number | null
+  falta_acpm: boolean
+}
+
+export type ResumenMes = {
+  dias_trabajados: number
+  dias_no_trabajados: number
+  dias_sin_dato: number
+  dias_por_revisar: number
+  dias_sin_acpm: number
+  pasajeros: number
+  viajes: number
+  total_recibo: number
+  sueldo: number
+  otros_descuentos: number
+  adiciones: number
+  acpm_producido: number
+  acpm_otro: number
+  neto_calculado: number
+  neto_recibo: number
+  provisional: boolean
+}
 
 type Marcas = { created_at: string; updated_at: string }
 
@@ -256,8 +305,71 @@ export type Database = {
         Update: { nombre?: string; sentido?: SentidoConcepto; activo?: boolean }
         Relationships: []
       }
+      // Sin escritura directa: solo por guardar_registro_diario() y compañía.
+      registro_diario_linea: {
+        Row: {
+          id: string
+          organizacion_id: string
+          registro_id: string
+          concepto_id: string
+          sentido: SentidoConcepto
+          valor: number
+          detalle: string | null
+          anulado_en: string | null
+          anulado_por: string | null
+        } & Marcas
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      carga_combustible: {
+        Row: {
+          id: string
+          organizacion_id: string
+          vehiculo_id: string
+          fecha_servicio: string
+          fecha_caja: string
+          valor: number
+          galones: number | null
+          km: number | null
+          pagado_con: PagadoCon
+          anulado_en: string | null
+          anulado_por: string | null
+        } & Marcas
+        Insert: never
+        Update: never
+        Relationships: []
+      }
     }
     Views: {
+      registro_diario_detalle: {
+        Row: {
+          id: string
+          organizacion_id: string
+          vehiculo_id: string
+          fecha_servicio: string
+          estado_dia: 'trabajo' | 'no_trabajo'
+          conductor_id: string | null
+          pasajeros: number | null
+          viajes: number | null
+          total_recibo: number | null
+          neto_recibo: number | null
+          origen: 'recibo' | 'base44'
+          sin_tanqueo: boolean
+          observaciones: string | null
+          diferencia_aceptada_motivo: string | null
+          placa: string
+          movil: string | null
+          conductor_nombre: string | null
+          descuentos: number
+          adiciones: number
+          sueldo: number
+          acpm_producido: number
+          acpm_otro: number
+          estado: Exclude<EstadoDia, 'sin_dato' | 'futuro'>
+        } & Omit<CuadreRecibo, 'cuadra'>
+        Relationships: []
+      }
       asignacion_detalle: {
         Row: {
           id: string
@@ -310,6 +422,18 @@ export type Database = {
       }
     }
     Functions: {
+      hoy: { Args: { org: string }; Returns: string }
+      transportadora_vigente: { Args: { p_vehiculo: string; p_fecha: string }; Returns: string | null }
+      parametro_vigente: {
+        Args: { p_org: string; p_transportadora: string | null; p_clave: ClaveParametro; p_fecha: string }
+        Returns: number | null
+      }
+      mes_operacion: { Args: { p_vehiculo: string; p_mes: string }; Returns: DiaOperacion[] }
+      resumen_mes_operacion: { Args: { p_vehiculo: string; p_mes: string }; Returns: ResumenMes[] }
+      calcular_registro_diario: { Args: { p: object }; Returns: CuadreRecibo[] }
+      guardar_registro_diario: { Args: { p: object }; Returns: string }
+      aceptar_diferencia: { Args: { p_id: string; p_motivo: string }; Returns: undefined }
+      anular_registro_diario: { Args: { p_id: string; p_motivo: string }; Returns: undefined }
       crear_organizacion: { Args: { p_nombre: string }; Returns: string }
       aceptar_invitaciones: { Args: Record<string, never>; Returns: string[] }
       renovar_invitacion: { Args: { p_id: string }; Returns: string | null }
@@ -338,4 +462,7 @@ export type FilaAsignacionDetalle = Database['public']['Views']['asignacion_deta
 export type FilaAfiliacionDetalle = Database['public']['Views']['afiliacion_detalle']['Row']
 export type FilaParametroDetalle = Database['public']['Views']['parametro_detalle']['Row']
 export type FilaConcepto = Database['public']['Tables']['concepto']['Row']
+export type FilaRegistroDetalle = Database['public']['Views']['registro_diario_detalle']['Row']
+export type FilaLinea = Database['public']['Tables']['registro_diario_linea']['Row']
+export type FilaCarga = Database['public']['Tables']['carga_combustible']['Row']
 export type FilaInvitacion = Database['public']['Tables']['invitacion']['Row']
