@@ -3,7 +3,16 @@
 Actualizar al final de cada sesión: qué quedó hecho, qué quedó a medias y qué decisiones se tomaron.
 Es la memoria del proyecto entre sesiones.
 
-## Estado al 2026-12-22: Módulo 2, etapa D con el código terminado (rama `modulo-2d-recogidas`)
+## Estado al 2026-12-22: Módulo 2 publicado; Módulo 3 en plan
+
+**Fase:** las etapas A a D del Módulo 2 están en `main` y publicadas; quien lidera aplicó la migración de la etapa D e informó que sus
+pruebas pasaron. La etapa E (foto del recibo) se aplazó: no es prioridad. El plan del Módulo 3 (`docs/plan-modulo-3.md`) está **pendiente de aprobación**.
+
+### Siguiente paso
+1. Aprobar o corregir el plan del Módulo 3 y empezar su etapa A.
+2. Digitar octubre en la app y mostrarla al cliente (sigue pendiente del Módulo 2).
+
+## Estado al 2026-12-22 (antes): Módulo 2, etapa D (rama `modulo-2d-recogidas`)
 
 **Fase:** las etapas A, B y C están en `main` y publicadas. La etapa D está lista y probada en local.
 **Falta aplicar su migración en el Supabase de pruebas** (`README.md` §10) antes de fusionar.

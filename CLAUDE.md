@@ -66,7 +66,8 @@ Estado actual y siguiente paso: `docs/progreso.md` (léelo primero en cada sesi�
 | `docs/mapeo-base44.md` | De qué entidad vieja sale cada tabla nueva |
 | `docs/preguntas-abiertas.md` | Lo que falta confirmar con el cliente |
 | `docs/progreso.md` | Estado actual |
-| `docs/plan-modulo-2.md` | Plan aprobado del módulo en curso |
+| `docs/plan-modulo-2.md` | Plan aprobado del Módulo 2 (etapas A a D hechas) |
+| `docs/plan-modulo-3.md` | Plan del Módulo 3 (revisar su estado antes de programar) |
 
 ## Comandos
 

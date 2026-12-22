@@ -36,13 +36,15 @@ Plan aprobado el 2026-12-21: `docs/plan-modulo-2.md`.
 
 - [x] A · Configuración: empresa de cada bus, valores con vigencia, conceptos y pago por viaje. *(probado contra Supabase de pruebas, 2026-12-22)*
 - [x] B · Registro diario, base de datos.
-- [ ] C · Registro diario, pantallas. Demostración al cliente.
-- [ ] D · Recolecciones y saldo por recoger. *(código y pruebas listos; falta aplicarlo en Supabase)*
-- [ ] E · Foto del recibo (opcional).
+- [x] C · Registro diario, pantallas. *(publicada; falta la demostración al cliente)*
+- [x] D · Recolecciones y saldo por recoger. *(publicada, 2026-12-22)*
+- [ ] E · Foto del recibo (opcional). **Aplazada el 2026-12-22: no es prioridad.**
 
 **Terminado cuando:** el cliente registra una semana real de recibos sin ayuda y la app señala los que no cuadran.
 
 ## Módulo 3 · Gastos, proveedores, talleres, facturas
+
+Plan propuesto, pendiente de aprobación: `docs/plan-modulo-3.md`.
 
 - [ ] Categorías, proveedores, gastos, reglas recurrentes sin repetición.
 - [ ] Talleres y servicios (un solo registro por servicio).
