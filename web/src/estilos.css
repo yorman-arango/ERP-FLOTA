@@ -235,3 +235,40 @@ fieldset.opciones.en-linea { flex-direction: row; flex-wrap: wrap; gap: 0.5rem 1
 .totales + .ayuda { margin-top: 0.75rem; }
 .cuadre + .totales { margin-top: 0.75rem; }
 .cuadre + .formulario, .cuadre + .calendario, .cuadre + .cuadre, .plegable summary + .lista { margin-top: 1rem; }
+
+/* Resumen con gráficas: barras dibujadas con CSS. */
+.graficas { display: grid; gap: 0.75rem; }
+@media (min-width: 700px) {
+  .graficas { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .grafica.ancha { grid-column: 1 / -1; }
+}
+.grafica { min-width: 0; background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 0.8rem 1rem; }
+.grafica h2 { font-size: 1rem; margin: 0 0 0.3rem; }
+.grafica h2 small { color: var(--suave); font-weight: 400; }
+.grafica .ayuda { font-size: 0.85rem; margin-top: 0.3rem; }
+.grafica .cifra { font-size: 1.4rem; font-weight: 700; margin: 0; white-space: nowrap; }
+
+.resultado { display: grid; grid-template-columns: minmax(min-content, 1fr) minmax(110px, 1fr); gap: 0.75rem; align-items: end; }
+@media (max-width: 360px) { .resultado { grid-template-columns: minmax(0, 1fr); } }
+.columnas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.columnas a { display: block; text-align: center; font-size: 0.75rem; color: var(--suave); text-decoration: none; }
+.columna { display: block; position: relative; height: 72px; }
+.columna .barra { left: 50%; width: min(20px, 80%); transform: translateX(-50%); border-radius: 3px 3px 0 0; }
+.columna .barra.negativa { border-radius: 0 0 3px 3px; }
+.columna .cero { left: 0; right: 0; height: 1px; }
+
+.renglones { list-style: none; margin: 0; padding: 0; }
+.renglones a { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 3rem; gap: 0.5rem; align-items: center; min-height: 32px; color: inherit; text-decoration: none; font-size: 0.92rem; }
+.renglones a:hover, .columnas a:hover { background: #f0f3f7; }
+.renglones .nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.renglones .valor { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pista { position: relative; height: 12px; }
+.pista .barra { top: 0; bottom: 0; border-radius: 0 4px 4px 0; }
+.pista .barra.negativa { border-radius: 4px 0 0 4px; }
+.pista .cero { top: -4px; bottom: -4px; width: 1px; }
+
+.barra { --color: var(--primario); position: absolute; background: var(--color); }
+.barra.negativa { --color: var(--error); }
+.barra.incompleta { background: repeating-linear-gradient(45deg, var(--color) 0 3px, #fff 3px 5px); border: 1px solid var(--color); }
+.barra.contexto { opacity: 0.5; }
+.cero { position: absolute; background: var(--suave); }

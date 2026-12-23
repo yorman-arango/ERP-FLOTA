@@ -144,7 +144,7 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 
 | ID | Regla | Cómo se garantiza | Estado |
 |---|---|---|---|
-| RN-LIQ-01 | **Un solo motor de cálculo en el servidor** (vistas/funciones SQL). Las pantallas lo consultan y nunca suman por su cuenta | `liquidacion_mes()` | ✅ |
+| RN-LIQ-01 | **Un solo motor de cálculo en el servidor** (vistas/funciones SQL). Las pantallas lo consultan y nunca suman por su cuenta | `liquidacion_mes()`; el Resumen usa esa misma función | ✅ |
 | RN-LIQ-02 | Al cerrar un mes se guarda una foto de totales y la **versión del motor** con la que se calculó | `cierre_periodo.totales_snapshot`, `motor_version` | ✅ |
 | RN-LIQ-03 | Un mes cerrado no cambia aunque se edite un dato viejo | Triggers + `liquidacion_mes()` lee la foto | ✅ |
 | RN-LIQ-04 | Reabrir un cierre exige motivo, solo el propietario, y queda auditado. La foto anterior se conserva: cada cierre es una fila nueva | `reabrir_mes()` + auditoría | ✅ |

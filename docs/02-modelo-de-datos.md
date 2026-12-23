@@ -159,6 +159,7 @@ Diseño aprobado en `docs/plan-modulo-3.md`. Falta:
 
 ### 5 · Liquidación, comisiones, préstamos, cierres
 La liquidación no tiene tabla: la calcula `liquidacion_calculada()`. Las pantallas usan `liquidacion_mes()`, que devuelve la foto si el mes está cerrado.
+El Resumen con gráficas tampoco tiene tabla: `resumen_meses()` y `resumen_categorias()` leen de `liquidacion_mes()` y `liquidacion_categorias()`.
 - `cierre_periodo` *(hecha)*: una fila por cierre de toda la organización, con `totales_snapshot`, `motor_version`, motivo si estaba incompleto y
   reapertura. La foto guarda ids, no placas ni nombres. **Si una migración cambia `liquidacion_calculada()`, debe subir `motor_liquidacion_version()`.**
 - `comision_pago`: aplazada.

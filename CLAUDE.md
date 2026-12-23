@@ -88,7 +88,7 @@ Pruebas de base de datos: `supabase/tests/` (ver `README.md`).
 
 ## Estructura de `web/src/`
 
-- `lib/datos/`: **única** puerta a Supabase (sesión, organizaciones, vehículos, conductores, asignaciones, configuración, operación diaria, recogidas, gastos, gastos fijos, facturas, talleres, documentos, pendientes, liquidación, préstamos, cierre del mes, miembros e
+- `lib/datos/`: **única** puerta a Supabase (sesión, organizaciones, vehículos, conductores, asignaciones, configuración, operación diaria, recogidas, gastos, gastos fijos, facturas, talleres, documentos, pendientes, liquidación, préstamos, cierre del mes, resumen, miembros e
   invitaciones, traducción de errores, tipos de la BD; `comun.ts` con la paginación compartida).
   `tipos-bd.ts` está escrito a mano a partir de las migraciones: si una migración cambia una tabla usada, actualízalo en el mismo commit.
 - `sesion/`: contexto con usuario, organizaciones y organización activa.
