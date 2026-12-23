@@ -17,6 +17,25 @@ export type PagadoCon = 'producido' | 'otro_medio'
 /** Fila única de resumen_deudas(). `vencido` es parte de `en_facturas`. */
 export type ResumenDeudas = { total: number; en_facturas: number; vencido: number; sin_factura: number }
 
+/** Fila de liquidacion_mes(). El resultado se llama `utilidad`; `diferencia_neto` no entra en él. */
+export type FilaLiquidacion = {
+  tipo: 'total' | 'vehiculo' | 'generales'
+  vehiculo_id: string | null
+  placa: string | null
+  movil: string | null
+  producido: number
+  reposiciones: number
+  gastos: number
+  utilidad: number
+  diferencia_neto: number
+  dias_trabajados: number
+  dias_sin_dato: number
+  dias_por_revisar: number
+  dias_sin_acpm: number
+  fijos_por_confirmar: number
+  provisional: boolean
+}
+
 /** Fila de gastos_mes(). En 'vehiculo', id null son los gastos generales. */
 export type TotalGastos = {
   tipo: 'total' | 'pendiente' | 'reposicion' | 'categoria' | 'vehiculo'
@@ -786,6 +805,7 @@ export type Database = {
         Returns: string
       }
       anular_recoleccion: { Args: { p_id: string; p_motivo: string }; Returns: undefined }
+      liquidacion_mes: { Args: { p_org: string; p_mes: string }; Returns: FilaLiquidacion[] }
       gastos_mes: {
         Args: { p_org: string; p_mes: string; p_vehiculo: string | null; p_generales: boolean }
         Returns: TotalGastos[]

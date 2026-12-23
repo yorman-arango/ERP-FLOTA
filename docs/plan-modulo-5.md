@@ -1,6 +1,6 @@
 # Plan · Módulo 5: liquidación mensual
 
-Estado: **pendiente de aprobación** (2026-12-23). Hay seis decisiones al final, cada una con una recomendación.
+Estado: **aprobado** (2026-12-23), con las seis recomendaciones del final.
 
 ## Objetivo
 
@@ -72,7 +72,7 @@ préstamo de 300.000 al conductor, no era gasto: la utilidad es 3.500.000 y el c
 
 ## Etapas (una rama y un PR cada una)
 
-- [ ] **A · Utilidad del mes:** el motor y la pantalla 1.
+- [x] **A · Utilidad del mes:** el motor y la pantalla 1.
 - [ ] **B · Préstamos:** pantalla 2 y enlace desde el recibo.
 - [ ] **C · Cierre del mes:** foto, bloqueo y reapertura.
 - [ ] **D · Caso de oro:** el mes real del cliente como prueba. **Necesita P-03**; las otras tres no.

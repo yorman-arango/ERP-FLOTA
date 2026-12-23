@@ -3,7 +3,29 @@
 Actualizar al final de cada sesión: qué quedó hecho, qué quedó a medias y qué decisiones se tomaron.
 Es la memoria del proyecto entre sesiones.
 
-## Estado al 2026-12-23: Módulo 4, etapas A y B (ramas `modulo-4a-documentos` y `modulo-4b-pendientes`)
+## Estado al 2026-12-23: Módulo 5, etapa A · Utilidad del mes (rama `modulo-5a-liquidacion`)
+
+**Fase:** plan del Módulo 5 aprobado. La etapa A está lista y probada en local, con la pantalla recorrida contra una imitación de Supabase.
+**Faltan por aplicar tres migraciones en el Supabase de pruebas** (`README.md` §15, §16 y §17) antes de fusionar.
+Las ramas van en cadena: 4A → 4B → plan del 5 → 5A.
+
+### Hecho
+- Migración `20261226120000_liquidacion.sql`: función `liquidacion_mes()`, el único lugar donde se calcula la utilidad. No crea tablas.
+- Pantalla Liquidación (`/liquidacion`): toda la flota y cada bus, en qué se gastó, el mes anterior y qué falta para que la cifra sea definitiva.
+- **482 comprobaciones** de base de datos pasan en local (21 nuevas, que detectan 12 reglas rotas a propósito), más 41 pruebas unitarias,
+  lint y compilación.
+
+### Decisiones
+- El motor usa `resumen_mes_operacion()` y `gasto_detalle`: las pruebas comparan sus cifras con Registro diario y Gastos.
+- El mes en curso siempre es provisional, aunque no falte nada.
+- Un bus inactivo aparece solo en los meses en que tuvo movimiento.
+
+### Siguiente paso
+1. Aplicar las tres migraciones y fusionar en orden.
+2. Etapa B: préstamos. Etapa C: cierre del mes. La D espera el mes real del cliente (P-03).
+3. Preguntar al cliente si resta algo más, como la cuota del crédito (P-26).
+
+## Estado al 2026-12-23 (antes): Módulo 4, etapas A y B (ramas `modulo-4a-documentos` y `modulo-4b-pendientes`)
 
 **Fase:** las dos etapas están listas y probadas en local, con las pantallas recorridas contra una imitación de Supabase.
 **Falta aplicar sus dos migraciones en el Supabase de pruebas** (`README.md` §15 y §16) antes de fusionar. La rama B sale de la A.
