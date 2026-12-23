@@ -14,8 +14,9 @@ import {
   type OpcionVehiculo,
   type Proveedor,
 } from '../../lib/datos'
-import { pesosDesdeTexto } from '../../lib/formato'
+import { esFecha, pesosDesdeTexto } from '../../lib/formato'
 import { puedeAdministrar, useSesion } from '../../sesion/ContextoSesion'
+import { AvisoCierre } from '../../componentes/AvisoCierre'
 import { AvisoRepetido } from '../../componentes/AvisoRepetido'
 import { CampoPesos } from '../../componentes/CampoPesos'
 import { CampoProveedor, datosProveedor } from '../../componentes/CampoProveedor'
@@ -135,6 +136,11 @@ function Editor({ organizacionId, vehiculos, categorias, proveedores, hoy, gasto
       </p>
       <h1>{gasto ? 'Corregir gasto' : 'Registrar gasto'}</h1>
       <p className="ayuda">El ACPM y lo que ya viene en el recibo diario no se registran aquí: se suman solos.</p>
+      {gasto && (
+        <AvisoCierre organizacionId={organizacionId} mes={gasto.fecha_servicio.slice(0, 7)}>
+          De este gasto solo puedes cambiar el pago, el proveedor y el detalle.
+        </AvisoCierre>
+      )}
       <form className="formulario" onSubmit={alEnviar}>
         <label>
           Bus *
@@ -206,6 +212,11 @@ function Editor({ organizacionId, vehiculos, categorias, proveedores, hoy, gasto
               textoVacio={f.pagado ? 'Sin proveedor' : 'Elige a quién se le debe…'}
             />
           </>
+        )}
+        {esFecha(f.fecha) && f.fecha.slice(0, 7) !== gasto?.fecha_servicio.slice(0, 7) && (
+          <AvisoCierre organizacionId={organizacionId} mes={f.fecha.slice(0, 7)}>
+            No se le pueden agregar gastos.
+          </AvisoCierre>
         )}
         {f.bus && f.fecha && valor !== null && valor > 0 && (
           <AvisoRepetido

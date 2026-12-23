@@ -158,9 +158,10 @@ Diseño aprobado en `docs/plan-modulo-3.md`. Falta:
   `alerta` (una por entidad+id+umbral), `entrega_alerta` (canal, estado, intentos, último error), destinatarios por organización.
 
 ### 5 · Liquidación, comisiones, préstamos, cierres
-- `liquidacion_mensual` (vehículo + periodo; **las semanas y días no se guardan**, salen del registro diario),
-  `cierre_periodo` (foto de totales + `motor_version`, reapertura con motivo),
-  `comision_pago`.
+La liquidación no tiene tabla: la calcula `liquidacion_calculada()`. Las pantallas usan `liquidacion_mes()`, que devuelve la foto si el mes está cerrado.
+- `cierre_periodo` *(hecha)*: una fila por cierre de toda la organización, con `totales_snapshot`, `motor_version`, motivo si estaba incompleto y
+  reapertura. La foto guarda ids, no placas ni nombres. **Si una migración cambia `liquidacion_calculada()`, debe subir `motor_liquidacion_version()`.**
+- `comision_pago`: aplazada.
 
 ### 6 · Conciliación con la transportadora (módulo activable)
 - `importacion` (archivo, hash único, versión, vigente, usuario),

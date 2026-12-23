@@ -28,7 +28,7 @@ con roles distintos. Las políticas RLS usan `tiene_rol(org, roles)`; la interfa
 | Gastos fijos *(módulo 3, hecho)* | todo | todo | sin acceso |
 | Documentos y pendientes *(módulo 4)* | todo | todo | sin acceso (los conductores aún no usan la app; si entran, lectura de los de su vehículo) |
 | Préstamos *(módulo 5, etapa B)* | todo | todo | sin acceso |
-| Liquidaciones y cierres *(módulo 5)* | todo (reabrir cierre solo propietario) | ver, preparar | sin acceso (ve solo su propia comisión, por definir) |
+| Liquidaciones y cierres *(módulo 5)* | todo; solo él cierra y reabre el mes | ver, preparar | sin acceso (ve solo su propia comisión, por definir) |
 
 ## Reglas de acceso
 

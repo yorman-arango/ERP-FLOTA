@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import {
+  cierresDelMes,
   confirmarFijo,
   deshacerOmision,
   fijosDelMes,
@@ -14,6 +15,7 @@ import {
 } from '../../lib/datos'
 import { esMes, formatearFecha, formatearPesos, nombreMes, pesosDesdeTexto, sumarDias, sumarMeses } from '../../lib/formato'
 import { puedeAdministrar, useSesion } from '../../sesion/ContextoSesion'
+import { AvisoCierre } from '../../componentes/AvisoCierre'
 import { AvisoRepetido } from '../../componentes/AvisoRepetido'
 import { CampoPesos } from '../../componentes/CampoPesos'
 import { Cargando } from '../../componentes/Cargando'
@@ -59,15 +61,22 @@ export function GastosFijos() {
 
 function DelMes({ organizacionId, mes, hoy, alIr }: { organizacionId: string; mes: string; hoy: string; alIr: (mes: string) => void }) {
   const carga = useCarga('mes', async () => {
-    const [filas, pendientes] = await Promise.all([fijosDelMes(organizacionId, mes), fijosPendientes(organizacionId)])
-    return { filas, pendientes }
+    const [filas, pendientes, cierres] = await Promise.all([
+      fijosDelMes(organizacionId, mes),
+      fijosPendientes(organizacionId),
+      cierresDelMes(organizacionId, mes),
+    ])
+    return { filas, pendientes, cerrado: cierres.vigente !== null }
   })
   if (carga.cargando) return <Cargando />
   if (carga.error) return <ErrorConReintento mensaje={carga.error} alReintentar={carga.recargar} />
-  const { filas, pendientes } = carga.datos!
+  const { filas, pendientes, cerrado } = carga.datos!
   const otrosMeses = [...new Set(pendientes.map((p) => p.mes.slice(0, 7)))].filter((m) => m !== mes)
   return (
     <>
+      <AvisoCierre organizacionId={organizacionId} mes={mes}>
+        Lo que no se confirmó quedó por fuera.
+      </AvisoCierre>
       {otrosMeses.length > 0 && (
         <div className="cuadre mal" role="status">
           <strong>! Faltan por confirmar en otros meses</strong>
@@ -85,7 +94,7 @@ function DelMes({ organizacionId, mes, hoy, alIr }: { organizacionId: string; me
       ) : (
         <ul className="lista">
           {filas.map((f) => (
-            <Fila key={f.gasto_fijo_id} fijo={f} organizacionId={organizacionId} hoy={hoy} alTerminar={carga.recargar} />
+            <Fila key={f.gasto_fijo_id} fijo={f} organizacionId={organizacionId} hoy={hoy} cerrado={cerrado} alTerminar={carga.recargar} />
           ))}
         </ul>
       )}
@@ -98,11 +107,12 @@ const ESTADOS: Record<GastoFijoMes['estado'], { nombre: string; clase: string }>
   por_venir: { nombre: 'Aún no toca', clase: 'etiqueta apagada' },
   confirmado: { nombre: 'Confirmado', clase: 'etiqueta exito' },
   omitido: { nombre: 'No se cobró', clase: 'etiqueta apagada' },
+  cerrado: { nombre: 'No se confirmó', clase: 'etiqueta apagada' },
 }
 
-type PropsFila = { fijo: GastoFijoMes; organizacionId: string; hoy: string; alTerminar: () => void }
+type PropsFila = { fijo: GastoFijoMes; organizacionId: string; hoy: string; cerrado: boolean; alTerminar: () => void }
 
-function Fila({ fijo: f, organizacionId, hoy, alTerminar }: PropsFila) {
+function Fila({ fijo: f, organizacionId, hoy, cerrado, alTerminar }: PropsFila) {
   const [ocupado, setOcupado] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [abierto, setAbierto] = useState(false)
@@ -141,7 +151,7 @@ function Fila({ fijo: f, organizacionId, hoy, alTerminar }: PropsFila) {
         </Link>
       )}
       <div className="acciones-fila">
-        {f.gasto_id ? (
+        {cerrado ? null : f.gasto_id ? (
           <button
             className="secundario"
             disabled={ocupado}

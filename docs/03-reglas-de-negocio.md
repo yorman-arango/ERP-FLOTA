@@ -47,7 +47,7 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 |---|---|---|---|
 | RN-OPE-01 | Un vehículo tiene un solo registro diario por fecha | Índice único parcial (los anulados no cuentan) | ✅ |
 | RN-OPE-02 | Un vehículo no puede tener dos conductores principales con fechas traslapadas | Restricción de exclusión; la pantalla dice con qué asignación choca | ✅ |
-| RN-OPE-03 | Un periodo cerrado no admite escrituras (validado en la base, no en la pantalla) | Trigger | ⏳ módulo 5 |
+| RN-OPE-03 | Un periodo cerrado no admite escrituras (validado en la base, no en la pantalla). Se bloquea lo que cambia su resultado: recibos, tanqueos, gastos, gastos fijos y marcas de préstamo en un recibo. Pagar, facturar, abonar y recoger sí se puede | Triggers `*_mes_abierto` | ✅ |
 | RN-OPE-04 | Lo que registra un conductor queda *pendiente* hasta que propietario/administrador lo confirma; los totales financieros solo cuentan lo confirmado o lo marcan como provisional | Columna de estado + vistas | En pausa: los conductores no tienen acceso |
 | RN-OPE-05 | El ACPM del día es **la suma de las cargas de combustible**; nada lo sobrescribe. Si hay un valor digitado y otro importado que difieren, se marca *conflicto* para revisar | `registro_diario_detalle` | ✅ suma · ⏳ conflicto con importados, módulo 6 |
 | RN-OPE-06 | Un conductor no puede estar asignado a dos vehículos a la vez | Restricción de exclusión | ❓ P-05 |
@@ -145,9 +145,9 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 | ID | Regla | Cómo se garantiza | Estado |
 |---|---|---|---|
 | RN-LIQ-01 | **Un solo motor de cálculo en el servidor** (vistas/funciones SQL). Las pantallas lo consultan y nunca suman por su cuenta | `liquidacion_mes()` | ✅ |
-| RN-LIQ-02 | Al cerrar un mes se guarda una foto de totales y la **versión del motor** con la que se calculó | `cierre_periodo.totales_snapshot`, `motor_version` | ⏳ |
-| RN-LIQ-03 | Un mes cerrado no cambia aunque se edite un dato viejo | Trigger + snapshot | ⏳ |
-| RN-LIQ-04 | Reabrir un cierre exige motivo, solo el propietario, y queda auditado | Política + auditoría | ⏳ |
+| RN-LIQ-02 | Al cerrar un mes se guarda una foto de totales y la **versión del motor** con la que se calculó | `cierre_periodo.totales_snapshot`, `motor_version` | ✅ |
+| RN-LIQ-03 | Un mes cerrado no cambia aunque se edite un dato viejo | Triggers + `liquidacion_mes()` lee la foto | ✅ |
+| RN-LIQ-04 | Reabrir un cierre exige motivo, solo el propietario, y queda auditado. La foto anterior se conserva: cada cierre es una fila nueva | `reabrir_mes()` + auditoría | ✅ |
 | RN-LIQ-05 | En Transportes Medellín el conductor gana por viaje (RN-OPE-09), y se le paga cada día. La comisión por pasajeros o por tramos queda para otras empresas, si existe | Función | ✅ por viaje |
 | RN-LIQ-06 | El préstamo se entrega y se abona con movimientos explícitos; ninguno cambia la utilidad. Los abonos nunca pasan de lo que se debe | `registrar_movimiento_prestamo()` | ✅ · ❓ P-27 |
 | RN-LIQ-07 | El reintegro lleva signo explícito (en Base44 suma en vez de restar y es fácil invertirlo) | Columna de signo/tipo | ⏳ |
@@ -155,7 +155,9 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 | RN-LIQ-09 | Utilidad = producido + reposiciones − gastos con `fecha_servicio` en el mes, pagados o no. La diferencia entre el neto del recibo y el calculado se muestra aparte | `liquidacion_mes()` | ✅ · ❓ P-26 |
 | RN-LIQ-10 | La suma de los buses más los gastos generales da exactamente el total de la flota | `liquidacion_mes()` | ✅ |
 | RN-LIQ-11 | Los gastos generales se muestran aparte; no se reparten entre los buses | `liquidacion_mes()` | ✅ |
-| RN-LIQ-12 | Un mes incompleto es provisional y dice qué falta. Cerrarlo así exige un motivo | `liquidacion_mes()` | ✅ aviso · ⏳ cierre |
+| RN-LIQ-12 | Un mes incompleto es provisional y dice qué falta. Cerrarlo así exige un motivo | `liquidacion_mes()`, `cerrar_mes()` | ✅ |
+| RN-LIQ-13 | No se cierra el mes actual ni uno futuro | `cerrar_mes()` | ✅ |
+| RN-LIQ-14 | Si el motor cambia, un mes cerrado sigue mostrando su foto | `liquidacion_mes()` | ✅ |
 
 ## Conciliación con la transportadora (RN-CON)
 

@@ -3,7 +3,32 @@
 Actualizar al final de cada sesión: qué quedó hecho, qué quedó a medias y qué decisiones se tomaron.
 Es la memoria del proyecto entre sesiones.
 
-## Estado al 2026-12-23: Módulo 5, etapa B · Préstamos (rama `modulo-5b-prestamos`)
+## Estado al 2026-12-23: Módulo 5, etapa C · Cierre del mes (rama `modulo-5c-cierre`)
+
+**Fase:** la etapa B está en `main`, publicada y con su migración aplicada. La etapa C está lista y probada en local, con las pantallas
+recorridas contra una imitación de Supabase. **Falta aplicar su migración en el Supabase de pruebas** (`README.md` §19) antes de fusionar.
+
+### Hecho
+- Migración `20261227120000_cierre_periodo.sql`: cierre, foto, reapertura y bloqueo de los meses cerrados.
+- Liquidación: «Cierre del mes» (cerrar, reabrir con motivo, cierres anteriores). Registro diario, recibo, Gastos y Gastos fijos avisan
+  cuando el mes está cerrado.
+- **583 comprobaciones** de base de datos pasan en local (58 nuevas, que detectan las 38 reglas rotas a propósito), más 41 pruebas unitarias,
+  lint y compilación.
+
+### Decisiones
+- `liquidacion_mes()` pasó a llamarse `liquidacion_calculada()` sin cambios; la nueva `liquidacion_mes()` devuelve la foto o el cálculo.
+- De un gasto de un mes cerrado se puede cambiar el pago, la factura, el proveedor y el detalle. Del recibo, nada.
+- Un gasto fijo que quedó sin confirmar deja de salir en Pendientes al cerrar, y vuelve a salir si se reabre.
+- Si se cambia la categoría de un concepto, Liquidación conserva la división por categorías del mes cerrado, pero Gastos la muestra con la
+  categoría nueva. Los totales no cambian.
+- Quien escribe y quien cierra se esperan con un bloqueo por mes. Dos personas a la vez **no se probó**: la base local solo admite una conexión.
+
+### Siguiente paso
+1. Aplicar README §19 y fusionar.
+2. Etapa D (caso de oro): necesita el mes real completo del cliente (P-03).
+3. Recorrer las pantallas nuevas en la app publicada con un usuario real.
+
+## Estado al 2026-12-23 (antes): Módulo 5, etapa B · Préstamos (rama `modulo-5b-prestamos`)
 
 **Fase:** Módulo 4 (A y B) y Módulo 5 (A) están en `main` y publicados, con sus migraciones aplicadas. La etapa B está lista y probada en
 local, con las pantallas recorridas contra una imitación de Supabase. **Falta aplicar su migración en el Supabase de pruebas**

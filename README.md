@@ -225,6 +225,13 @@ Va después del §17, y **antes de publicar la app**: el recibo diario y Gastos 
 1. En SQL Editor, ejecuta `supabase/migrations/20261226180000_prestamos.sql` una sola vez.
 2. Ejecuta `supabase/tests/prestamos.sql` (43 comprobaciones).
 
+## 19. Cierre del mes (módulo 5, etapa C)
+
+Va después del §18, y **antes de publicar la app**: Liquidación, Gastos y el recibo diario preguntan si el mes está cerrado.
+
+1. En SQL Editor, ejecuta `supabase/migrations/20261227120000_cierre_periodo.sql` una sola vez.
+2. Ejecuta `supabase/tests/cierre_periodo.sql` (58 comprobaciones).
+
 ## Hábitos que protegen el proyecto
 
 - `git push` al terminar cada tarea: es tu respaldo real.

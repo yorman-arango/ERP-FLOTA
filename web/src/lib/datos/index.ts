@@ -209,7 +209,16 @@ export {
   type Prestamo,
 } from './prestamos'
 export { listarPendientes, type Pendiente } from './pendientes'
-export { liquidacionDelMes, type FilaLiquidacion } from './liquidacion'
+export {
+  liquidacionDelMes,
+  categoriasDelMes,
+  cierresDelMes,
+  cerrarMes,
+  reabrirMes,
+  type FilaLiquidacion,
+  type CategoriaLiquidacion,
+  type CierreMes,
+} from './liquidacion'
 export type {
   RolMembresia,
   RolAsignacion,

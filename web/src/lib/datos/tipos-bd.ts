@@ -20,6 +20,22 @@ export type ResumenDeudas = { total: number; en_facturas: number; vencido: numbe
 /** Fila única de resumen_prestamos(): lo que falta por devolver y en cuántos préstamos. */
 export type ResumenPrestamos = { total: number; prestamos: number }
 
+/** Fila de liquidacion_categorias(). */
+export type CategoriaLiquidacion = { categoria_id: string; nombre: string; valor: number }
+
+/** Fila de cierres_mes(). El cierre vigente es el que no tiene `reabierto_en`. */
+export type CierreMes = {
+  id: string
+  utilidad: number
+  motor_version: number
+  motivo_incompleto: string | null
+  cerrado_en: string
+  cerrado_por_nombre: string | null
+  reabierto_en: string | null
+  reabierto_por_nombre: string | null
+  reabierto_motivo: string | null
+}
+
 /** Fila de liquidacion_mes(). El resultado se llama `utilidad`; `diferencia_neto` no entra en él. */
 export type FilaLiquidacion = {
   tipo: 'total' | 'vehiculo' | 'generales'
@@ -612,7 +628,7 @@ export type Database = {
           valor_confirmado: number | null
           fecha_confirmada: string | null
           omitido_id: string | null
-          estado: 'pendiente' | 'por_venir' | 'confirmado' | 'omitido'
+          estado: 'pendiente' | 'por_venir' | 'confirmado' | 'omitido' | 'cerrado'
         }
         Relationships: []
       }
@@ -847,6 +863,13 @@ export type Database = {
       }
       anular_recoleccion: { Args: { p_id: string; p_motivo: string }; Returns: undefined }
       liquidacion_mes: { Args: { p_org: string; p_mes: string }; Returns: FilaLiquidacion[] }
+      liquidacion_categorias: {
+        Args: { p_org: string; p_mes: string; p_vehiculo: string | null }
+        Returns: CategoriaLiquidacion[]
+      }
+      cierres_mes: { Args: { p_org: string; p_mes: string }; Returns: CierreMes[] }
+      cerrar_mes: { Args: { p_org: string; p_mes: string; p_motivo: string | null }; Returns: string }
+      reabrir_mes: { Args: { p_org: string; p_mes: string; p_motivo: string }; Returns: undefined }
       gastos_mes: {
         Args: { p_org: string; p_mes: string; p_vehiculo: string | null; p_generales: boolean }
         Returns: TotalGastos[]
