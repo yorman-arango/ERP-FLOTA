@@ -125,6 +125,27 @@ export {
   type GastoDetalle,
   type Proveedor,
 } from './gastos'
+export {
+  listarFacturas,
+  obtenerFactura,
+  otrasPorPagar,
+  gastosDeFactura,
+  pagosDeFactura,
+  gastosEnlazables,
+  deudasSinFactura,
+  resumenDeudas,
+  guardarFactura,
+  enlazarAFactura,
+  quitarDeFactura,
+  anularFactura,
+  registrarPago,
+  anularPago,
+  type DatosFactura,
+  type DatosPago,
+  type FacturaDetalle,
+  type FiltroFacturas,
+  type PagoDetalle,
+} from './facturas'
 export type {
   RolMembresia,
   RolAsignacion,

@@ -82,6 +82,23 @@ No se guarda quién recibe ni quién recoge el neto (P-20).
 Un gasto se escribe solo por `guardar_gasto(jsonb)` y `anular_gasto()`. Los totales salen solo de `gastos_mes()`; `gastos_parecidos()`
 avisa de posibles repetidos según el parámetro `dias_gasto_repetido`. Una organización nueva nace con 8 categorías.
 
+## Módulo 3, etapa B · Facturas y abonos (HECHO: `20261223180000_facturas.sql`)
+
+| Tabla o vista | Para qué | Reglas que impone la base de datos |
+|---|---|---|
+| `factura` | Agrupa gastos de un proveedor; **no tiene valor propio** | número único por proveedor (sin contar anuladas); puede no tener número |
+| `gasto.factura_id` y `registro_diario_linea.factura_id` | A qué factura pertenece cada gasto o línea del recibo | una sola factura; el proveedor del gasto es el de su factura |
+| `pago` | Un pago en una fecha; su total es la suma de sus aplicaciones | se anula, no se borra |
+| `aplicacion_pago` | Cuánto de un pago va a cada factura | valor > 0; una vez por pago y factura |
+| `factura_detalle` (vista) | Total, pagado, saldo y estado | todo calculado; no incluye anuladas |
+| `pago_detalle` (vista) | Abonos de una factura, y si el pago cubrió otras | incluye anulados |
+
+`gasto_detalle.pendiente` dice cuánto falta por pagar de cada gasto. Los abonos cubren primero el gasto más antiguo de la factura, así
+lo que debe cada bus suma exactamente el saldo. Lo que venía en el recibo entra a la factura como ya pagado.
+Se escribe por `guardar_factura()`, `enlazar_a_factura()`, `quitar_de_factura()`, `anular_factura()`, `registrar_pago()` y `anular_pago()`.
+`verificar_factura()`, llamada por triggers, impide que los abonos pasen de lo que se debe, sin importar desde qué pantalla se cambie el gasto.
+`resumen_deudas()` da todo lo que se debe, con y sin factura.
+
 ## Módulos siguientes (PLANEADO)
 
 Se listan las tablas y lo esencial. Cada módulo se diseña en detalle (columnas, políticas, pruebas) cuando se construye.
@@ -96,7 +113,6 @@ Diseño aprobado en `docs/plan-modulo-2.md`.
 
 ### 3 · Gastos, proveedores, talleres, facturas
 Diseño aprobado en `docs/plan-modulo-3.md`. Falta:
-- Etapa B: `factura` (sin valor propio), `factura_linea_recibo`, `pago` + `aplicacion_pago`.
 - Etapa C: `servicio_taller` (reemplaza Mantenimiento e historial de taller). Un taller es un `proveedor`.
 - Etapa D: `gasto_fijo`; la app los propone y una persona los confirma.
 - Aplazado: archivos de facturas y bandeja de captura (OCR).

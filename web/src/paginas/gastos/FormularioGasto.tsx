@@ -1,8 +1,7 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   anularGasto,
-  gastosParecidos,
   guardarGasto,
   hoyEnOrganizacion,
   listarCategorias,
@@ -15,9 +14,11 @@ import {
   type OpcionVehiculo,
   type Proveedor,
 } from '../../lib/datos'
-import { formatearFecha, pesosDesdeTexto } from '../../lib/formato'
+import { pesosDesdeTexto } from '../../lib/formato'
 import { puedeAdministrar, useSesion } from '../../sesion/ContextoSesion'
+import { AvisoRepetido } from '../../componentes/AvisoRepetido'
 import { CampoPesos } from '../../componentes/CampoPesos'
+import { CampoProveedor, datosProveedor } from '../../componentes/CampoProveedor'
 import { Cargando } from '../../componentes/Cargando'
 import { ConMotivo } from '../../componentes/ConMotivo'
 import { ErrorConReintento } from '../../componentes/ErrorConReintento'
@@ -81,8 +82,7 @@ function Editor({ organizacionId, vehiculos, categorias, proveedores, hoy, gasto
     pagado: gasto ? gasto.fecha_caja !== null : true,
     // Vacía = se pagó el mismo día del gasto.
     fechaPago: gasto?.fecha_caja && gasto.fecha_caja !== gasto.fecha_servicio ? gasto.fecha_caja : '',
-    proveedor: gasto?.proveedor_id ?? '',
-    proveedorNuevo: '',
+    proveedor: { id: gasto?.proveedor_id ?? '', nombreNuevo: '' },
     detalle: gasto?.detalle ?? '',
   })
   const [ocupado, setOcupado] = useState(false)
@@ -117,8 +117,7 @@ function Editor({ organizacionId, vehiculos, categorias, proveedores, hoy, gasto
         organizacion_id: organizacionId,
         vehiculo_id: vehiculoId,
         categoria_id: f.categoria,
-        proveedor_id: f.proveedor && f.proveedor !== NUEVO ? f.proveedor : null,
-        proveedor_nuevo: f.proveedor === NUEVO ? f.proveedorNuevo : null,
+        ...datosProveedor(f.proveedor),
         valor,
         fecha_servicio: f.fecha,
         fecha_caja: f.pagado ? f.fechaPago || f.fecha : null,
@@ -175,46 +174,48 @@ function Editor({ organizacionId, vehiculos, categorias, proveedores, hoy, gasto
           Detalle
           <input placeholder="Ej.: cambio de aceite" value={f.detalle} onChange={(e) => cambiar('detalle', e.target.value)} />
         </label>
-        <fieldset className="opciones en-linea">
-          <legend>¿Ya se pagó?</legend>
-          <label className="casilla">
-            <input type="radio" name="pagado" checked={f.pagado} onChange={() => cambiar('pagado', true)} />
-            Ya se pagó
-          </label>
-          <label className="casilla">
-            <input type="radio" name="pagado" checked={!f.pagado} onChange={() => cambiar('pagado', false)} />
-            Se debe
-          </label>
-        </fieldset>
-        {f.pagado && (
-          <label>
-            Fecha de pago
-            <input type="date" max={hoy} value={f.fechaPago} onChange={(e) => cambiar('fechaPago', e.target.value)} />
-            <small className="ayuda">Déjala vacía si se pagó el mismo día.</small>
-          </label>
-        )}
-        <label>
-          Proveedor {f.pagado ? '' : '*'}
-          <select required={!f.pagado} value={f.proveedor} onChange={(e) => cambiar('proveedor', e.target.value)}>
-            <option value="">{f.pagado ? 'Sin proveedor' : 'Elige a quién se le debe…'}</option>
-            <option value={NUEVO}>Proveedor nuevo…</option>
-            {proveedores
-              .filter((p) => p.activo || p.id === f.proveedor)
-              .map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.nombre}
-                </option>
-              ))}
-          </select>
-        </label>
-        {f.proveedor === NUEVO && (
-          <label>
-            Nombre del proveedor *
-            <input required value={f.proveedorNuevo} onChange={(e) => cambiar('proveedorNuevo', e.target.value)} />
-          </label>
+        {gasto?.factura_id ? (
+          <p className="ayuda">
+            Está en una factura: el proveedor y los abonos se manejan en <Link to={`/facturas/${gasto.factura_id}`}>la factura</Link>.
+          </p>
+        ) : (
+          <>
+            <fieldset className="opciones en-linea">
+              <legend>¿Ya se pagó?</legend>
+              <label className="casilla">
+                <input type="radio" name="pagado" checked={f.pagado} onChange={() => cambiar('pagado', true)} />
+                Ya se pagó
+              </label>
+              <label className="casilla">
+                <input type="radio" name="pagado" checked={!f.pagado} onChange={() => cambiar('pagado', false)} />
+                Se debe
+              </label>
+            </fieldset>
+            {f.pagado && (
+              <label>
+                Fecha de pago
+                <input type="date" max={hoy} value={f.fechaPago} onChange={(e) => cambiar('fechaPago', e.target.value)} />
+                <small className="ayuda">Déjala vacía si se pagó el mismo día.</small>
+              </label>
+            )}
+            <CampoProveedor
+              proveedores={proveedores}
+              valor={f.proveedor}
+              alCambiar={(p) => cambiar('proveedor', p)}
+              requerido={!f.pagado}
+              textoVacio={f.pagado ? 'Sin proveedor' : 'Elige a quién se le debe…'}
+            />
+          </>
         )}
         {f.bus && f.fecha && valor !== null && valor > 0 && (
-          <Parecidos organizacionId={organizacionId} vehiculoId={vehiculoId} valor={valor} fecha={f.fecha} excluir={gasto?.id} />
+          <AvisoRepetido
+            organizacionId={organizacionId}
+            vehiculoId={vehiculoId}
+            valor={valor}
+            fecha={f.fecha}
+            excluir={gasto?.id}
+            consejo="Si es otro gasto, guárdalo sin problema."
+          />
         )}
         {error && (
           <p className="error" role="alert">
@@ -239,33 +240,5 @@ function Editor({ organizacionId, vehiculos, categorias, proveedores, hoy, gasto
         </div>
       )}
     </section>
-  )
-}
-
-type PropsParecidos = { organizacionId: string; vehiculoId: string | null; valor: number; fecha: string; excluir?: string }
-
-/** Avisa si ya hay un gasto igual y cercano. Espera a que la persona deje de escribir; nunca impide guardar. */
-function Parecidos({ organizacionId, vehiculoId, valor, fecha, excluir }: PropsParecidos) {
-  const clave = `${vehiculoId}:${valor}:${fecha}`
-  const [estable, setEstable] = useState<string | null>(null)
-  useEffect(() => {
-    const espera = setTimeout(() => setEstable(clave), 400)
-    return () => clearTimeout(espera)
-  }, [clave])
-  const carga = useCarga(estable, () => gastosParecidos(organizacionId, vehiculoId, valor, fecha, excluir))
-
-  if (estable !== clave || !carga.datos?.length) return null
-  return (
-    <div className="cuadre mal" role="status">
-      <strong>! Puede estar repetido</strong>
-      <p>Ya hay un gasto por el mismo valor en fechas cercanas:</p>
-      {carga.datos.map((g) => (
-        <p key={`${g.origen}:${g.id}`}>
-          {formatearFecha(g.fecha_servicio)} · {g.descripcion || g.categoria_nombre}
-          {g.origen === 'recibo' && ' (viene en el recibo diario)'}
-        </p>
-      ))}
-      <p>Si es otro gasto, guárdalo sin problema.</p>
-    </div>
   )
 }

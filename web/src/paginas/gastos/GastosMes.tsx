@@ -19,6 +19,7 @@ import { ErrorConReintento } from '../../componentes/ErrorConReintento'
 import { NavegarMes } from '../../componentes/NavegarMes'
 import { Paginador } from '../../componentes/Paginador'
 import { useCarga } from '../../componentes/useCarga'
+import { nombreFactura } from '../facturas/estado'
 
 /** Gastos del mes (/gastos?ver=todos|generales|<id del bus>&mes=2026-10). */
 export function GastosMes() {
@@ -129,6 +130,7 @@ function Fila({ gasto: g, conBus }: { gasto: GastoDetalle; conBus: boolean }) {
     conBus && (g.placa ?? 'General'),
     titulo !== g.categoria_nombre && g.categoria_nombre,
     g.proveedor_nombre,
+    g.factura_id && nombreFactura({ numero: g.factura_numero }),
   ].filter(Boolean)
   // Lo del recibo se corrige en el recibo: su valor vive allá.
   const destino = g.origen === 'gasto' ? `/gastos/${g.id}` : `/operacion/${g.vehiculo_id}/${g.fecha_servicio}`
@@ -137,7 +139,9 @@ function Fila({ gasto: g, conBus }: { gasto: GastoDetalle; conBus: boolean }) {
       <div>
         <strong>{formatearPesos(g.valor)}</strong> · {titulo}{' '}
         {g.origen !== 'gasto' && <span className="etiqueta">Recibo</span>}
-        {g.fecha_caja === null && <span className="etiqueta alerta">Se debe</span>}
+        {g.pendiente > 0 && (
+          <span className="etiqueta alerta">{g.pendiente < g.valor ? `Se deben ${formatearPesos(g.pendiente)}` : 'Se debe'}</span>
+        )}
       </div>
       <div className="detalle">{detalle.join(' · ')}</div>
       <Link className="enlace-editar" to={destino} aria-label={`Abrir ${titulo} del ${formatearFecha(g.fecha_servicio)}`}>

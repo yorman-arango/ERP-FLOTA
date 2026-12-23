@@ -1,9 +1,17 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 
-type PropsMotivo = { titulo: string; ayuda: string; boton: string; ocupado: boolean; alConfirmar: (motivo: string) => void }
+type PropsMotivo = {
+  titulo: string
+  ayuda: string
+  boton: string
+  ocupado: boolean
+  alConfirmar: (motivo: string) => void
+  /** Otros campos que pide la acción. */
+  children?: ReactNode
+}
 
 /** Acción que exige escribir un motivo (anular, aceptar una diferencia). */
-export function ConMotivo({ titulo, ayuda, boton, ocupado, alConfirmar }: PropsMotivo) {
+export function ConMotivo({ titulo, ayuda, boton, ocupado, alConfirmar, children }: PropsMotivo) {
   const [motivo, setMotivo] = useState('')
   return (
     <details className="plegable">
@@ -16,6 +24,7 @@ export function ConMotivo({ titulo, ayuda, boton, ocupado, alConfirmar }: PropsM
         }}
       >
         <p className="ayuda">{ayuda}</p>
+        {children}
         <label>
           Motivo *
           <input required value={motivo} onChange={(e) => setMotivo(e.target.value)} />

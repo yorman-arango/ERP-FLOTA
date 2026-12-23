@@ -3,7 +3,30 @@
 Actualizar al final de cada sesión: qué quedó hecho, qué quedó a medias y qué decisiones se tomaron.
 Es la memoria del proyecto entre sesiones.
 
-## Estado al 2026-12-22: Módulo 3, etapa A · Gastos (rama `modulo-3a-gastos`)
+## Estado al 2026-12-22: Módulo 3, etapa B · Facturas y abonos (rama `modulo-3b-facturas`)
+
+**Fase:** la etapa A está en `main` y publicada, con su migración aplicada. La etapa B está lista y probada en local, con las pantallas
+recorridas contra una imitación de Supabase. **Falta aplicar su migración en el Supabase de pruebas** (`README.md` §12) antes de fusionar.
+
+### Hecho
+- Migración `20261223180000_facturas.sql`: facturas, pagos, abonos, enlaces y lo que se debe.
+- Pantallas: Facturas (`/facturas`), registrar y corregir, abonar (también varias a la vez), enlazar, sacar y anular.
+- **321 comprobaciones** de base de datos (83 + 50 + 49 + 47 + 31 + 61) pasan en local; las nuevas detectan 17 reglas rotas a propósito.
+  También pasan 41 pruebas unitarias, lint y compilación.
+
+### Decisiones
+- El enlace con el recibo es una columna de la línea, no una tabla aparte. El pago no guarda su total: es la suma de lo que aplica.
+- Si una factura cubre varios buses y se abona una parte, el abono cubre primero el gasto más antiguo.
+- Con abonos vigentes no se anula ni se saca nada de la factura: primero se anulan los abonos.
+- Al anular una factura se elige qué pasa con sus gastos: anularlos también o dejarlos sin factura.
+- Un gasto se puede deber sin factura; se ve en Facturas, «Gastos que se deben sin factura».
+
+### Siguiente paso
+1. Aplicar README §12 y fusionar.
+2. Etapa C: talleres y servicios.
+3. Digitar octubre en la app y mostrarla al cliente (sigue pendiente del Módulo 2).
+
+## Estado al 2026-12-22 (antes): Módulo 3, etapa A · Gastos (rama `modulo-3a-gastos`)
 
 **Fase:** plan del Módulo 3 aprobado. La etapa A está lista y probada en local, con las pantallas recorridas contra una imitación de
 Supabase. **Falta aplicar su migración en el Supabase de pruebas** (`README.md` §11) antes de fusionar.

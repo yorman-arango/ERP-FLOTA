@@ -1,6 +1,6 @@
 # Plan · Módulo 3: gastos, facturas y talleres
 
-Estado: **aprobado el 2026-12-22**, con las cinco decisiones del final. Etapa A programada; faltan B, C y D.
+Estado: **aprobado el 2026-12-22**, con las cinco decisiones del final. Etapas A y B programadas; faltan C y D.
 
 ## Objetivo
 
@@ -44,8 +44,9 @@ Las tablas siguen el patrón de `docs/02` (RLS, claves compuestas, auditoría y 
 - **`gasto`**: bus (vacío = gasto general), categoría, proveedor opcional, valor, `fecha_servicio`, `fecha_caja` si se pagó de una vez,
   factura opcional, detalle y datos de anulación.
 - **`factura`**: proveedor, número, fecha y vencimiento. Única por proveedor y número.
-- **`factura_linea_recibo`**: líneas del recibo que pertenecen a una factura. Cada línea, en una sola factura.
-- **`pago`** y **`aplicacion_pago`**: un pago se puede repartir entre varias facturas.
+- **`registro_diario_linea.factura_id`**: la factura de una línea del recibo. *(Al programar reemplazó a la tabla
+  `factura_linea_recibo`: con una columna, una línea no puede estar en dos facturas.)*
+- **`pago`** y **`aplicacion_pago`**: un pago se puede repartir entre varias facturas; su total es la suma de lo que aplica.
 - **`servicio_taller`**: bus, taller, fecha, kilometraje, trabajo realizado, próximo cambio por km o por fecha, y su gasto o línea del recibo.
 - **`gasto_fijo`**: concepto, bus, categoría, valor, día del mes y vigencia.
 
@@ -80,7 +81,7 @@ Las tablas siguen el patrón de `docs/02` (RLS, claves compuestas, auditoría y 
 ## Etapas (una rama y un PR cada una)
 
 - [x] **A · Gastos:** categorías, proveedores, gastos y gastos del mes; pantallas 1 y 2.
-- [ ] **B · Facturas y abonos:** facturas, pagos, enlazar; pantalla 3.
+- [x] **B · Facturas y abonos:** facturas, pagos, enlazar; pantalla 3.
 - [ ] **C · Talleres:** servicios y próximos mantenimientos; pantalla 4.
 - [ ] **D · Gastos fijos del mes:** pantalla 5.
 
