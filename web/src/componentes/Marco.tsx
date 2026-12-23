@@ -59,6 +59,7 @@ export function Marco() {
           <NavLink to="/pendientes">Pendientes</NavLink>
           <NavLink to="/operacion">Registro diario</NavLink>
           <NavLink to="/recogidas">Recogidas</NavLink>
+          <NavLink to="/liquidacion">Liquidación</NavLink>
           <NavLink to="/gastos">Gastos</NavLink>
           <NavLink to="/facturas">Facturas</NavLink>
           <NavLink to="/taller">Taller</NavLink>

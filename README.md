@@ -211,6 +211,13 @@ Va después del §15.
 1. En SQL Editor, ejecuta `supabase/migrations/20261225180000_pendientes.sql` una sola vez.
 2. Ejecuta `supabase/tests/pendientes.sql` (20 comprobaciones).
 
+## 17. Liquidación (módulo 5, etapa A)
+
+Va después del §16.
+
+1. En SQL Editor, ejecuta `supabase/migrations/20261226120000_liquidacion.sql` una sola vez.
+2. Ejecuta `supabase/tests/liquidacion.sql` (21 comprobaciones).
+
 ## Hábitos que protegen el proyecto
 
 - `git push` al terminar cada tarea: es tu respaldo real.

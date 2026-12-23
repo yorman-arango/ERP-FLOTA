@@ -144,7 +144,7 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 
 | ID | Regla | Cómo se garantiza | Estado |
 |---|---|---|---|
-| RN-LIQ-01 | **Un solo motor de cálculo en el servidor** (vistas/funciones SQL). Las pantallas lo consultan y nunca suman por su cuenta | Diseño | ⏳ módulo 5 |
+| RN-LIQ-01 | **Un solo motor de cálculo en el servidor** (vistas/funciones SQL). Las pantallas lo consultan y nunca suman por su cuenta | `liquidacion_mes()` | ✅ |
 | RN-LIQ-02 | Al cerrar un mes se guarda una foto de totales y la **versión del motor** con la que se calculó | `cierre_periodo.totales_snapshot`, `motor_version` | ⏳ |
 | RN-LIQ-03 | Un mes cerrado no cambia aunque se edite un dato viejo | Trigger + snapshot | ⏳ |
 | RN-LIQ-04 | Reabrir un cierre exige motivo, solo el propietario, y queda auditado | Política + auditoría | ⏳ |
@@ -152,6 +152,10 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 | RN-LIQ-06 | Los préstamos a conductores se descuentan mediante un movimiento explícito que la liquidación incluye | `movimiento_prestamo` | ⏳ |
 | RN-LIQ-07 | El reintegro lleva signo explícito (en Base44 suma en vez de restar y es fácil invertirlo) | Columna de signo/tipo | ⏳ |
 | RN-LIQ-08 | Caso de oro: un mes real que el cliente considere correcto debe dar exactamente su resultado | Prueba automática | ⏳ · ❓ P-03 |
+| RN-LIQ-09 | Utilidad = producido + reposiciones − gastos con `fecha_servicio` en el mes, pagados o no. La diferencia entre el neto del recibo y el calculado se muestra aparte | `liquidacion_mes()` | ✅ · ❓ P-26 |
+| RN-LIQ-10 | La suma de los buses más los gastos generales da exactamente el total de la flota | `liquidacion_mes()` | ✅ |
+| RN-LIQ-11 | Los gastos generales se muestran aparte; no se reparten entre los buses | `liquidacion_mes()` | ✅ |
+| RN-LIQ-12 | Un mes incompleto es provisional y dice qué falta. Cerrarlo así exige un motivo | `liquidacion_mes()` | ✅ aviso · ⏳ cierre |
 
 ## Conciliación con la transportadora (RN-CON)
 

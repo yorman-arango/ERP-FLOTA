@@ -192,6 +192,7 @@ export {
   type Titular,
 } from './documentos'
 export { listarPendientes, type Pendiente } from './pendientes'
+export { liquidacionDelMes, type FilaLiquidacion } from './liquidacion'
 export type {
   RolMembresia,
   RolAsignacion,
