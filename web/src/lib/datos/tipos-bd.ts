@@ -23,6 +23,21 @@ export type ResumenPrestamos = { total: number; prestamos: number }
 /** Fila de liquidacion_categorias(). */
 export type CategoriaLiquidacion = { categoria_id: string; nombre: string; valor: number }
 
+/** Fila de resumen_meses(). `cambio`: diferencia con el mes anterior; null en el primero. */
+export type MesResumen = {
+  mes: string
+  producido: number
+  reposiciones: number
+  gastos: number
+  utilidad: number
+  cambio: number | null
+  incompleto: boolean
+  cerrado: boolean
+}
+
+/** Fila de resumen_categorias(). Sin id ni nombre: la suma de las demás. */
+export type CategoriaResumen = { categoria_id: string | null; nombre: string | null; valor: number }
+
 /** Fila de cierres_mes(). El cierre vigente es el que no tiene `reabierto_en`. */
 export type CierreMes = {
   id: string
@@ -867,6 +882,8 @@ export type Database = {
         Args: { p_org: string; p_mes: string; p_vehiculo: string | null }
         Returns: CategoriaLiquidacion[]
       }
+      resumen_meses: { Args: { p_org: string; p_hasta: string }; Returns: MesResumen[] }
+      resumen_categorias: { Args: { p_org: string; p_mes: string }; Returns: CategoriaResumen[] }
       cierres_mes: { Args: { p_org: string; p_mes: string }; Returns: CierreMes[] }
       cerrar_mes: { Args: { p_org: string; p_mes: string; p_motivo: string | null }; Returns: string }
       reabrir_mes: { Args: { p_org: string; p_mes: string; p_motivo: string }; Returns: undefined }
