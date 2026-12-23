@@ -1,11 +1,12 @@
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
-import { hoyEnOrganizacion, liquidacionDelMes, totalesGastos, type FilaLiquidacion } from '../../lib/datos'
+import { categoriasDelMes, cierresDelMes, hoyEnOrganizacion, liquidacionDelMes, type FilaLiquidacion } from '../../lib/datos'
 import { esMes, formatearPesos, nombreMes, sumarMeses } from '../../lib/formato'
 import { puedeAdministrar, useSesion } from '../../sesion/ContextoSesion'
 import { Cargando } from '../../componentes/Cargando'
 import { ErrorConReintento } from '../../componentes/ErrorConReintento'
 import { NavegarMes } from '../../componentes/NavegarMes'
 import { useCarga } from '../../componentes/useCarga'
+import { CierreDelMes } from './CierreDelMes'
 
 /** Cuánto dejó la flota o un bus en el mes (/liquidacion?bus=<id>&mes=2026-10). */
 export function Liquidacion() {
@@ -34,24 +35,36 @@ export function Liquidacion() {
       <div className="filtros">
         <NavegarMes mes={mes} mesActual={mesActual} alCambiar={(m) => setParametros(bus ? { bus, mes: m } : { mes: m })} />
       </div>
-      <DelMes key={`${orgId}:${bus}:${mes}`} organizacionId={orgId!} busId={bus} mes={mes} />
+      <DelMes
+        key={`${orgId}:${bus}:${mes}`}
+        organizacionId={orgId!}
+        busId={bus}
+        mes={mes}
+        terminado={mes < mesActual}
+        propietario={organizacionActiva?.rol === 'propietario'}
+      />
     </section>
   )
 }
 
-function DelMes({ organizacionId, busId, mes }: { organizacionId: string; busId: string | null; mes: string }) {
+type PropsMes = { organizacionId: string; busId: string | null; mes: string; terminado: boolean; propietario: boolean }
+
+function DelMes({ organizacionId, busId, mes, terminado, propietario }: PropsMes) {
   const anterior = sumarMeses(mes, -1)
   const carga = useCarga('mes', async () => {
-    const [filas, antes, gastos] = await Promise.all([
+    const [filas, antes, categorias, cierres, cierresAntes] = await Promise.all([
       liquidacionDelMes(organizacionId, mes),
       liquidacionDelMes(organizacionId, anterior),
-      totalesGastos(organizacionId, mes, busId ? { vehiculoId: busId } : 'todos'),
+      categoriasDelMes(organizacionId, mes, busId),
+      cierresDelMes(organizacionId, mes),
+      cierresDelMes(organizacionId, anterior),
     ])
-    return { filas, antes, categorias: gastos.filter((g) => g.tipo === 'categoria') }
+    return { filas, antes, categorias, cierres, anteriorCerrado: cierresAntes.vigente !== null }
   })
   if (carga.cargando) return <Cargando />
   if (carga.error) return <ErrorConReintento mensaje={carga.error} alReintentar={carga.recargar} />
-  const { filas, antes, categorias } = carga.datos!
+  const { filas, antes, categorias, cierres, anteriorCerrado } = carga.datos!
+  const cerrado = cierres.vigente !== null
   const buscar = (lista: FilaLiquidacion[]) => lista.find((f) => (busId ? f.vehiculo_id === busId : f.tipo === 'total'))
   const fila = buscar(filas)
   const previa = buscar(antes)
@@ -62,9 +75,13 @@ function DelMes({ organizacionId, busId, mes }: { organizacionId: string; busId:
     <>
       <p>
         <strong>{busId ? `${fila.placa}${fila.movil ? ` · móvil ${fila.movil}` : ''}` : 'Toda la flota'}</strong>{' '}
-        <span className={fila.provisional ? 'etiqueta alerta' : 'etiqueta exito'}>{fila.provisional ? 'Provisional' : 'Mes completo'}</span>
+        {cerrado ? (
+          <span className="etiqueta exito">🔒 Mes cerrado</span>
+        ) : (
+          <span className={fila.provisional ? 'etiqueta alerta' : 'etiqueta exito'}>{fila.provisional ? 'Provisional' : 'Mes completo'}</span>
+        )}
       </p>
-      <Faltantes fila={fila} mes={mes} />
+      {!cerrado && <Faltantes fila={fila} mes={mes} />}
       <dl className="totales">
         <div>
           <dt>Producido</dt>
@@ -88,7 +105,7 @@ function DelMes({ organizacionId, busId, mes }: { organizacionId: string; busId:
       {previa && (
         <p className="ayuda">
           En {nombreMes(anterior)}: {formatearPesos(previa.utilidad)}
-          {previa.provisional ? ' (provisional)' : ''}.
+          {previa.provisional && !anteriorCerrado ? ' (provisional)' : ''}.
         </p>
       )}
       {fila.diferencia_neto !== 0 && (
@@ -107,7 +124,7 @@ function DelMes({ organizacionId, busId, mes }: { organizacionId: string; busId:
           <h2>En qué se gastó</h2>
           <dl className="totales">
             {categorias.map((c) => (
-              <div key={c.id}>
+              <div key={c.categoria_id}>
                 <dt>{c.nombre}</dt>
                 <dd>{formatearPesos(c.valor)}</dd>
               </div>
@@ -125,23 +142,35 @@ function DelMes({ organizacionId, busId, mes }: { organizacionId: string; busId:
             {filas
               .filter((f) => f.tipo === 'vehiculo' || (f.tipo === 'generales' && f.gastos > 0))
               .map((f) => (
-                <Fila key={f.vehiculo_id ?? 'generales'} fila={f} mes={mes} />
+                <Fila key={f.vehiculo_id ?? 'generales'} fila={f} mes={mes} cerrado={cerrado} />
               ))}
           </ul>
           <p className="ayuda">Los gastos generales no se reparten entre los buses. Lo fiado resta en el mes en que se hizo, aunque se pague después.</p>
         </section>
       )}
+      {!busId && (
+        <CierreDelMes
+          organizacionId={organizacionId}
+          mes={mes}
+          terminado={terminado}
+          incompleto={fila.provisional}
+          propietario={propietario}
+          vigente={cierres.vigente}
+          reabiertos={cierres.reabiertos}
+          alCambiar={carga.recargar}
+        />
+      )}
     </>
   )
 }
 
-function Fila({ fila: f, mes }: { fila: FilaLiquidacion; mes: string }) {
+function Fila({ fila: f, mes, cerrado }: { fila: FilaLiquidacion; mes: string; cerrado: boolean }) {
   const general = f.tipo === 'generales'
   return (
     <li>
       <div>
         <strong>{general ? 'Gastos generales' : f.placa}</strong> · {formatearPesos(f.utilidad)}{' '}
-        {!general && f.provisional && <span className="etiqueta alerta">Provisional</span>}
+        {!general && f.provisional && !cerrado && <span className="etiqueta alerta">Provisional</span>}
       </div>
       <div className="detalle">
         {general ? 'No son de ningún bus' : `Producido ${formatearPesos(f.producido)} · gastos ${formatearPesos(f.gastos)}`}

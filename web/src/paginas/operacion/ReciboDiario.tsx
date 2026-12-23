@@ -4,6 +4,7 @@ import {
   aceptarDiferencia,
   anularRecibo,
   calcularRecibo,
+  cierresDelMes,
   guardarRecibo,
   hoyEnOrganizacion,
   listarConceptos,
@@ -19,6 +20,7 @@ import {
 } from '../../lib/datos'
 import { esFecha, formatearFechaLarga, sumarDias } from '../../lib/formato'
 import { puedeAdministrar, useSesion } from '../../sesion/ContextoSesion'
+import { AvisoCierre } from '../../componentes/AvisoCierre'
 import { CampoPesos } from '../../componentes/CampoPesos'
 import { Cargando } from '../../componentes/Cargando'
 import { ConMotivo } from '../../componentes/ConMotivo'
@@ -45,21 +47,23 @@ export function ReciboDiario() {
   const admin = puedeAdministrar(organizacionActiva)
   const valida = esFecha(fecha)
   const carga = useCarga(orgId && admin && valida ? `${orgId}:${vehiculoId}:${fecha}` : null, async () => {
-    const [vehiculos, conductores, conceptos, recibo, sugerencias, hoy] = await Promise.all([
+    const [vehiculos, conductores, conceptos, recibo, sugerencias, hoy, cierres] = await Promise.all([
       opcionesVehiculos(orgId!),
       opcionesConductores(orgId!),
       listarConceptos(orgId!),
       obtenerRecibo(vehiculoId, fecha),
       sugerenciasRecibo(orgId!, vehiculoId, fecha),
       hoyEnOrganizacion(orgId!),
+      cierresDelMes(orgId!, fecha.slice(0, 7)),
     ])
-    return { bus: vehiculos.find((v) => v.id === vehiculoId), conductores, conceptos, recibo, sugerencias, hoy }
+    const bus = vehiculos.find((v) => v.id === vehiculoId)
+    return { bus, conductores, conceptos, recibo, sugerencias, hoy, cerrado: cierres.vigente !== null }
   })
 
   if (!admin || !valida) return <Navigate to="/operacion" replace />
   if (carga.cargando) return <Cargando />
   if (carga.error) return <ErrorConReintento mensaje={carga.error} alReintentar={carga.recargar} />
-  const { bus, conductores, conceptos, recibo, sugerencias, hoy } = carga.datos!
+  const { bus, conductores, conceptos, recibo, sugerencias, hoy, cerrado } = carga.datos!
   if (!bus || fecha > hoy) return <Navigate to="/operacion" replace />
 
   return (
@@ -70,6 +74,7 @@ export function ReciboDiario() {
       placa={bus.placa}
       fecha={fecha}
       hoy={hoy}
+      cerrado={cerrado}
       recibo={recibo}
       inicial={aFormulario(recibo, conceptos, sugerencias)}
       conductores={conductores}
@@ -85,6 +90,7 @@ type PropsEditor = {
   placa: string
   fecha: string
   hoy: string
+  cerrado: boolean
   recibo: Recibo | null
   inicial: FormularioRecibo
   conductores: OpcionConductor[]
@@ -92,7 +98,7 @@ type PropsEditor = {
   alRecargar: () => void
 }
 
-function Editor({ organizacionId, vehiculoId, placa, fecha, hoy, recibo, inicial, conductores, conceptos, alRecargar }: PropsEditor) {
+function Editor({ organizacionId, vehiculoId, placa, fecha, hoy, cerrado, recibo, inicial, conductores, conceptos, alRecargar }: PropsEditor) {
   const navegar = useNavigate()
   // Se conserva el inicial del montaje: sirve para saber si hay cambios sin guardar.
   const [original] = useState(inicial)
@@ -152,6 +158,9 @@ function Editor({ organizacionId, vehiculoId, placa, fecha, hoy, recibo, inicial
       <h1>
         {placa} · {formatearFechaLarga(fecha)}
       </h1>
+      <AvisoCierre organizacionId={organizacionId} mes={fecha.slice(0, 7)}>
+        Este día ya no se puede cambiar.
+      </AvisoCierre>
       <form className="formulario" onSubmit={alEnviar}>
         <fieldset className="opciones en-linea">
           <legend>¿Trabajó ese día?</legend>
@@ -307,11 +316,11 @@ function Editor({ organizacionId, vehiculoId, placa, fecha, hoy, recibo, inicial
         )}
         <div className="acciones">
           {haySiguiente && (
-            <button type="submit" value="seguir" disabled={ocupado}>
+            <button type="submit" value="seguir" disabled={ocupado || cerrado}>
               {ocupado ? 'Guardando…' : 'Guardar y seguir'}
             </button>
           )}
-          <button type="submit" value="volver" className={haySiguiente ? 'secundario' : ''} disabled={ocupado}>
+          <button type="submit" value="volver" className={haySiguiente ? 'secundario' : ''} disabled={ocupado || cerrado}>
             Guardar y volver
           </button>
         </div>
@@ -323,11 +332,12 @@ function Editor({ organizacionId, vehiculoId, placa, fecha, hoy, recibo, inicial
             organizacionId={organizacionId}
             registroId={registro.id}
             conductorId={registro.conductor_id}
+            soloVer={cerrado}
             descuentos={recibo.lineas
               .filter((l) => l.sentido === 'descuento')
               .map((l) => ({ ...l, nombre: nombreDe(l.concepto_id) }))}
           />
-          {registro.estado === 'por_revisar' && (
+          {!cerrado && registro.estado === 'por_revisar' && (
             <ConMotivo
               titulo="Aceptar la diferencia"
               ayuda="Úsalo cuando ya revisaste el recibo y la diferencia no se puede corregir. Si después cambias el recibo, tendrás que aceptarla de nuevo."
@@ -336,13 +346,15 @@ function Editor({ organizacionId, vehiculoId, placa, fecha, hoy, recibo, inicial
               alConfirmar={(motivo) => void ejecutar(() => aceptarDiferencia(registro.id, motivo), () => navegar(volver))}
             />
           )}
-          <ConMotivo
-            titulo="Anular este registro"
-            ayuda="Para cuando el recibo era de otro bus o de otra fecha. Queda guardado como anulado y el día vuelve a «sin dato»."
-            boton="Anular registro"
-            ocupado={ocupado}
-            alConfirmar={(motivo) => void ejecutar(() => anularRecibo(registro.id, motivo), alRecargar)}
-          />
+          {!cerrado && (
+            <ConMotivo
+              titulo="Anular este registro"
+              ayuda="Para cuando el recibo era de otro bus o de otra fecha. Queda guardado como anulado y el día vuelve a «sin dato»."
+              boton="Anular registro"
+              ocupado={ocupado}
+              alConfirmar={(motivo) => void ejecutar(() => anularRecibo(registro.id, motivo), alRecargar)}
+            />
+          )}
         </div>
       )}
     </section>

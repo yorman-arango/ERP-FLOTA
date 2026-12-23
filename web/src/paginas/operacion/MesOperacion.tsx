@@ -10,6 +10,7 @@ import {
 } from '../../lib/datos'
 import { diaDeLaSemana, esMes, formatearFecha, formatearPesos, nombreMes } from '../../lib/formato'
 import { puedeAdministrar, useSesion } from '../../sesion/ContextoSesion'
+import { AvisoCierre } from '../../componentes/AvisoCierre'
 import { Cargando } from '../../componentes/Cargando'
 import { ErrorConReintento } from '../../componentes/ErrorConReintento'
 import { NavegarMes } from '../../componentes/NavegarMes'
@@ -76,6 +77,9 @@ export function MesOperacion() {
         </label>
         <NavegarMes mes={mes} mesActual={hoy.slice(0, 7)} alCambiar={(m) => ir(bus.id, m)} />
       </div>
+      <AvisoCierre organizacionId={orgId!} mes={mes}>
+        Sus recibos ya no se pueden cambiar.
+      </AvisoCierre>
       <Mes key={`${bus.id}:${mes}`} bus={bus} mes={mes} hoy={hoy} />
     </section>
   )

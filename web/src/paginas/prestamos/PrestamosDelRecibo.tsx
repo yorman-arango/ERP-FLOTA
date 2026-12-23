@@ -25,12 +25,14 @@ type PropsRecibo = {
   organizacionId: string
   registroId: string
   conductorId: string | null
+  /** El mes está cerrado: no se marca nada más. */
+  soloVer: boolean
   /** Descuentos guardados del recibo, con el nombre de su concepto. */
   descuentos: (LineaRecibo & { nombre: string })[]
 }
 
 /** Dentro del recibo: qué parte fue un préstamo. El recibo no cambia; esa parte deja de contar como gasto. */
-export function PrestamosDelRecibo({ organizacionId, registroId, conductorId, descuentos }: PropsRecibo) {
+export function PrestamosDelRecibo({ organizacionId, registroId, conductorId, soloVer, descuentos }: PropsRecibo) {
   const carga = useCarga(registroId, async () => {
     const [marcados, abiertos, conductores, vehiculos] = await Promise.all([
       prestamosDeRecibo(registroId),
@@ -63,10 +65,10 @@ export function PrestamosDelRecibo({ organizacionId, registroId, conductorId, de
               </li>
             ))}
           </ul>
-          <p className="ayuda">Para cambiar ese valor en el recibo, primero anula la entrega en el préstamo.</p>
+          {!soloVer && <p className="ayuda">Para cambiar ese valor en el recibo, primero anula la entrega en el préstamo.</p>}
         </>
       )}
-      {libres.length > 0 && (
+      {!soloVer && libres.length > 0 && (
         <details className="plegable">
           <summary>Una parte de este recibo fue un préstamo</summary>
           <Marcar

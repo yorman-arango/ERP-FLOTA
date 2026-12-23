@@ -15,6 +15,7 @@ import {
 } from '../../lib/datos'
 import { esMes, formatearFecha, formatearPesos, nombreMes } from '../../lib/formato'
 import { puedeAdministrar, useSesion } from '../../sesion/ContextoSesion'
+import { AvisoCierre } from '../../componentes/AvisoCierre'
 import { Cargando } from '../../componentes/Cargando'
 import { ErrorConReintento } from '../../componentes/ErrorConReintento'
 import { NavegarMes } from '../../componentes/NavegarMes'
@@ -84,6 +85,9 @@ export function GastosMes() {
         )}
         <Link to={`/gastos/fijos?mes=${mes}`}>Ver gastos fijos</Link>
       </p>
+      <AvisoCierre organizacionId={orgId!} mes={mes}>
+        No se pueden agregar ni quitar gastos. Lo que se debe sí se puede pagar.
+      </AvisoCierre>
       <Contenido key={`${orgId}:${valorVer}:${mes}`} organizacionId={orgId!} alcance={alcance} mes={mes} alVer={(v) => ir(v, mes)} />
     </section>
   )
