@@ -23,6 +23,7 @@ const UNIDADES: Partial<Record<ClaveParametro, { nombre: string; etiqueta: strin
   dias_gasto_repetido: { nombre: 'días', etiqueta: 'Días *' },
   dias_aviso_mantenimiento: { nombre: 'días', etiqueta: 'Días *' },
   km_aviso_mantenimiento: { nombre: 'km', etiqueta: 'Kilómetros *' },
+  dias_aviso_documento: { nombre: 'días', etiqueta: 'Días *' },
 }
 
 function mostrarValor(clave: ClaveParametro, valor: number): string {
@@ -48,6 +49,10 @@ const CLAVES: Record<ClaveParametro, { nombre: string; ayuda: string }> = {
   km_aviso_mantenimiento: {
     nombre: 'Kilómetros antes para avisar un mantenimiento',
     ayuda: 'En Taller, avisa que ya casi toca cuando falten estos kilómetros o menos.',
+  },
+  dias_aviso_documento: {
+    nombre: 'Días antes para avisar un documento',
+    ayuda: 'En Documentos, avisa que está por vencer cuando falten estos días o menos.',
   },
 }
 

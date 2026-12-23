@@ -1,6 +1,7 @@
 # Plan · Módulo 4: documentos y alertas
 
-Estado: **pendiente de aprobación** (2026-12-23). Hay cinco decisiones al final, cada una con una recomendación.
+Estado: **aprobado para las etapas A y B** (2026-12-23), con las recomendaciones de las decisiones 1 a 3 y 5. C y D esperan el dominio y que el
+cliente quiera el correo.
 
 ## Objetivo
 
@@ -77,7 +78,7 @@ Las tablas siguen el patrón de `docs/02` (RLS, claves compuestas, auditoría y 
 
 ## Etapas (una rama y un PR cada una)
 
-- [ ] **A · Documentos:** tipos, documentos, renovación e historial; pantalla 1.
+- [x] **A · Documentos:** tipos, documentos, renovación e historial; pantalla 1.
 - [ ] **B · Pendientes:** la vista que reúne todo; pantalla 2.
 - [ ] **C · Alertas diarias:** umbrales, generación sin repetir y puesta al día. Todavía sin enviar nada.
 - [ ] **D · Correo:** destinatarios, envío, reintentos y pantalla 3 completa.

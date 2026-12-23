@@ -56,9 +56,9 @@ Plan aprobado el 2026-12-22: `docs/plan-modulo-3.md`. Una rama y un PR por etapa
 
 ## Módulo 4 · Documentos y alertas
 
-Plan pendiente de aprobación: `docs/plan-modulo-4.md`.
+Plan: `docs/plan-modulo-4.md` (aprobadas las etapas A y B).
 
-- [ ] Tipos de documento, versiones, vencimientos calculados.
+- [x] Tipos de documento, versiones, vencimientos calculados.
 - [ ] Job diario (pg_cron) con catch-up y sin límite de 500 (RN-ALE-01..08).
 - [ ] Alertas dentro de la app y por correo. WhatsApp queda como canal futuro sobre `entrega_alerta`.
 

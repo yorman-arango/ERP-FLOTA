@@ -25,8 +25,8 @@ Las 55 entidades de la versión Base44 y a dónde van. "Se calcula" significa qu
 | OperacionDiariaVehiculo | `registro_diario` + `carga_combustible` + `gasto` + `servicio_taller` | Se divide; sin totales guardados |
 | LiquidacionDia | `registro_diario` | Se absorbe (verificar cuál generación está viva) |
 | Mantenimiento | `servicio_taller` | Se consolida |
-| DocumentoVehiculo | `documento_vehiculo` | Una fila por versión; `dias_restantes`, `estado`, `color_estado` y banderas de alerta se calculan |
-| HistorialDocumental | `documento_vehiculo` (versiones anteriores) | Se consolida |
+| DocumentoVehiculo | `documento` | Una fila por versión; `dias_restantes`, `estado`, `color_estado` y banderas de alerta se calculan |
+| HistorialDocumental | `documento` (versiones anteriores) | Se consolida |
 | BusAlertas | `alerta` | No migra; se regenera |
 | Taller | `taller` | Migra; texto libre de especialidades pasa a catálogo |
 | BusEspecialidadesTaller | `especialidad_taller` | Migra como catálogo |

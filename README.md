@@ -199,6 +199,12 @@ En el proyecto de pruebas, **antes de publicar la app**: Gastos necesita estas t
 1. En SQL Editor, ejecuta `supabase/migrations/20261224180000_gastos_fijos.sql` una sola vez.
 2. Ejecuta `supabase/tests/gastos_fijos.sql` (45 comprobaciones).
 
+
+## 15. Documentos (módulo 4, etapa A)
+
+1. En SQL Editor, ejecuta `supabase/migrations/20261225120000_documentos.sql` una sola vez.
+2. Ejecuta `supabase/tests/documentos.sql` (30 comprobaciones).
+
 ## Hábitos que protegen el proyecto
 
 - `git push` al terminar cada tarea: es tu respaldo real.

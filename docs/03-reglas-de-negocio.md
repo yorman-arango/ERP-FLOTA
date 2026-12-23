@@ -123,8 +123,11 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 | RN-ALE-04 | Generar y entregar son cosas distintas (`alerta` / `entrega_alerta`). Una alerta se marca enviada solo si el canal confirmó | Tabla de entregas con estado e intentos | ⏳ |
 | RN-ALE-05 | Destinatarios por organización y rol, no un número global | Tabla de destinatarios | ⏳ |
 | RN-ALE-06 | Sin credenciales o destinatario: la entrega queda "pendiente de configuración" y **no** repite notificaciones cada día | Estado de entrega | ⏳ |
-| RN-ALE-07 | `estado` y `dias_restantes` de un documento se calculan al consultar | Vista | ⏳ |
+| RN-ALE-07 | `estado` y `dias_restantes` de un documento se calculan al consultar | Vista `documento_vigente` | ✅ |
 | RN-ALE-08 | El job corre dentro de la base (pg_cron), en la zona horaria de la organización | pg_cron | ⏳ |
+| RN-ALE-09 | Renovar un documento agrega una versión; la anterior queda en el historial y deja de avisar | Una fila por versión; la vista toma la que vence más tarde | ✅ |
+| RN-ALE-10 | Un documento obligatorio sin registrar aparece como «falta», no como «al día» | Vista `documento_vigente` | ✅ |
+| RN-ALE-11 | Un bus o un conductor inactivo no genera avisos de documentos | Vista `documento_vigente` | ✅ |
 
 ## Combustible e importaciones (RN-COM)
 
