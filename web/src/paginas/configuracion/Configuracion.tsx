@@ -10,8 +10,9 @@ import { SeccionValores } from './SeccionValores'
 import { SeccionConceptos } from './SeccionConceptos'
 import { SeccionCategorias } from './SeccionCategorias'
 import { SeccionProveedores } from './SeccionProveedores'
+import { SeccionTipos } from './SeccionTipos'
 
-/** Empresa de cada bus, valores con vigencia, conceptos de los recibos, categorías de gasto y proveedores. */
+/** Empresa de cada bus, valores con vigencia, conceptos de los recibos, categorías de gasto, proveedores y tipos de mantenimiento. */
 export function Configuracion() {
   const { organizacionActiva } = useSesion()
   const admin = puedeAdministrar(organizacionActiva)
@@ -35,6 +36,7 @@ export function Configuracion() {
       <SeccionConceptos organizacionId={orgId!} version={versionCategorias} />
       <SeccionCategorias organizacionId={orgId!} alCambiar={() => setVersionCategorias((v) => v + 1)} />
       <SeccionProveedores organizacionId={orgId!} />
+      <SeccionTipos organizacionId={orgId!} />
     </div>
   )
 }

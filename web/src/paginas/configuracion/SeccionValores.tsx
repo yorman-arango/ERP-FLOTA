@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import {
+  CLAVES_SIN_EMPRESA,
   guardarParametro,
   listarParametros,
   quitarParametro,
@@ -11,17 +12,23 @@ import {
   type Parametro,
   type Transportadora,
 } from '../../lib/datos'
-import { formatearFecha, formatearPesos, pesosDesdeTexto } from '../../lib/formato'
+import { formatearFecha, formatearNumero, formatearPesos, pesosDesdeTexto } from '../../lib/formato'
 import { Cargando } from '../../componentes/Cargando'
 import { ErrorConReintento } from '../../componentes/ErrorConReintento'
 import { Paginador } from '../../componentes/Paginador'
 import { useCarga } from '../../componentes/useCarga'
 
-/** Valores de toda la organización: no dependen de la empresa. */
-const SIN_EMPRESA: ClaveParametro[] = ['tolerancia_cuadre', 'dias_gasto_repetido']
+/** Los que no están aquí son pesos. */
+const UNIDADES: Partial<Record<ClaveParametro, { nombre: string; etiqueta: string }>> = {
+  dias_gasto_repetido: { nombre: 'días', etiqueta: 'Días *' },
+  dias_aviso_mantenimiento: { nombre: 'días', etiqueta: 'Días *' },
+  km_aviso_mantenimiento: { nombre: 'km', etiqueta: 'Kilómetros *' },
+}
 
-const mostrarValor = (clave: ClaveParametro, valor: number) =>
-  clave === 'dias_gasto_repetido' ? `${valor} días` : formatearPesos(valor)
+function mostrarValor(clave: ClaveParametro, valor: number): string {
+  const unidad = UNIDADES[clave]
+  return unidad ? `${formatearNumero(valor)} ${unidad.nombre}` : formatearPesos(valor)
+}
 
 const CLAVES: Record<ClaveParametro, { nombre: string; ayuda: string }> = {
   pasaje: { nombre: 'Pasaje', ayuda: 'Lo que paga cada pasajero. Sirve para comprobar el total del recibo.' },
@@ -33,6 +40,14 @@ const CLAVES: Record<ClaveParametro, { nombre: string; ayuda: string }> = {
   dias_gasto_repetido: {
     nombre: 'Días para avisar un gasto repetido',
     ayuda: 'Al registrar un gasto, avisa si hay otro del mismo bus y valor a esta cantidad de días o menos.',
+  },
+  dias_aviso_mantenimiento: {
+    nombre: 'Días antes para avisar un mantenimiento',
+    ayuda: 'En Taller, avisa que ya casi toca cuando falten estos días o menos.',
+  },
+  km_aviso_mantenimiento: {
+    nombre: 'Kilómetros antes para avisar un mantenimiento',
+    ayuda: 'En Taller, avisa que ya casi toca cuando falten estos kilómetros o menos.',
   },
 }
 
@@ -169,7 +184,7 @@ function Formulario({ organizacionId, parametro, transportadoras, alCerrar, alTe
         </select>
         <small className="ayuda">{CLAVES[datos.clave].ayuda}</small>
       </label>
-      {!SIN_EMPRESA.includes(datos.clave) && (
+      {!CLAVES_SIN_EMPRESA.includes(datos.clave) && (
         <label>
           Empresa *
           <select required value={datos.transportadora_id} onChange={(e) => cambiar('transportadora_id', e.target.value)}>
@@ -183,7 +198,7 @@ function Formulario({ organizacionId, parametro, transportadoras, alCerrar, alTe
         </label>
       )}
       <label>
-        {datos.clave === 'dias_gasto_repetido' ? 'Días *' : 'Valor en pesos *'}
+        {UNIDADES[datos.clave]?.etiqueta ?? 'Valor en pesos *'}
         <input required inputMode="numeric" value={datos.valor} onChange={(e) => cambiar('valor', e.target.value)} />
         {valor !== null && <small className="ayuda">{mostrarValor(datos.clave, valor)}</small>}
       </label>

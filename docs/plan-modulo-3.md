@@ -1,6 +1,6 @@
 # Plan · Módulo 3: gastos, facturas y talleres
 
-Estado: **aprobado el 2026-12-22**, con las cinco decisiones del final. Etapas A y B programadas; faltan C y D.
+Estado: **aprobado el 2026-12-22**, con las cinco decisiones del final. Etapas A, B y C programadas; falta D.
 
 ## Objetivo
 
@@ -82,7 +82,7 @@ Las tablas siguen el patrón de `docs/02` (RLS, claves compuestas, auditoría y 
 
 - [x] **A · Gastos:** categorías, proveedores, gastos y gastos del mes; pantallas 1 y 2.
 - [x] **B · Facturas y abonos:** facturas, pagos, enlazar; pantalla 3.
-- [ ] **C · Talleres:** servicios y próximos mantenimientos; pantalla 4.
+- [x] **C · Talleres:** servicios y próximos mantenimientos; pantalla 4.
 - [ ] **D · Gastos fijos del mes:** pantalla 5.
 
 La etapa A ya sirve sola: se puede publicar y mostrar al cliente antes de seguir.

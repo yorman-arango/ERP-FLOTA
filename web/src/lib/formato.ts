@@ -8,6 +8,13 @@ export function formatearPesos(valor: number | null | undefined): string {
   return valor === null || valor === undefined ? '—' : PESOS.format(valor)
 }
 
+const NUMERO = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 })
+
+/** 120000 → "120.000" (kilómetros, días). */
+export function formatearNumero(valor: number): string {
+  return NUMERO.format(valor)
+}
+
 /**
  * Pesos enteros a partir de lo que escribió el usuario: "1.500.000", "$1500000" o "1 500 000" → 1500000.
  * Vacío → null. Los pesos no llevan centavos: cualquier carácter que no sea dígito se ignora.

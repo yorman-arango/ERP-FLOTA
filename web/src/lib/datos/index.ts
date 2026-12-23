@@ -67,6 +67,7 @@ export {
   listarParametros,
   guardarParametro,
   quitarParametro,
+  CLAVES_SIN_EMPRESA,
   listarConceptos,
   cambiarCategoriaConcepto,
   crearConcepto,
@@ -146,6 +147,23 @@ export {
   type FiltroFacturas,
   type PagoDetalle,
 } from './facturas'
+export {
+  listarProximos,
+  listarKm,
+  registrarKm,
+  listarServicios,
+  obtenerServicio,
+  costosPosibles,
+  guardarServicio,
+  anularServicio,
+  listarTipos,
+  guardarTipo,
+  type DatosServicio,
+  type KmVehiculo,
+  type MantenimientoProximo,
+  type ServicioDetalle,
+  type TipoMantenimiento,
+} from './talleres'
 export type {
   RolMembresia,
   RolAsignacion,

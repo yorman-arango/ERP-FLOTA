@@ -102,6 +102,16 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 | RN-FAC-06 | Si una factura tiene abonos, primero se anulan: antes no se anula la factura, ni se anula o saca un gasto o una línea de recibo de ella | Trigger con `verificar_factura()` | ✅ |
 | RN-FAC-07 | Una factura no se repite para el mismo proveedor y número | Índice único | ✅ |
 
+## Mantenimiento (RN-MAN)
+
+| ID | Regla | Dónde se cumple | Estado |
+|---|---|---|---|
+| RN-MAN-01 | Un servicio de taller no guarda su costo: sale del gasto o de la línea del recibo que lo pagó, y no se suma otra vez | `servicio_detalle`; `guardar_servicio()` | ✅ |
+| RN-MAN-02 | El gasto o la línea del recibo debe ser del mismo bus y estar vigente al enlazarlo | `guardar_servicio()`; clave foránea con el bus | ✅ |
+| RN-MAN-03 | El kilometraje de un bus es el dato más reciente entre lecturas, servicios y tanqueos | `km_vehiculo` | ✅ |
+| RN-MAN-04 | Un mantenimiento vence por fecha o por kilometraje, lo que llegue primero; se avisa antes según lo configurado (15 días y 500 km al inicio) | `mantenimiento_proximo` | ✅ |
+| RN-MAN-05 | Solo cuenta el último servicio de cada tipo; al anularlo vuelve el aviso del anterior | `mantenimiento_proximo` | ✅ |
+
 ## Documentos y alertas (RN-ALE)
 
 | ID | Regla | Cómo se garantiza | Estado |

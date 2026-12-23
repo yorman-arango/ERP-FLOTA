@@ -8,7 +8,7 @@
 export type RolMembresia = 'propietario' | 'administrador' | 'conductor'
 export type RolAsignacion = 'principal' | 'secundario'
 export type EstadoAsignacion = 'vigente' | 'programada' | 'terminada'
-export type ClaveParametro = 'pasaje' | 'alistada' | 'tolerancia_cuadre' | 'dias_gasto_repetido'
+export type ClaveParametro = 'pasaje' | 'alistada' | 'tolerancia_cuadre' | 'dias_gasto_repetido' | 'dias_aviso_mantenimiento' | 'km_aviso_mantenimiento'
 export type EstadoParametro = 'vigente' | 'programado' | 'anterior'
 export type SentidoConcepto = 'descuento' | 'adicion'
 export type PagadoCon = 'producido' | 'otro_medio'
@@ -344,6 +344,19 @@ export type Database = {
         Update: { nombre?: string; nit?: string | null; telefono?: string | null; es_taller?: boolean; activo?: boolean }
         Relationships: []
       }
+      tipo_mantenimiento: {
+        Row: {
+          id: string
+          organizacion_id: string
+          nombre: string
+          cada_km: number | null
+          cada_dias: number | null
+          activo: boolean
+        } & Marcas
+        Insert: { organizacion_id: string; nombre: string; cada_km?: number | null; cada_dias?: number | null }
+        Update: { nombre?: string; cada_km?: number | null; cada_dias?: number | null; activo?: boolean }
+        Relationships: []
+      }
       // Sin escritura directa: solo por guardar_gasto() y anular_gasto().
       gasto: {
         Row: {
@@ -419,6 +432,62 @@ export type Database = {
       }
     }
     Views: {
+      // km y fecha_km son null si nunca se ha registrado.
+      km_vehiculo: {
+        Row: {
+          vehiculo_id: string
+          organizacion_id: string
+          placa: string
+          movil: string | null
+          activo: boolean
+          km: number | null
+          fecha_km: string | null
+        }
+        Relationships: []
+      }
+      // costo_* son null si no tiene costo o si su gasto se anuló.
+      servicio_detalle: {
+        Row: {
+          id: string
+          organizacion_id: string
+          vehiculo_id: string
+          placa: string
+          tipo_id: string
+          tipo_nombre: string
+          proveedor_id: string | null
+          proveedor_nombre: string | null
+          fecha_servicio: string
+          km: number | null
+          trabajo: string | null
+          proximo_km: number | null
+          proxima_fecha: string | null
+          costo_origen: 'gasto' | 'recibo' | null
+          costo_id: string | null
+          costo: number | null
+          costo_fecha: string | null
+          costo_compartido: boolean
+        }
+        Relationships: []
+      }
+      mantenimiento_proximo: {
+        Row: {
+          servicio_id: string
+          organizacion_id: string
+          vehiculo_id: string
+          placa: string
+          tipo_id: string
+          tipo_nombre: string
+          ultimo: string
+          proximo_km: number | null
+          proxima_fecha: string | null
+          km_actual: number | null
+          fecha_km: string | null
+          estado: 'vencido' | 'cerca' | 'falta_km' | 'al_dia'
+          /** 1 vencido … 4 al día: solo para ordenar. */
+          urgencia: number
+        }
+        Relationships: []
+      }
       gasto_detalle: {
         Row: {
           origen: 'gasto' | 'recibo' | 'acpm'
@@ -610,6 +679,9 @@ export type Database = {
       anular_factura: { Args: { p_id: string; p_motivo: string; p_anular_gastos: boolean }; Returns: undefined }
       registrar_pago: { Args: { p: object }; Returns: string }
       anular_pago: { Args: { p_id: string; p_motivo: string }; Returns: undefined }
+      registrar_km: { Args: { p_vehiculo: string; p_fecha: string; p_km: number }; Returns: undefined }
+      guardar_servicio: { Args: { p: object }; Returns: string }
+      anular_servicio: { Args: { p_id: string; p_motivo: string }; Returns: undefined }
       crear_organizacion: { Args: { p_nombre: string }; Returns: string }
       aceptar_invitaciones: { Args: Record<string, never>; Returns: string[] }
       renovar_invitacion: { Args: { p_id: string }; Returns: string | null }
@@ -647,6 +719,10 @@ export type FilaGasto = Database['public']['Tables']['gasto']['Row']
 export type FilaGastoDetalle = Database['public']['Views']['gasto_detalle']['Row']
 export type FilaFacturaDetalle = Database['public']['Views']['factura_detalle']['Row']
 export type FilaPagoDetalle = Database['public']['Views']['pago_detalle']['Row']
+export type FilaTipoMantenimiento = Database['public']['Tables']['tipo_mantenimiento']['Row']
+export type FilaKmVehiculo = Database['public']['Views']['km_vehiculo']['Row']
+export type FilaServicioDetalle = Database['public']['Views']['servicio_detalle']['Row']
+export type FilaMantenimientoProximo = Database['public']['Views']['mantenimiento_proximo']['Row']
 export type FilaLinea = Database['public']['Tables']['registro_diario_linea']['Row']
 export type FilaCarga = Database['public']['Tables']['carga_combustible']['Row']
 export type FilaInvitacion = Database['public']['Tables']['invitacion']['Row']

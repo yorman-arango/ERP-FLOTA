@@ -99,13 +99,20 @@ export async function listarParametros(
   return { filas: data, total: count ?? data.length, pagina, tamano }
 }
 
+/** Valores de toda la organización; los demás son de una empresa. */
+export const CLAVES_SIN_EMPRESA: ClaveParametro[] = [
+  'tolerancia_cuadre',
+  'dias_gasto_repetido',
+  'dias_aviso_mantenimiento',
+  'km_aviso_mantenimiento',
+]
+
 export async function guardarParametro(organizacionId: string, datos: DatosParametro, id?: string): Promise<void> {
   const valor = pesosDesdeTexto(datos.valor)
   if (valor === null) throw new ErrorDeDatos('Escribe el valor en pesos.')
   const fila = {
     clave: datos.clave,
-    // La tolerancia y los días de aviso son de toda la organización; los demás valores son de una empresa.
-    transportadora_id: datos.clave === 'tolerancia_cuadre' || datos.clave === 'dias_gasto_repetido' ? null : textoONulo(datos.transportadora_id),
+    transportadora_id: CLAVES_SIN_EMPRESA.includes(datos.clave) ? null : textoONulo(datos.transportadora_id),
     valor,
     vigente_desde: datos.vigente_desde,
   }
