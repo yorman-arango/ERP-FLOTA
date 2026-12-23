@@ -192,6 +192,13 @@ En el proyecto de pruebas, **antes de publicar la app**: Taller y Configuración
 1. En SQL Editor, ejecuta `supabase/migrations/20261224120000_talleres.sql` una sola vez.
 2. Ejecuta `supabase/tests/talleres.sql` (45 comprobaciones).
 
+## 14. Módulo 3, etapa D: gastos fijos (pasos en Supabase)
+
+En el proyecto de pruebas, **antes de publicar la app**: Gastos necesita estas tablas.
+
+1. En SQL Editor, ejecuta `supabase/migrations/20261224180000_gastos_fijos.sql` una sola vez.
+2. Ejecuta `supabase/tests/gastos_fijos.sql` (45 comprobaciones).
+
 ## Hábitos que protegen el proyecto
 
 - `git push` al terminar cada tarea: es tu respaldo real.

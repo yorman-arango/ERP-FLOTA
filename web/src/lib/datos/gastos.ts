@@ -8,7 +8,7 @@ import type { FilaCategoria, FilaGasto, FilaGastoDetalle, FilaProveedor, TotalGa
 export type Categoria = Pick<FilaCategoria, 'id' | 'codigo' | 'nombre' | 'activo'>
 export type Proveedor = Pick<FilaProveedor, 'id' | 'nombre' | 'nit' | 'telefono' | 'es_taller' | 'activo'>
 export type GastoDetalle = Omit<FilaGastoDetalle, 'organizacion_id'>
-export type Gasto = Omit<FilaGasto, 'organizacion_id' | 'anulado_por' | 'created_at' | 'updated_at'>
+export type Gasto = Omit<FilaGasto, 'organizacion_id' | 'gasto_fijo_id' | 'anulado_por' | 'created_at' | 'updated_at'>
 
 /** De qué se muestran los gastos: toda la organización, solo los generales (sin bus) o un bus. */
 export type AlcanceGastos = 'todos' | 'generales' | { vehiculoId: string }

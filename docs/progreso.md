@@ -3,7 +3,32 @@
 Actualizar al final de cada sesión: qué quedó hecho, qué quedó a medias y qué decisiones se tomaron.
 Es la memoria del proyecto entre sesiones.
 
-## Estado al 2026-12-23: Módulo 3, etapa C · Talleres (rama `modulo-3c-talleres`)
+## Estado al 2026-12-23: Módulo 3, etapa D · Gastos fijos (rama `modulo-3d-gastos-fijos`)
+
+**Fase:** las etapas A, B y C están en `main` y publicadas, con sus migraciones aplicadas. La etapa D, la última del Módulo 3, está lista y
+probada en local, con las pantallas recorridas contra una imitación de Supabase. **Falta aplicar su migración en el Supabase de pruebas**
+(`README.md` §14) antes de fusionar.
+
+### Hecho
+- Migración `20261224180000_gastos_fijos.sql`: gastos fijos, meses sin cobro, propuesta de cada mes y confirmación.
+- Pantalla Gastos fijos (`/gastos/fijos`, desde Gastos): confirmar, enlazar uno ya registrado, marcar «no se cobró» y editar los que se repiten.
+  Gastos avisa cuántos faltan por confirmar en el mes.
+- **411 comprobaciones** de base de datos (83 + 50 + 49 + 47 + 45 + 31 + 61 + 45) pasan en local; las nuevas detectan 16 reglas rotas a propósito.
+  También pasan 41 pruebas unitarias, lint y compilación.
+
+### Decisiones
+- El gasto recuerda de qué gasto fijo salió; el mes es el de su `fecha_servicio`, no se guarda aparte.
+- Si ya se había registrado a mano o en una factura, se enlaza en vez de crear otro.
+- Se agregó «Este mes no se cobró»: sin eso, el mes quedaría pendiente para siempre.
+- Cambiar el valor de un gasto fijo no toca los meses confirmados. Solo se borra si nunca se usó; si no, se le pone un último mes.
+- Solo hay frecuencia mensual. Lo que se paga una vez al año se registra como un gasto normal.
+
+### Siguiente paso
+1. Aplicar README §14 y fusionar. Con eso termina el Módulo 3.
+2. Digitar octubre en la app y mostrarla al cliente (sigue pendiente del Módulo 2).
+3. Plan del Módulo 4.
+
+## Estado al 2026-12-23 (antes): Módulo 3, etapa C · Talleres (rama `modulo-3c-talleres`)
 
 **Fase:** las etapas A y B están en `main` y publicadas, con sus migraciones aplicadas. La etapa C está lista y probada en local, con las
 pantallas recorridas contra una imitación de Supabase. **Falta aplicar su migración en el Supabase de pruebas** (`README.md` §13) antes de fusionar.

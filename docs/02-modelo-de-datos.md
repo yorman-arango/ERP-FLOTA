@@ -113,6 +113,17 @@ Se escribe por `guardar_factura()`, `enlazar_a_factura()`, `quitar_de_factura()`
 Se escribe por `registrar_km()`, `guardar_servicio()` (puede crear el gasto y el taller) y `anular_servicio()`.
 La anticipación del aviso está en `parametro_operativo`: `dias_aviso_mantenimiento` y `km_aviso_mantenimiento`.
 
+## Módulo 3, etapa D · Gastos fijos (HECHO: `20261224180000_gastos_fijos.sql`)
+
+| Tabla o vista | Qué guarda | Reglas clave |
+|---|---|---|
+| `gasto_fijo` | Nombre, bus (vacío = general), categoría, proveedor, valor, día y en qué meses aplica | no suma nada por sí solo; no cambia de bus; se borra solo si nunca se usó |
+| `gasto.gasto_fijo_id` | Qué gasto fijo confirmó ese gasto | uno por gasto fijo y mes (sin contar anulados) |
+| `gasto_fijo_omitido` | Meses en que no se cobró | uno por gasto fijo y mes |
+| `gasto_fijo_mes` (vista) | Una fila por gasto fijo y mes, hasta el actual | estado calculado: pendiente, por venir, confirmado u omitido |
+
+Se escribe por `guardar_gasto_fijo()`, `confirmar_gasto_fijo()` (crea el gasto o enlaza uno que ya existe) y `soltar_gasto_fijo()`.
+
 ## Módulos siguientes (PLANEADO)
 
 Se listan las tablas y lo esencial. Cada módulo se diseña en detalle (columnas, políticas, pruebas) cuando se construye.
@@ -127,7 +138,6 @@ Diseño aprobado en `docs/plan-modulo-2.md`.
 
 ### 3 · Gastos, proveedores, talleres, facturas
 Diseño aprobado en `docs/plan-modulo-3.md`. Falta:
-- Etapa D: `gasto_fijo`; la app los propone y una persona los confirma.
 - Aplazado: archivos de facturas y bandeja de captura (OCR).
 
 ### 4 · Documentos y alertas
