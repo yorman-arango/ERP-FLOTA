@@ -23,6 +23,7 @@ import { DetalleFactura } from './paginas/facturas/DetalleFactura'
 import { FormularioFactura } from './paginas/facturas/FormularioFactura'
 import { Taller } from './paginas/taller/Taller'
 import { FormularioServicio } from './paginas/taller/FormularioServicio'
+import { Pendientes } from './paginas/pendientes/Pendientes'
 import { Documentos } from './paginas/documentos/Documentos'
 import { DetalleDocumento } from './paginas/documentos/DetalleDocumento'
 import { Recogidas } from './paginas/recogidas/Recogidas'
@@ -45,7 +46,8 @@ export function App() {
 
           <Route element={<RutaProtegida />}>
             <Route element={<Marco />}>
-              <Route index element={<Navigate to="/operacion" replace />} />
+              <Route index element={<Navigate to="/pendientes" replace />} />
+              <Route path="/pendientes" element={<Pendientes />} />
               <Route path="/gastos" element={<GastosMes />} />
               <Route path="/gastos/fijos" element={<GastosFijos />} />
               <Route path="/gastos/nuevo" element={<FormularioGasto />} />

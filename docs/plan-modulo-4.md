@@ -79,7 +79,7 @@ Las tablas siguen el patrón de `docs/02` (RLS, claves compuestas, auditoría y 
 ## Etapas (una rama y un PR cada una)
 
 - [x] **A · Documentos:** tipos, documentos, renovación e historial; pantalla 1.
-- [ ] **B · Pendientes:** la vista que reúne todo; pantalla 2.
+- [x] **B · Pendientes:** la vista que reúne todo; pantalla 2.
 - [ ] **C · Alertas diarias:** umbrales, generación sin repetir y puesta al día. Todavía sin enviar nada.
 - [ ] **D · Correo:** destinatarios, envío, reintentos y pantalla 3 completa.
 

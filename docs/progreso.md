@@ -3,7 +3,31 @@
 Actualizar al final de cada sesión: qué quedó hecho, qué quedó a medias y qué decisiones se tomaron.
 Es la memoria del proyecto entre sesiones.
 
-## Estado al 2026-12-23: Módulo 3 publicado; Módulo 4 en plan
+## Estado al 2026-12-23: Módulo 4, etapas A y B (ramas `modulo-4a-documentos` y `modulo-4b-pendientes`)
+
+**Fase:** las dos etapas están listas y probadas en local, con las pantallas recorridas contra una imitación de Supabase.
+**Falta aplicar sus dos migraciones en el Supabase de pruebas** (`README.md` §15 y §16) antes de fusionar. La rama B sale de la A.
+
+### Hecho
+- A · `20261225120000_documentos.sql`: tipos de documento, documentos por versión y vista `documento_vigente`. Pantallas Documentos
+  (`/documentos`) y tipos de documento en Configuración.
+- B · `20261225180000_pendientes.sql`: vista `pendiente`. Pantalla Pendientes (`/pendientes`), que ahora es la inicial.
+- **461 comprobaciones** de base de datos pasan en local (las 411 anteriores, 30 y 20). Las nuevas detectan 21 reglas rotas a propósito (15 y 6).
+  También pasan 41 pruebas unitarias, lint y compilación.
+
+### Decisiones
+- Un documento sirve hasta el día en que vence, inclusive; igual que las facturas.
+- Desde cuántos días antes se avisa es un valor de Configuración: 30 para documentos y 7 para facturas.
+- Un documento opcional solo aparece cuando se registra.
+- Una factura sin fecha de vencimiento no sale en Pendientes: se sigue viendo en Facturas.
+- Quitar `security_invoker` solo a `pendiente` no deja ver datos ajenos: las vistas de las que lee también lo tienen.
+
+### Siguiente paso
+1. Aplicar README §15 y §16, y fusionar primero A y luego B.
+2. Aprobar el plan del Módulo 5 (`docs/plan-modulo-5.md`).
+3. Etapas C y D del Módulo 4 cuando haya dominio y el cliente quiera el correo.
+
+## Estado al 2026-12-23 (antes): Módulo 3 publicado; Módulo 4 en plan
 
 **Fase:** las cuatro etapas del Módulo 3 están en `main` y publicadas, con sus migraciones aplicadas; quien lidera informó que las pruebas
 pasaron en Supabase. El plan del Módulo 4 (`docs/plan-modulo-4.md`) está **pendiente de aprobación**.

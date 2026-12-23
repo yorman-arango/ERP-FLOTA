@@ -191,6 +191,7 @@ export {
   type TipoDocumento,
   type Titular,
 } from './documentos'
+export { listarPendientes, type Pendiente } from './pendientes'
 export type {
   RolMembresia,
   RolAsignacion,

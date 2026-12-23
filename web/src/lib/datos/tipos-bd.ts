@@ -8,7 +8,7 @@
 export type RolMembresia = 'propietario' | 'administrador' | 'conductor'
 export type RolAsignacion = 'principal' | 'secundario'
 export type EstadoAsignacion = 'vigente' | 'programada' | 'terminada'
-export type ClaveParametro = 'pasaje' | 'alistada' | 'tolerancia_cuadre' | 'dias_gasto_repetido' | 'dias_aviso_mantenimiento' | 'km_aviso_mantenimiento' | 'dias_aviso_documento'
+export type ClaveParametro = 'pasaje' | 'alistada' | 'tolerancia_cuadre' | 'dias_gasto_repetido' | 'dias_aviso_mantenimiento' | 'km_aviso_mantenimiento' | 'dias_aviso_documento' | 'dias_aviso_factura'
 export type TitularDocumento = 'vehiculo' | 'conductor'
 export type EstadoParametro = 'vigente' | 'programado' | 'anterior'
 export type SentidoConcepto = 'descuento' | 'adicion'
@@ -491,6 +491,27 @@ export type Database = {
       }
     }
     Views: {
+      // referencia_id: tipo de documento, factura, servicio de taller o gasto fijo, según la clase.
+      pendiente: {
+        Row: {
+          organizacion_id: string
+          clave: string
+          clase: 'documento' | 'factura' | 'mantenimiento' | 'gasto_fijo'
+          referencia_id: string
+          vehiculo_id: string | null
+          conductor_id: string | null
+          titular: string | null
+          asunto: string | null
+          fecha: string | null
+          dias_restantes: number | null
+          mes: string | null
+          km_restantes: number | null
+          valor: number | null
+          situacion: 'vencido' | 'falta' | 'proximo'
+          urgencia: number
+        }
+        Relationships: []
+      }
       // documento_id, vence y dias_restantes son null si es obligatorio y falta.
       documento_vigente: {
         Row: {
@@ -827,6 +848,7 @@ export type FilaGasto = Database['public']['Tables']['gasto']['Row']
 export type FilaGastoDetalle = Database['public']['Views']['gasto_detalle']['Row']
 export type FilaFacturaDetalle = Database['public']['Views']['factura_detalle']['Row']
 export type FilaPagoDetalle = Database['public']['Views']['pago_detalle']['Row']
+export type FilaPendiente = Database['public']['Views']['pendiente']['Row']
 export type FilaTipoDocumento = Database['public']['Tables']['tipo_documento']['Row']
 export type FilaDocumento = Database['public']['Tables']['documento']['Row']
 export type FilaDocumentoVigente = Database['public']['Views']['documento_vigente']['Row']
