@@ -24,6 +24,9 @@ import { FormularioFactura } from './paginas/facturas/FormularioFactura'
 import { Taller } from './paginas/taller/Taller'
 import { FormularioServicio } from './paginas/taller/FormularioServicio'
 import { Liquidacion } from './paginas/liquidacion/Liquidacion'
+import { Prestamos } from './paginas/prestamos/Prestamos'
+import { NuevoPrestamo } from './paginas/prestamos/NuevoPrestamo'
+import { DetallePrestamo } from './paginas/prestamos/DetallePrestamo'
 import { Pendientes } from './paginas/pendientes/Pendientes'
 import { Documentos } from './paginas/documentos/Documentos'
 import { DetalleDocumento } from './paginas/documentos/DetalleDocumento'
@@ -63,6 +66,9 @@ export function App() {
               <Route path="/documentos" element={<Documentos />} />
               <Route path="/documentos/:clase/:titularId/:tipoId" element={<DetalleDocumento />} />
               <Route path="/liquidacion" element={<Liquidacion />} />
+              <Route path="/prestamos" element={<Prestamos />} />
+              <Route path="/prestamos/nuevo" element={<NuevoPrestamo />} />
+              <Route path="/prestamos/:id" element={<DetallePrestamo />} />
               <Route path="/recogidas" element={<Recogidas />} />
               <Route path="/recogidas/:vehiculoId" element={<RecogidasBus />} />
               <Route path="/operacion" element={<MesOperacion />} />

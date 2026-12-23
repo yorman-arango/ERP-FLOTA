@@ -191,6 +191,23 @@ export {
   type TipoDocumento,
   type Titular,
 } from './documentos'
+export {
+  anularMovimientoPrestamo,
+  corregirPrestamo,
+  crearPrestamo,
+  listarPrestamos,
+  movimientosDePrestamo,
+  obtenerPrestamo,
+  prestamosDeRecibo,
+  prestamosPorCobrar,
+  registrarMovimientoPrestamo,
+  resumenPrestamos,
+  type DatosMovimiento,
+  type Deudor,
+  type FiltroPrestamos,
+  type MovimientoPrestamo,
+  type Prestamo,
+} from './prestamos'
 export { listarPendientes, type Pendiente } from './pendientes'
 export { liquidacionDelMes, type FilaLiquidacion } from './liquidacion'
 export type {

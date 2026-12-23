@@ -73,7 +73,7 @@ préstamo de 300.000 al conductor, no era gasto: la utilidad es 3.500.000 y el c
 ## Etapas (una rama y un PR cada una)
 
 - [x] **A · Utilidad del mes:** el motor y la pantalla 1.
-- [ ] **B · Préstamos:** pantalla 2 y enlace desde el recibo.
+- [x] **B · Préstamos:** pantalla 2 y enlace desde el recibo.
 - [ ] **C · Cierre del mes:** foto, bloqueo y reapertura.
 - [ ] **D · Caso de oro:** el mes real del cliente como prueba. **Necesita P-03**; las otras tres no.
 

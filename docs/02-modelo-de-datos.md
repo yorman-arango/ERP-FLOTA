@@ -124,6 +124,19 @@ La anticipación del aviso está en `parametro_operativo`: `dias_aviso_mantenimi
 
 Se escribe por `guardar_gasto_fijo()`, `confirmar_gasto_fijo()` (crea el gasto o enlaza uno que ya existe) y `soltar_gasto_fijo()`.
 
+## Módulo 5, etapa B · Préstamos (HECHO: `20261226180000_prestamos.sql`)
+
+| Tabla | Para qué | Reglas |
+|---|---|---|
+| `prestamo` | A quién se le prestó y el detalle | un solo deudor: conductor, bus propio o tercero (texto) |
+| `movimiento_prestamo` | Cada entrega y cada abono, con `fecha_caja` | valor > 0; se anula; `linea_id` = la línea del recibo de donde salió la plata, una sola vez |
+| `prestamo_detalle` (vista) | Entregado, abonado, saldo y estado | único lugar donde se calcula el saldo |
+| `movimiento_prestamo_detalle` (vista) | Movimientos con el recibo de donde salieron | incluye anulados |
+
+Se escribe por `registrar_movimiento_prestamo()` (sin `prestamo_id` crea el préstamo), `guardar_prestamo()` y `anular_movimiento_prestamo()`.
+`gasto_detalle` descuenta de cada línea del recibo lo que fue préstamo. Mientras una línea esté marcada no se puede cambiar su valor, anular,
+poner en una factura ni usar como costo de un trabajo de taller.
+
 ## Módulos siguientes (PLANEADO)
 
 Se listan las tablas y lo esencial. Cada módulo se diseña en detalle (columnas, políticas, pruebas) cuando se construye.
@@ -147,7 +160,7 @@ Diseño aprobado en `docs/plan-modulo-3.md`. Falta:
 ### 5 · Liquidación, comisiones, préstamos, cierres
 - `liquidacion_mensual` (vehículo + periodo; **las semanas y días no se guardan**, salen del registro diario),
   `cierre_periodo` (foto de totales + `motor_version`, reapertura con motivo),
-  `comision_pago`, `prestamo` + `movimiento_prestamo`. El deudor de un préstamo puede ser un conductor, otro bus propio o un tercero.
+  `comision_pago`.
 
 ### 6 · Conciliación con la transportadora (módulo activable)
 - `importacion` (archivo, hash único, versión, vigente, usuario),

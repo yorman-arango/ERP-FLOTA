@@ -31,3 +31,4 @@ las demás las decide quien lidera el proyecto.
 | P-24 | ¿Qué **documentos** controla de cada bus y de cada conductor, cuáles son obligatorios, quién los renueva (él o la transportadora) y con cuántos días de anticipación quiere enterarse? | Módulo 4, etapa A (no la frena: la lista se edita) | [cliente] |
 | P-25 | ¿Quiere avisos por **correo** y quién los recibe? Necesita un dominio propio | Módulo 4, etapas C y D | [cliente] |
 | P-26 | Para decir «el bus me dejó esto», ¿resta algo más que los gastos: **cuota del crédito** del bus, un ahorro para reparaciones, su propio sueldo? | Módulo 5 (no frena la etapa A, pero puede cambiar el resultado) | [cliente] |
+| P-27 | Cuando alguien **devuelve un préstamo**, ¿esa plata se anota en el recibo como algo que suma, o llega aparte? Hoy el abono se registra aparte; si además se anotara en el recibo, contaría como ingreso del bus | Módulo 5 (no frena la etapa B) | [cliente] |

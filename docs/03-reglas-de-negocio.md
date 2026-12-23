@@ -81,7 +81,7 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 | RN-GAS-04 | Ningún gasto se crea solo: la app propone los gastos fijos y una persona los confirma (reemplaza los gastos automáticos de Base44) | `gasto_fijo_mes`; `confirmar_gasto_fijo()` | ✅ |
 | RN-GAS-05 | Clasificar un concepto por texto **sugiere** una categoría; nunca cambia la de un gasto existente sin avisar | Lógica en revisión | ⏳ |
 | RN-GAS-06 | Parámetros con vigencia (modo de fondo, fondo diario, anticipo): se resuelve "el vigente a la fecha del cálculo" con `parametro_vigente()`. Prohibido tomar "el último registro" | Función (RN-CFG-02) | ✅ mecanismo · ⏳ fondo, módulo 6 |
-| RN-GAS-08 | **Un préstamo no es un gasto**: mueve la caja, no la utilidad (en Base44 se anota como «varios») | Tabla `prestamo` aparte | ⏳ módulo 5 |
+| RN-GAS-08 | **Un préstamo no es un gasto**: mueve la caja, no la utilidad (en Base44 se anota como «varios») | `prestamo`; `gasto_detalle` descuenta lo marcado en el recibo | ✅ |
 | RN-GAS-09 | «Varios» son los viáticos diarios del conductor, no un cajón para lo que no se sabe clasificar | Catálogo `concepto` | ⏳ módulo 2 |
 | RN-GAS-07 | No se cobra el fondo dos veces al cambiar de modo (diario ↔ por giro) a mitad de mes | Un solo modo vigente por fecha | ⏳ módulo 6 |
 | RN-GAS-10 | El ACPM no se registra como `gasto`: solo en el recibo diario | `guardar_gasto()` | ✅ |
@@ -149,7 +149,7 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 | RN-LIQ-03 | Un mes cerrado no cambia aunque se edite un dato viejo | Trigger + snapshot | ⏳ |
 | RN-LIQ-04 | Reabrir un cierre exige motivo, solo el propietario, y queda auditado | Política + auditoría | ⏳ |
 | RN-LIQ-05 | En Transportes Medellín el conductor gana por viaje (RN-OPE-09), y se le paga cada día. La comisión por pasajeros o por tramos queda para otras empresas, si existe | Función | ✅ por viaje |
-| RN-LIQ-06 | Los préstamos a conductores se descuentan mediante un movimiento explícito que la liquidación incluye | `movimiento_prestamo` | ⏳ |
+| RN-LIQ-06 | El préstamo se entrega y se abona con movimientos explícitos; ninguno cambia la utilidad. Los abonos nunca pasan de lo que se debe | `registrar_movimiento_prestamo()` | ✅ · ❓ P-27 |
 | RN-LIQ-07 | El reintegro lleva signo explícito (en Base44 suma en vez de restar y es fácil invertirlo) | Columna de signo/tipo | ⏳ |
 | RN-LIQ-08 | Caso de oro: un mes real que el cliente considere correcto debe dar exactamente su resultado | Prueba automática | ⏳ · ❓ P-03 |
 | RN-LIQ-09 | Utilidad = producido + reposiciones − gastos con `fecha_servicio` en el mes, pagados o no. La diferencia entre el neto del recibo y el calculado se muestra aparte | `liquidacion_mes()` | ✅ · ❓ P-26 |
