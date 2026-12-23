@@ -36,7 +36,7 @@ Las 55 entidades de la versión Base44 y a dónde van. "Se calcula" significa qu
 
 | Entidad Base44 | Destino | Acción |
 |---|---|---|
-| BusLiquidacionMensual (con `semanas` y `dias`) | `liquidacion_mensual` + `cierre_periodo` | Semanas y días no se guardan (salen del registro diario). Solo los meses cerrados pasan como foto |
+| BusLiquidacionMensual (con `semanas` y `dias`) | `cierre_periodo` | Semanas y días no se guardan (salen del registro diario). Solo los meses cerrados pasan como foto |
 | LiquidacionEmpresaMes | `comprobante_empresa` | Módulo 6. Lo que informa la transportadora se guarda tal cual |
 | BusLiquidacionEmpresaExterna | `comprobante_empresa` / `giro` | Módulo 6. Aclarar si duplica a la anterior |
 | BusCompensacionEmpresa | movimiento de conciliación | Módulo 6. Pedir ejemplo al cliente |

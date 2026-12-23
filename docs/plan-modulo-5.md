@@ -74,7 +74,7 @@ préstamo de 300.000 al conductor, no era gasto: la utilidad es 3.500.000 y el c
 
 - [x] **A · Utilidad del mes:** el motor y la pantalla 1.
 - [x] **B · Préstamos:** pantalla 2 y enlace desde el recibo.
-- [ ] **C · Cierre del mes:** foto, bloqueo y reapertura.
+- [x] **C · Cierre del mes:** foto, bloqueo y reapertura.
 - [ ] **D · Caso de oro:** el mes real del cliente como prueba. **Necesita P-03**; las otras tres no.
 
 El caso de oro se guarda en el repositorio **sin datos reales**: valores cambiados con la misma forma. El mes verdadero se comprueba fuera del repositorio.
