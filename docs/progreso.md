@@ -3,7 +3,16 @@
 Actualizar al final de cada sesión: qué quedó hecho, qué quedó a medias y qué decisiones se tomaron.
 Es la memoria del proyecto entre sesiones.
 
-## Estado al 2026-12-23: Módulo 3, etapa D · Gastos fijos (rama `modulo-3d-gastos-fijos`)
+## Estado al 2026-12-23: Módulo 3 publicado; Módulo 4 en plan
+
+**Fase:** las cuatro etapas del Módulo 3 están en `main` y publicadas, con sus migraciones aplicadas; quien lidera informó que las pruebas
+pasaron en Supabase. El plan del Módulo 4 (`docs/plan-modulo-4.md`) está **pendiente de aprobación**.
+
+### Siguiente paso
+1. Aprobar o corregir el plan del Módulo 4 y empezar su etapa A.
+2. Recorrer con usuario real las pantallas del Módulo 3, digitar octubre y mostrar la app al cliente (pendiente del Módulo 2).
+
+## Estado al 2026-12-23 (antes): Módulo 3, etapa D · Gastos fijos (rama `modulo-3d-gastos-fijos`)
 
 **Fase:** las etapas A, B y C están en `main` y publicadas, con sus migraciones aplicadas. La etapa D, la última del Módulo 3, está lista y
 probada en local, con las pantallas recorridas contra una imitación de Supabase. **Falta aplicar su migración en el Supabase de pruebas**
