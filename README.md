@@ -232,6 +232,13 @@ Va después del §18, y **antes de publicar la app**: Liquidación, Gastos y el 
 1. En SQL Editor, ejecuta `supabase/migrations/20261227120000_cierre_periodo.sql` una sola vez.
 2. Ejecuta `supabase/tests/cierre_periodo.sql` (58 comprobaciones).
 
+## 20. Resumen con gráficas
+
+No crea tablas ni cambia datos. También acelera Liquidación, Registro diario y Gastos.
+
+1. En SQL Editor, ejecuta `supabase/migrations/20261227180000_resumen.sql` una sola vez.
+2. Ejecuta `supabase/tests/resumen.sql` (21 comprobaciones).
+
 ## Hábitos que protegen el proyecto
 
 - `git push` al terminar cada tarea: es tu respaldo real.

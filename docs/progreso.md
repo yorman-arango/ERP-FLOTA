@@ -3,10 +3,37 @@
 Actualizar al final de cada sesión: qué quedó hecho, qué quedó a medias y qué decisiones se tomaron.
 Es la memoria del proyecto entre sesiones.
 
-## Estado al 2026-12-23: Módulo 5, etapa C · Cierre del mes (rama `modulo-5c-cierre`)
+## Estado al 2026-12-23: Resumen con gráficas (rama `resumen-graficas`)
 
-**Fase:** la etapa B está en `main`, publicada y con su migración aplicada. La etapa C está lista y probada en local, con las pantallas
-recorridas contra una imitación de Supabase. **Falta aplicar su migración en el Supabase de pruebas** (`README.md` §19) antes de fusionar.
+**Fase:** el Módulo 5 (A, B y C) está en `main`, publicado y con sus migraciones aplicadas. El Resumen, que pidió el dueño del proyecto como
+adicional, está listo y probado en local, con la pantalla recorrida contra una imitación de Supabase. **Falta aplicar su migración en el
+Supabase de pruebas** (`README.md` §20) antes de fusionar.
+
+### Hecho
+- Pantalla Resumen (`/resumen`), segunda en el menú: resultado del mes, últimos seis meses, lo que dejó cada bus y en qué se gastó.
+- Migración `20261227180000_resumen.sql`: `resumen_meses()` y `resumen_categorias()`. No crea tablas ni cambia datos.
+- La misma migración **acelera las cuentas del mes**. Con 30 buses y seis meses de recibos, en la base local: Liquidación pasó de 7 segundos a
+  cerca de 1, y la consulta de los seis meses de 45 a entre 4 y 7. No se ha medido en Supabase.
+- **604 comprobaciones** de base de datos pasan en local (21 nuevas, que detectan 24 reglas rotas a propósito), más 49 pruebas unitarias,
+  lint y compilación.
+
+### Decisiones
+- El Resumen no calcula: usa `liquidacion_mes()` y `liquidacion_categorias()`. Un mes cerrado sale con su foto.
+- Abre en el último mes terminado. La pantalla inicial sigue siendo Pendientes.
+- Con muchos buses salen los cinco que más dejaron y todos los que perdieron.
+- Barras hechas con CSS, sin librería de gráficas.
+- `mes_de()` y `cuadre_registro()` quedaron sin `set search_path` a propósito, por velocidad. No son `security definer`.
+- La versión del motor no sube: las cuentas dan lo mismo.
+- Para filtrar un mes en SQL, usar un rango de `fecha_servicio`; `mes_de(fecha_servicio) = …` recorre todos los años.
+
+### Siguiente paso
+1. Aplicar README §20 y fusionar.
+2. Plan para salir a producción (entorno, respaldos y datos de Base44).
+3. Etapa D del Módulo 5: necesita el mes real completo del cliente (P-03).
+
+## Estado al 2026-12-23 (antes): Módulo 5, etapa C · Cierre del mes (rama `modulo-5c-cierre`)
+
+**Fase:** en `main`, publicada y con su migración aplicada.
 
 ### Hecho
 - Migración `20261227120000_cierre_periodo.sql`: cierre, foto, reapertura y bloqueo de los meses cerrados.
