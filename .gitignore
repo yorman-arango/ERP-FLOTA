@@ -18,3 +18,5 @@ Thumbs.db
 *.log
 .vscode/*
 !.vscode/extensions.json
+
+*.tsbuildinfo
