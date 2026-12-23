@@ -141,7 +141,7 @@ Diseño aprobado en `docs/plan-modulo-3.md`. Falta:
 - Aplazado: archivos de facturas y bandeja de captura (OCR).
 
 ### 4 · Documentos y alertas
-- `tipo_documento` (catálogo), `documento_vehiculo` (**una fila por versión**, sin `es_version_actual` ni historial aparte),
+- `tipo_documento` (catálogo), `documento` (de un bus o de un conductor; **una fila por versión**, sin `es_version_actual` ni historial aparte),
   `alerta` (una por entidad+id+umbral), `entrega_alerta` (canal, estado, intentos, último error), destinatarios por organización.
 
 ### 5 · Liquidación, comisiones, préstamos, cierres

@@ -178,6 +178,19 @@ export {
   type GastoFijo,
   type GastoFijoMes,
 } from './fijos'
+export {
+  anularDocumento,
+  documentosVigentes,
+  guardarDocumento,
+  guardarTipoDocumento,
+  historialDocumento,
+  listarTiposDocumento,
+  type DatosTipoDocumento,
+  type Documento,
+  type DocumentoVigente,
+  type TipoDocumento,
+  type Titular,
+} from './documentos'
 export type {
   RolMembresia,
   RolAsignacion,

@@ -8,7 +8,8 @@
 export type RolMembresia = 'propietario' | 'administrador' | 'conductor'
 export type RolAsignacion = 'principal' | 'secundario'
 export type EstadoAsignacion = 'vigente' | 'programada' | 'terminada'
-export type ClaveParametro = 'pasaje' | 'alistada' | 'tolerancia_cuadre' | 'dias_gasto_repetido' | 'dias_aviso_mantenimiento' | 'km_aviso_mantenimiento'
+export type ClaveParametro = 'pasaje' | 'alistada' | 'tolerancia_cuadre' | 'dias_gasto_repetido' | 'dias_aviso_mantenimiento' | 'km_aviso_mantenimiento' | 'dias_aviso_documento'
+export type TitularDocumento = 'vehiculo' | 'conductor'
 export type EstadoParametro = 'vigente' | 'programado' | 'anterior'
 export type SentidoConcepto = 'descuento' | 'adicion'
 export type PagadoCon = 'producido' | 'otro_medio'
@@ -379,6 +380,39 @@ export type Database = {
         Update: never
         Relationships: []
       }
+      tipo_documento: {
+        Row: {
+          id: string
+          organizacion_id: string
+          nombre: string
+          aplica_a: TitularDocumento
+          obligatorio: boolean
+          activo: boolean
+        } & Marcas
+        Insert: { organizacion_id: string; nombre: string; aplica_a: TitularDocumento; obligatorio?: boolean }
+        Update: { nombre?: string; obligatorio?: boolean; activo?: boolean }
+        Relationships: []
+      }
+      // Una fila por versión. Se escribe por guardar_documento() y anular_documento().
+      documento: {
+        Row: {
+          id: string
+          organizacion_id: string
+          tipo_id: string
+          vehiculo_id: string | null
+          conductor_id: string | null
+          numero: string | null
+          expedido_por: string | null
+          desde: string | null
+          vence: string
+          anulado_en: string | null
+          anulado_por: string | null
+          anulado_motivo: string | null
+        } & Marcas
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       // Se crea y corrige por guardar_gasto_fijo().
       gasto_fijo: {
         Row: {
@@ -457,6 +491,27 @@ export type Database = {
       }
     }
     Views: {
+      // documento_id, vence y dias_restantes son null si es obligatorio y falta.
+      documento_vigente: {
+        Row: {
+          organizacion_id: string
+          tipo_id: string
+          tipo_nombre: string
+          aplica_a: TitularDocumento
+          obligatorio: boolean
+          vehiculo_id: string | null
+          conductor_id: string | null
+          titular: string
+          documento_id: string | null
+          numero: string | null
+          expedido_por: string | null
+          desde: string | null
+          vence: string | null
+          dias_restantes: number | null
+          estado: 'falta' | 'vencido' | 'por_vencer' | 'al_dia'
+        }
+        Relationships: []
+      }
       // Una fila por gasto fijo y mes, hasta el mes actual.
       gasto_fijo_mes: {
         Row: {
@@ -727,6 +782,8 @@ export type Database = {
       anular_factura: { Args: { p_id: string; p_motivo: string; p_anular_gastos: boolean }; Returns: undefined }
       registrar_pago: { Args: { p: object }; Returns: string }
       anular_pago: { Args: { p_id: string; p_motivo: string }; Returns: undefined }
+      guardar_documento: { Args: { p: object }; Returns: string }
+      anular_documento: { Args: { p_id: string; p_motivo: string }; Returns: undefined }
       guardar_gasto_fijo: { Args: { p: object }; Returns: string }
       confirmar_gasto_fijo: { Args: { p: object }; Returns: string }
       soltar_gasto_fijo: { Args: { p_gasto: string }; Returns: undefined }
@@ -770,6 +827,9 @@ export type FilaGasto = Database['public']['Tables']['gasto']['Row']
 export type FilaGastoDetalle = Database['public']['Views']['gasto_detalle']['Row']
 export type FilaFacturaDetalle = Database['public']['Views']['factura_detalle']['Row']
 export type FilaPagoDetalle = Database['public']['Views']['pago_detalle']['Row']
+export type FilaTipoDocumento = Database['public']['Tables']['tipo_documento']['Row']
+export type FilaDocumento = Database['public']['Tables']['documento']['Row']
+export type FilaDocumentoVigente = Database['public']['Views']['documento_vigente']['Row']
 export type FilaGastoFijo = Database['public']['Tables']['gasto_fijo']['Row']
 export type FilaGastoFijoMes = Database['public']['Views']['gasto_fijo_mes']['Row']
 export type FilaTipoMantenimiento = Database['public']['Tables']['tipo_mantenimiento']['Row']
