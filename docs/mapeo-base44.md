@@ -49,7 +49,7 @@ Las 55 entidades de la versión Base44 y a dónde van. "Se calcula" significa qu
 |---|---|---|
 | Gasto, BusGastos, MovimientoGastoRapido, GastoEmpresa, BusReposiciones | `gasto` | Se consolidan en una sola tabla. `BusGastos` tiene 5 formas de clasificar y 6 columnas de estado |
 | MovimientoFondo, MovimientoFondoEmergencia, FondoEmergenciaRegistro | `movimiento_fondo` | Libro de movimientos; el saldo se calcula |
-| GastoAutomaticoVehiculo, ConfiguracionGastoFijoVehiculo, ConfiguracionGastosRapidosMes | `regla_gasto_recurrente` | Concepto, valor, frecuencia, vigencia |
+| GastoAutomaticoVehiculo, ConfiguracionGastoFijoVehiculo, ConfiguracionGastosRapidosMes | `gasto_fijo` | Concepto, valor, día del mes, vigencia. Solo mensuales; se proponen y se confirman |
 | GastoAutomaticoAuditoria | `auditoria` | No migra |
 | BusCategoriasGasto | `categoria_gasto` | Migra como catálogo |
 

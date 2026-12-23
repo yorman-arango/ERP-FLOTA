@@ -78,7 +78,7 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 | RN-GAS-01 | Las categorías de gasto son un catálogo por organización, no texto libre. Iniciales: ACPM, Conductor, Alistadas, Varios, Mantenimiento, Seguros e impuestos, Administración y Otros. ACPM y Otros no se inactivan | Tabla `categoria_gasto` | ✅ · ❓ P-07 (lista) |
 | RN-GAS-02 | Cada gasto cuenta una sola vez: lo del recibo, el ACPM y los demás gastos se unen sin copiarse. Conciliar una factura es **enlazar** gastos o líneas del recibo que ya existen, nunca crear otro | Vista `gasto_detalle`; `enlazar_a_factura()` | ✅ |
 | RN-GAS-03 | El **fondo no es gasto**: reduce la caja pero no la utilidad. Utilidad = ingresos − gastos; caja = ingresos − gastos − movimientos de fondo | Tablas y reportes separados | ⏳ módulo 6 |
-| RN-GAS-04 | Los gastos automáticos no se repiten: se aplican una vez por regla y fecha | UNIQUE (regla, fecha) | ⏳ |
+| RN-GAS-04 | Ningún gasto se crea solo: la app propone los gastos fijos y una persona los confirma (reemplaza los gastos automáticos de Base44) | `gasto_fijo_mes`; `confirmar_gasto_fijo()` | ✅ |
 | RN-GAS-05 | Clasificar un concepto por texto **sugiere** una categoría; nunca cambia la de un gasto existente sin avisar | Lógica en revisión | ⏳ |
 | RN-GAS-06 | Parámetros con vigencia (modo de fondo, fondo diario, anticipo): se resuelve "el vigente a la fecha del cálculo" con `parametro_vigente()`. Prohibido tomar "el último registro" | Función (RN-CFG-02) | ✅ mecanismo · ⏳ fondo, módulo 6 |
 | RN-GAS-08 | **Un préstamo no es un gasto**: mueve la caja, no la utilidad (en Base44 se anota como «varios») | Tabla `prestamo` aparte | ⏳ módulo 5 |
@@ -89,6 +89,7 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 | RN-GAS-12 | Un gasto sin bus es general: se muestra aparte y no se reparte entre los buses | `gastos_mes()` | ✅ |
 | RN-GAS-13 | Si ya hay un gasto del mismo bus y valor en fechas cercanas, incluido lo del recibo, la app **avisa** pero no impide. Los días son configurables (3 al inicio). El ACPM no se compara | `gastos_parecidos()` | ✅ |
 | RN-GAS-14 | La devolución a la empresa es un gasto; la reposición es un ingreso aparte y no baja los gastos | `gastos_mes()` | ✅ |
+| RN-GAS-15 | Un gasto fijo se confirma una sola vez por mes, según la `fecha_servicio` del gasto. Si se anula, el mes vuelve a estar pendiente | Índice único `gasto_fijo_una_vez_por_mes` | ✅ |
 
 ## Facturas y pagos (RN-FAC)
 

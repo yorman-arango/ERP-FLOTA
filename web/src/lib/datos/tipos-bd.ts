@@ -370,11 +370,36 @@ export type Database = {
           fecha_caja: string | null
           detalle: string | null
           factura_id: string | null
+          gasto_fijo_id: string | null
           anulado_en: string | null
           anulado_por: string | null
           anulado_motivo: string | null
         } & Marcas
         Insert: never
+        Update: never
+        Relationships: []
+      }
+      // Se crea y corrige por guardar_gasto_fijo().
+      gasto_fijo: {
+        Row: {
+          id: string
+          organizacion_id: string
+          nombre: string
+          vehiculo_id: string | null
+          categoria_id: string
+          proveedor_id: string | null
+          valor: number
+          dia: number
+          desde: string
+          hasta: string | null
+        } & Marcas
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      gasto_fijo_omitido: {
+        Row: { id: string; organizacion_id: string; gasto_fijo_id: string; mes: string; created_at: string }
+        Insert: { organizacion_id: string; gasto_fijo_id: string; mes: string }
         Update: never
         Relationships: []
       }
@@ -432,6 +457,29 @@ export type Database = {
       }
     }
     Views: {
+      // Una fila por gasto fijo y mes, hasta el mes actual.
+      gasto_fijo_mes: {
+        Row: {
+          gasto_fijo_id: string
+          organizacion_id: string
+          mes: string
+          nombre: string
+          vehiculo_id: string | null
+          placa: string | null
+          categoria_id: string
+          categoria_nombre: string
+          proveedor_id: string | null
+          proveedor_nombre: string | null
+          valor_propuesto: number
+          fecha_propuesta: string
+          gasto_id: string | null
+          valor_confirmado: number | null
+          fecha_confirmada: string | null
+          omitido_id: string | null
+          estado: 'pendiente' | 'por_venir' | 'confirmado' | 'omitido'
+        }
+        Relationships: []
+      }
       // km y fecha_km son null si nunca se ha registrado.
       km_vehiculo: {
         Row: {
@@ -679,6 +727,9 @@ export type Database = {
       anular_factura: { Args: { p_id: string; p_motivo: string; p_anular_gastos: boolean }; Returns: undefined }
       registrar_pago: { Args: { p: object }; Returns: string }
       anular_pago: { Args: { p_id: string; p_motivo: string }; Returns: undefined }
+      guardar_gasto_fijo: { Args: { p: object }; Returns: string }
+      confirmar_gasto_fijo: { Args: { p: object }; Returns: string }
+      soltar_gasto_fijo: { Args: { p_gasto: string }; Returns: undefined }
       registrar_km: { Args: { p_vehiculo: string; p_fecha: string; p_km: number }; Returns: undefined }
       guardar_servicio: { Args: { p: object }; Returns: string }
       anular_servicio: { Args: { p_id: string; p_motivo: string }; Returns: undefined }
@@ -719,6 +770,8 @@ export type FilaGasto = Database['public']['Tables']['gasto']['Row']
 export type FilaGastoDetalle = Database['public']['Views']['gasto_detalle']['Row']
 export type FilaFacturaDetalle = Database['public']['Views']['factura_detalle']['Row']
 export type FilaPagoDetalle = Database['public']['Views']['pago_detalle']['Row']
+export type FilaGastoFijo = Database['public']['Tables']['gasto_fijo']['Row']
+export type FilaGastoFijoMes = Database['public']['Views']['gasto_fijo_mes']['Row']
 export type FilaTipoMantenimiento = Database['public']['Tables']['tipo_mantenimiento']['Row']
 export type FilaKmVehiculo = Database['public']['Views']['km_vehiculo']['Row']
 export type FilaServicioDetalle = Database['public']['Views']['servicio_detalle']['Row']

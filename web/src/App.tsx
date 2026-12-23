@@ -16,6 +16,7 @@ import { Configuracion } from './paginas/configuracion/Configuracion'
 import { MesOperacion } from './paginas/operacion/MesOperacion'
 import { ReciboDiario } from './paginas/operacion/ReciboDiario'
 import { GastosMes } from './paginas/gastos/GastosMes'
+import { GastosFijos } from './paginas/gastos/GastosFijos'
 import { FormularioGasto } from './paginas/gastos/FormularioGasto'
 import { Facturas } from './paginas/facturas/Facturas'
 import { DetalleFactura } from './paginas/facturas/DetalleFactura'
@@ -44,6 +45,7 @@ export function App() {
             <Route element={<Marco />}>
               <Route index element={<Navigate to="/operacion" replace />} />
               <Route path="/gastos" element={<GastosMes />} />
+              <Route path="/gastos/fijos" element={<GastosFijos />} />
               <Route path="/gastos/nuevo" element={<FormularioGasto />} />
               <Route path="/gastos/:id" element={<FormularioGasto />} />
               <Route path="/facturas" element={<Facturas />} />

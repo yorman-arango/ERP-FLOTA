@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import {
+  fijosPendientes,
   hoyEnOrganizacion,
   listarGastos,
   obtenerMes,
@@ -28,14 +29,18 @@ export function GastosMes() {
   const orgId = organizacionActiva?.id
   const [parametros, setParametros] = useSearchParams()
   const inicio = useCarga(orgId && admin ? orgId : null, async () => {
-    const [vehiculos, hoy] = await Promise.all([opcionesVehiculos(orgId!), hoyEnOrganizacion(orgId!)])
-    return { vehiculos, hoy }
+    const [vehiculos, hoy, fijos] = await Promise.all([
+      opcionesVehiculos(orgId!),
+      hoyEnOrganizacion(orgId!),
+      fijosPendientes(orgId!),
+    ])
+    return { vehiculos, hoy, fijos }
   })
 
   if (!admin) return <Navigate to="/vehiculos" replace />
   if (inicio.cargando) return <Cargando />
   if (inicio.error) return <ErrorConReintento mensaje={inicio.error} alReintentar={inicio.recargar} />
-  const { vehiculos, hoy } = inicio.datos!
+  const { vehiculos, hoy, fijos } = inicio.datos!
   const mesActual = hoy.slice(0, 7)
   const pedido = parametros.get('mes')
   const mes = pedido && esMes(pedido) && pedido <= mesActual ? pedido : mesActual
@@ -43,6 +48,7 @@ export function GastosMes() {
   const bus = vehiculos.find((v) => v.id === ver)
   const valorVer = bus ? bus.id : ver === 'generales' ? 'generales' : 'todos'
   const alcance: AlcanceGastos = bus ? { vehiculoId: bus.id } : valorVer === 'generales' ? 'generales' : 'todos'
+  const faltan = fijos.filter((f) => f.mes.startsWith(mes)).length
   const ir = (nuevoVer: string, nuevoMes: string) => setParametros({ ver: nuevoVer, mes: nuevoMes })
 
   return (
@@ -70,6 +76,14 @@ export function GastosMes() {
         </label>
         <NavegarMes mes={mes} mesActual={mesActual} alCambiar={(m) => ir(valorVer, m)} />
       </div>
+      <p className="ayuda">
+        {faltan > 0 && (
+          <span className="etiqueta alerta">
+            {faltan === 1 ? 'Falta 1 gasto fijo por confirmar' : `Faltan ${faltan} gastos fijos por confirmar`}
+          </span>
+        )}
+        <Link to={`/gastos/fijos?mes=${mes}`}>Ver gastos fijos</Link>
+      </p>
       <Contenido key={`${orgId}:${valorVer}:${mes}`} organizacionId={orgId!} alcance={alcance} mes={mes} alVer={(v) => ir(v, mes)} />
     </section>
   )

@@ -219,6 +219,8 @@ fieldset.opciones { min-width: 0; }
 fieldset.opciones.en-linea { flex-direction: row; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
 .cuadre { background: #fff; border: 1px solid var(--borde); border-left-width: 5px; border-radius: 8px; padding: 0.7rem 0.9rem; margin: 0; }
 .cuadre p { margin: 0.3rem 0 0; }
+.cuadre button { margin: 0.5rem 0.5rem 0 0; }
+.cuadre + .lista { margin-top: 1rem; }
 .cuadre.bien { border-left-color: #1a7f37; }
 .cuadre.bien strong { color: #14632b; }
 .cuadre.mal { border-left-color: var(--error); }

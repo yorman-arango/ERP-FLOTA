@@ -164,6 +164,20 @@ export {
   type ServicioDetalle,
   type TipoMantenimiento,
 } from './talleres'
+export {
+  borrarFijo,
+  confirmarFijo,
+  deshacerOmision,
+  fijosDelMes,
+  fijosPendientes,
+  gastosSinFijo,
+  guardarFijo,
+  listarFijos,
+  omitirFijo,
+  soltarFijo,
+  type GastoFijo,
+  type GastoFijoMes,
+} from './fijos'
 export type {
   RolMembresia,
   RolAsignacion,
