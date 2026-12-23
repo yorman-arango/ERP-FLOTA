@@ -69,6 +69,7 @@ Estado actual y siguiente paso: `docs/progreso.md` (léelo primero en cada sesi�
 | `docs/plan-modulo-2.md` | Plan aprobado del Módulo 2 (etapas A a D hechas) |
 | `docs/plan-modulo-3.md` | Plan aprobado del Módulo 3 (hecho: etapas A a D) |
 | `docs/plan-modulo-4.md` | Plan del Módulo 4 (aprobadas las etapas A y B) |
+| `docs/plan-modulo-5.md` | Plan del Módulo 5, pendiente de aprobación |
 
 ## Comandos
 
