@@ -72,7 +72,8 @@ Plan aprobado: `docs/plan-modulo-5.md`.
 - [x] Motor de cálculo en el servidor (una sola fuente de totales).
 - [ ] **Caso de oro**: un mes real que el cliente considere correcto como prueba automática (necesita P-03).
 - [ ] Cierre con foto de totales y versión del motor; reapertura con motivo.
-- [ ] Comisiones y préstamos incluidos en la liquidación.
+- [x] Préstamos: entregas, abonos y saldo, sin contarlos como gasto.
+- [ ] Comisiones: aplazadas (en Transportes Medellín se paga por viaje, cada día).
 
 **Terminado cuando:** el mes de referencia da exactamente el resultado del cliente y un mes cerrado no se mueve al editar datos viejos.
 

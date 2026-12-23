@@ -3,7 +3,30 @@
 Actualizar al final de cada sesión: qué quedó hecho, qué quedó a medias y qué decisiones se tomaron.
 Es la memoria del proyecto entre sesiones.
 
-## Estado al 2026-12-23: Módulo 5, etapa A · Utilidad del mes (rama `modulo-5a-liquidacion`)
+## Estado al 2026-12-23: Módulo 5, etapa B · Préstamos (rama `modulo-5b-prestamos`)
+
+**Fase:** Módulo 4 (A y B) y Módulo 5 (A) están en `main` y publicados, con sus migraciones aplicadas. La etapa B está lista y probada en
+local, con las pantallas recorridas contra una imitación de Supabase. **Falta aplicar su migración en el Supabase de pruebas**
+(`README.md` §18) antes de fusionar.
+
+### Hecho
+- Migración `20261226180000_prestamos.sql`: préstamos, entregas, abonos y marca de una línea del recibo como préstamo.
+- Pantalla Préstamos (`/prestamos`) y, dentro del recibo, «Una parte de este recibo fue un préstamo».
+- **525 comprobaciones** de base de datos pasan en local (43 nuevas, que detectan 25 reglas rotas a propósito), más 41 pruebas unitarias,
+  lint y compilación.
+
+### Decisiones
+- Se puede marcar solo una parte del «varios»: el resto sigue siendo gasto.
+- Lo marcado no cambia por otro lado: para corregir el recibo, primero se anula la entrega en el préstamo.
+- Un abono no se enlaza a un recibo. Falta saber si el cliente lo anota ahí (P-27).
+- Quitar `security_invoker` solo a `movimiento_prestamo_detalle` no deja ver datos ajenos: la vista de la que lee también lo tiene.
+
+### Siguiente paso
+1. Aplicar README §18 y fusionar.
+2. Etapa C: cierre del mes. La D espera el mes real del cliente (P-03).
+3. Recorrer las pantallas nuevas en la app publicada con un usuario real.
+
+## Estado al 2026-12-23 (antes): Módulo 5, etapa A · Utilidad del mes (rama `modulo-5a-liquidacion`)
 
 **Fase:** plan del Módulo 5 aprobado. La etapa A está lista y probada en local, con la pantalla recorrida contra una imitación de Supabase.
 **Faltan por aplicar tres migraciones en el Supabase de pruebas** (`README.md` §15, §16 y §17) antes de fusionar.

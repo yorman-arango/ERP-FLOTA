@@ -82,7 +82,7 @@ Las 55 entidades de la versión Base44 y a dónde van. "Se calcula" significa qu
 | BusPagosFactura | `pago` + `aplicacion_pago` | Se consolida |
 | BusHistorialFacturas | `auditoria` | No migra |
 | PrestamoBus | `prestamo` + `movimiento_prestamo` | Los abonos incrustados pasan a movimientos |
-| PrestamoConductor | `prestamo` + `movimiento_prestamo` | Se descuenta de forma explícita en la liquidación |
+| PrestamoConductor | `prestamo` + `movimiento_prestamo` | No cambia la utilidad (RN-LIQ-06) |
 
 ## 7. Cierres y auditoría
 

@@ -69,7 +69,7 @@ Estado actual y siguiente paso: `docs/progreso.md` (léelo primero en cada sesi�
 | `docs/plan-modulo-2.md` | Plan aprobado del Módulo 2 (etapas A a D hechas) |
 | `docs/plan-modulo-3.md` | Plan aprobado del Módulo 3 (hecho: etapas A a D) |
 | `docs/plan-modulo-4.md` | Plan del Módulo 4 (aprobadas las etapas A y B) |
-| `docs/plan-modulo-5.md` | Plan aprobado del Módulo 5 (hecha: etapa A) |
+| `docs/plan-modulo-5.md` | Plan aprobado del Módulo 5 (hechas: etapas A y B) |
 
 ## Comandos
 
@@ -88,7 +88,7 @@ Pruebas de base de datos: `supabase/tests/` (ver `README.md`).
 
 ## Estructura de `web/src/`
 
-- `lib/datos/`: **única** puerta a Supabase (sesión, organizaciones, vehículos, conductores, asignaciones, configuración, operación diaria, recogidas, gastos, gastos fijos, facturas, talleres, documentos, pendientes, liquidación, miembros e
+- `lib/datos/`: **única** puerta a Supabase (sesión, organizaciones, vehículos, conductores, asignaciones, configuración, operación diaria, recogidas, gastos, gastos fijos, facturas, talleres, documentos, pendientes, liquidación, préstamos, miembros e
   invitaciones, traducción de errores, tipos de la BD; `comun.ts` con la paginación compartida).
   `tipos-bd.ts` está escrito a mano a partir de las migraciones: si una migración cambia una tabla usada, actualízalo en el mismo commit.
 - `sesion/`: contexto con usuario, organizaciones y organización activa.

@@ -218,6 +218,13 @@ Va después del §16.
 1. En SQL Editor, ejecuta `supabase/migrations/20261226120000_liquidacion.sql` una sola vez.
 2. Ejecuta `supabase/tests/liquidacion.sql` (21 comprobaciones).
 
+## 18. Préstamos (módulo 5, etapa B)
+
+Va después del §17, y **antes de publicar la app**: el recibo diario y Gastos necesitan estas tablas.
+
+1. En SQL Editor, ejecuta `supabase/migrations/20261226180000_prestamos.sql` una sola vez.
+2. Ejecuta `supabase/tests/prestamos.sql` (43 comprobaciones).
+
 ## Hábitos que protegen el proyecto
 
 - `git push` al terminar cada tarea: es tu respaldo real.
