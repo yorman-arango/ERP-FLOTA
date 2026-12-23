@@ -30,3 +30,4 @@ las demás las decide quien lidera el proyecto.
 | P-23 | ¿Qué mantenimientos controla y **cada cuánto** toca cada uno, en kilómetros o en tiempo (aceite, frenos, llantas)? Mientras tanto se escribe a mano al registrar cada servicio | Módulo 3, etapa C (no la frena) | [cliente] |
 | P-24 | ¿Qué **documentos** controla de cada bus y de cada conductor, cuáles son obligatorios, quién los renueva (él o la transportadora) y con cuántos días de anticipación quiere enterarse? | Módulo 4, etapa A (no la frena: la lista se edita) | [cliente] |
 | P-25 | ¿Quiere avisos por **correo** y quién los recibe? Necesita un dominio propio | Módulo 4, etapas C y D | [cliente] |
+| P-26 | Para decir «el bus me dejó esto», ¿resta algo más que los gastos: **cuota del crédito** del bus, un ahorro para reparaciones, su propio sueldo? | Módulo 5 (no frena la etapa A, pero puede cambiar el resultado) | [cliente] |

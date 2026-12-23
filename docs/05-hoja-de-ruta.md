@@ -67,6 +67,8 @@ Plan: `docs/plan-modulo-4.md` (aprobadas las etapas A y B).
 
 ## Módulo 5 · Liquidación mensual, comisiones, préstamos y cierres
 
+Plan pendiente de aprobación: `docs/plan-modulo-5.md`.
+
 - [ ] Motor de cálculo en el servidor (una sola fuente de totales).
 - [ ] **Caso de oro**: un mes real que el cliente considere correcto como prueba automática (necesita P-03).
 - [ ] Cierre con foto de totales y versión del motor; reapertura con motivo.
