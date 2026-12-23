@@ -3,7 +3,30 @@
 Actualizar al final de cada sesión: qué quedó hecho, qué quedó a medias y qué decisiones se tomaron.
 Es la memoria del proyecto entre sesiones.
 
-## Estado al 2026-12-22: Módulo 3, etapa B · Facturas y abonos (rama `modulo-3b-facturas`)
+## Estado al 2026-12-23: Módulo 3, etapa C · Talleres (rama `modulo-3c-talleres`)
+
+**Fase:** las etapas A y B están en `main` y publicadas, con sus migraciones aplicadas. La etapa C está lista y probada en local, con las
+pantallas recorridas contra una imitación de Supabase. **Falta aplicar su migración en el Supabase de pruebas** (`README.md` §13) antes de fusionar.
+
+### Hecho
+- Migración `20261224120000_talleres.sql`: tipos de mantenimiento, lecturas de kilometraje, servicios y próximos mantenimientos.
+- Pantallas: Taller (`/taller`), registrar, corregir y anular un servicio; en Configuración, tipos de mantenimiento y los dos avisos.
+- **366 comprobaciones** de base de datos (83 + 50 + 49 + 47 + 31 + 61 + 45) pasan en local; las nuevas detectan 12 reglas rotas a propósito.
+  También pasan 41 pruebas unitarias, lint y compilación.
+
+### Decisiones
+- El servicio no guarda su costo: apunta al gasto o a la línea del recibo. Dos trabajos pueden compartir un gasto y la pantalla lo dice.
+- El kilometraje se escribe en Taller cuando se quiera; no se pide en el recibo diario. Manda el dato más reciente, no el mayor.
+- Solo avisa el último servicio de cada tipo. Se avisa 15 días o 500 km antes; es un valor inicial, se cambia en Configuración.
+- Los tipos nacen sin frecuencia: falta que el cliente diga cada cuánto toca cada uno (P-23).
+- El catálogo de especialidades por taller de Base44 no se hizo: no está en el plan aprobado.
+
+### Siguiente paso
+1. Aplicar README §13 y fusionar.
+2. Etapa D: gastos fijos del mes.
+3. Digitar octubre en la app y mostrarla al cliente (sigue pendiente del Módulo 2).
+
+## Estado al 2026-12-22 (antes): Módulo 3, etapa B · Facturas y abonos (rama `modulo-3b-facturas`)
 
 **Fase:** la etapa A está en `main` y publicada, con su migración aplicada. La etapa B está lista y probada en local, con las pantallas
 recorridas contra una imitación de Supabase. **Falta aplicar su migración en el Supabase de pruebas** (`README.md` §12) antes de fusionar.

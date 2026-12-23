@@ -99,6 +99,20 @@ Se escribe por `guardar_factura()`, `enlazar_a_factura()`, `quitar_de_factura()`
 `verificar_factura()`, llamada por triggers, impide que los abonos pasen de lo que se debe, sin importar desde qué pantalla se cambie el gasto.
 `resumen_deudas()` da todo lo que se debe, con y sin factura.
 
+## Módulo 3, etapa C · Talleres (HECHO: `20261224120000_talleres.sql`)
+
+| Tabla o vista | Qué guarda | Reglas clave |
+|---|---|---|
+| `tipo_mantenimiento` | Aceite, frenos, llantas... y cada cuántos km o días toca | nombre único; se inactiva, no se borra |
+| `lectura_km` | Kilometraje de un bus en una fecha | una por bus y día; repetirla la corrige |
+| `servicio_taller` | Un trabajo: bus, tipo, taller, fecha, km y cuándo toca el próximo | **no guarda el costo**: apunta a un `gasto` o a una línea del recibo del mismo bus |
+| `km_vehiculo` (vista) | Kilometraje más reciente de cada bus | sale de lecturas, servicios y tanqueos |
+| `servicio_detalle` (vista) | Servicios vigentes con su costo | `costo_compartido` avisa si el gasto pagó también otro trabajo |
+| `mantenimiento_proximo` (vista) | Qué toca: vencido, cerca, al día o falta el km | uno por bus activo y tipo, según su último servicio |
+
+Se escribe por `registrar_km()`, `guardar_servicio()` (puede crear el gasto y el taller) y `anular_servicio()`.
+La anticipación del aviso está en `parametro_operativo`: `dias_aviso_mantenimiento` y `km_aviso_mantenimiento`.
+
 ## Módulos siguientes (PLANEADO)
 
 Se listan las tablas y lo esencial. Cada módulo se diseña en detalle (columnas, políticas, pruebas) cuando se construye.
@@ -113,7 +127,6 @@ Diseño aprobado en `docs/plan-modulo-2.md`.
 
 ### 3 · Gastos, proveedores, talleres, facturas
 Diseño aprobado en `docs/plan-modulo-3.md`. Falta:
-- Etapa C: `servicio_taller` (reemplaza Mantenimiento e historial de taller). Un taller es un `proveedor`.
 - Etapa D: `gasto_fijo`; la app los propone y una persona los confirma.
 - Aplazado: archivos de facturas y bandeja de captura (OCR).
 

@@ -47,8 +47,8 @@ Plan aprobado el 2026-12-21: `docs/plan-modulo-2.md`.
 Plan aprobado el 2026-12-22: `docs/plan-modulo-3.md`. Una rama y un PR por etapa:
 
 - [x] A · Categorías, proveedores, gastos y gastos del mes. *(publicada, 2026-12-22)*
-- [x] B · Facturas, pagos y abonos; conciliar es enlazar (RN-GAS-02). *(programada; falta aplicar la migración y fusionar)*
-- [ ] C · Talleres y servicios (un solo registro por servicio).
+- [x] B · Facturas, pagos y abonos; conciliar es enlazar (RN-GAS-02). *(publicada, 2026-12-22)*
+- [x] C · Talleres, servicios (un solo registro por servicio) y próximos mantenimientos. *(programada; falta aplicar la migración y fusionar)*
 - [ ] D · Gastos fijos del mes, sin repetición.
 - Aplazado: captura de facturas con foto u OCR, e importación de las facturas de Base44.
 

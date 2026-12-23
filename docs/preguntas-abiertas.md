@@ -27,3 +27,4 @@ las demás las decide quien lidera el proyecto.
 | P-20 | ¿Quién recibe el **neto** cada día? **APLAZADA (2026-12-22): no se registra; tampoco se registraba en Base44.** Posible función futura | — | — |
 | P-21 | ¿Cómo se llama la **otra transportadora** donde el cliente tiene buses y cómo es su recibo? | Registrar esos buses con sus comprobaciones | [cliente] |
 | P-22 | ¿Qué «varios» de Base44 son en realidad **préstamos**, a quién y cuáles se devolvieron? | Módulo 5 y migración | [cliente] |
+| P-23 | ¿Qué mantenimientos controla y **cada cuánto** toca cada uno, en kilómetros o en tiempo (aceite, frenos, llantas)? Mientras tanto se escribe a mano al registrar cada servicio | Módulo 3, etapa C (no la frena) | [cliente] |

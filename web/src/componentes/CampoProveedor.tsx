@@ -20,17 +20,20 @@ type Props = {
   alCambiar: (valor: ProveedorElegido) => void
   requerido: boolean
   textoVacio: string
+  /** Cómo se le dice en la pantalla. */
+  nombre?: 'proveedor' | 'taller'
 }
 
 /** Elegir un proveedor o escribir el nombre de uno nuevo. */
-export function CampoProveedor({ proveedores, valor, alCambiar, requerido, textoVacio }: Props) {
+export function CampoProveedor({ proveedores, valor, alCambiar, requerido, textoVacio, nombre = 'proveedor' }: Props) {
+  const titulo = nombre === 'taller' ? 'Taller' : 'Proveedor'
   return (
     <>
       <label>
-        Proveedor {requerido ? '*' : ''}
+        {titulo} {requerido ? '*' : ''}
         <select required={requerido} value={valor.id} onChange={(e) => alCambiar({ ...valor, id: e.target.value })}>
           <option value="">{textoVacio}</option>
-          <option value={NUEVO}>Proveedor nuevo…</option>
+          <option value={NUEVO}>{titulo} nuevo…</option>
           {proveedores
             .filter((p) => p.activo || p.id === valor.id)
             .map((p) => (
@@ -42,7 +45,7 @@ export function CampoProveedor({ proveedores, valor, alCambiar, requerido, texto
       </label>
       {valor.id === NUEVO && (
         <label>
-          Nombre del proveedor *
+          Nombre del {nombre} *
           <input required value={valor.nombreNuevo} onChange={(e) => alCambiar({ ...valor, nombreNuevo: e.target.value })} />
         </label>
       )}
