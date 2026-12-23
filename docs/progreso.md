@@ -12,7 +12,7 @@ Es la memoria del proyecto entre sesiones.
 - A · `20261225120000_documentos.sql`: tipos de documento, documentos por versión y vista `documento_vigente`. Pantallas Documentos
   (`/documentos`) y tipos de documento en Configuración.
 - B · `20261225180000_pendientes.sql`: vista `pendiente`. Pantalla Pendientes (`/pendientes`), que ahora es la inicial.
-- **461 comprobaciones** de base de datos pasan en local (las 411 anteriores, 30 y 20). Las nuevas detectan 21 reglas rotas a propósito.
+- **461 comprobaciones** de base de datos pasan en local (las 411 anteriores, 30 y 20). Las nuevas detectan 21 reglas rotas a propósito (15 y 6).
   También pasan 41 pruebas unitarias, lint y compilación.
 
 ### Decisiones
