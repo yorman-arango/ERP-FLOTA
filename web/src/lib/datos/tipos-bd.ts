@@ -17,6 +17,9 @@ export type PagadoCon = 'producido' | 'otro_medio'
 /** Fila única de resumen_deudas(). `vencido` es parte de `en_facturas`. */
 export type ResumenDeudas = { total: number; en_facturas: number; vencido: number; sin_factura: number }
 
+/** Fila única de resumen_prestamos(): lo que falta por devolver y en cuántos préstamos. */
+export type ResumenPrestamos = { total: number; prestamos: number }
+
 /** Fila de liquidacion_mes(). El resultado se llama `utilidad`; `diferencia_neto` no entra en él. */
 export type FilaLiquidacion = {
   tipo: 'total' | 'vehiculo' | 'generales'
@@ -531,6 +534,44 @@ export type Database = {
         }
         Relationships: []
       }
+      prestamo_detalle: {
+        Row: {
+          id: string
+          organizacion_id: string
+          conductor_id: string | null
+          vehiculo_id: string | null
+          tercero: string | null
+          detalle: string | null
+          deudor: string
+          entregado: number
+          abonado: number
+          saldo: number
+          ultimo: string | null
+          estado: 'debe' | 'pagado' | 'sin_movimientos'
+        }
+        Relationships: []
+      }
+      // Lo que empieza por recibo_ y registro_id son null si la plata no salió de un recibo.
+      movimiento_prestamo_detalle: {
+        Row: {
+          id: string
+          organizacion_id: string
+          prestamo_id: string
+          deudor: string
+          tipo: 'entrega' | 'abono'
+          valor: number
+          fecha_caja: string
+          detalle: string | null
+          linea_id: string | null
+          registro_id: string | null
+          recibo_vehiculo_id: string | null
+          recibo_placa: string | null
+          recibo_concepto: string | null
+          anulado_en: string | null
+          anulado_motivo: string | null
+        }
+        Relationships: []
+      }
       // documento_id, vence y dias_restantes son null si es obligatorio y falta.
       documento_vigente: {
         Row: {
@@ -823,6 +864,10 @@ export type Database = {
       anular_factura: { Args: { p_id: string; p_motivo: string; p_anular_gastos: boolean }; Returns: undefined }
       registrar_pago: { Args: { p: object }; Returns: string }
       anular_pago: { Args: { p_id: string; p_motivo: string }; Returns: undefined }
+      resumen_prestamos: { Args: { p_org: string }; Returns: ResumenPrestamos[] }
+      registrar_movimiento_prestamo: { Args: { p: object }; Returns: string }
+      guardar_prestamo: { Args: { p: object }; Returns: undefined }
+      anular_movimiento_prestamo: { Args: { p_id: string; p_motivo: string }; Returns: undefined }
       guardar_documento: { Args: { p: object }; Returns: string }
       anular_documento: { Args: { p_id: string; p_motivo: string }; Returns: undefined }
       guardar_gasto_fijo: { Args: { p: object }; Returns: string }
@@ -868,6 +913,8 @@ export type FilaGasto = Database['public']['Tables']['gasto']['Row']
 export type FilaGastoDetalle = Database['public']['Views']['gasto_detalle']['Row']
 export type FilaFacturaDetalle = Database['public']['Views']['factura_detalle']['Row']
 export type FilaPagoDetalle = Database['public']['Views']['pago_detalle']['Row']
+export type FilaPrestamo = Database['public']['Views']['prestamo_detalle']['Row']
+export type FilaMovimientoPrestamo = Database['public']['Views']['movimiento_prestamo_detalle']['Row']
 export type FilaPendiente = Database['public']['Views']['pendiente']['Row']
 export type FilaTipoDocumento = Database['public']['Tables']['tipo_documento']['Row']
 export type FilaDocumento = Database['public']['Tables']['documento']['Row']

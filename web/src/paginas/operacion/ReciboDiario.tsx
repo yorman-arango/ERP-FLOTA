@@ -24,6 +24,7 @@ import { Cargando } from '../../componentes/Cargando'
 import { ConMotivo } from '../../componentes/ConMotivo'
 import { ErrorConReintento } from '../../componentes/ErrorConReintento'
 import { useCarga } from '../../componentes/useCarga'
+import { PrestamosDelRecibo } from '../prestamos/PrestamosDelRecibo'
 import {
   aDatos,
   aFormulario,
@@ -64,6 +65,7 @@ export function ReciboDiario() {
   return (
     <Editor
       key={`${vehiculoId}:${fecha}:${recibo?.registro.id ?? 'nuevo'}`}
+      organizacionId={orgId!}
       vehiculoId={vehiculoId}
       placa={bus.placa}
       fecha={fecha}
@@ -78,6 +80,7 @@ export function ReciboDiario() {
 }
 
 type PropsEditor = {
+  organizacionId: string
   vehiculoId: string
   placa: string
   fecha: string
@@ -89,7 +92,7 @@ type PropsEditor = {
   alRecargar: () => void
 }
 
-function Editor({ vehiculoId, placa, fecha, hoy, recibo, inicial, conductores, conceptos, alRecargar }: PropsEditor) {
+function Editor({ organizacionId, vehiculoId, placa, fecha, hoy, recibo, inicial, conductores, conceptos, alRecargar }: PropsEditor) {
   const navegar = useNavigate()
   // Se conserva el inicial del montaje: sirve para saber si hay cambios sin guardar.
   const [original] = useState(inicial)
@@ -316,6 +319,14 @@ function Editor({ vehiculoId, placa, fecha, hoy, recibo, inicial, conductores, c
 
       {registro && !conCambios && (
         <div className="seccion">
+          <PrestamosDelRecibo
+            organizacionId={organizacionId}
+            registroId={registro.id}
+            conductorId={registro.conductor_id}
+            descuentos={recibo.lineas
+              .filter((l) => l.sentido === 'descuento')
+              .map((l) => ({ ...l, nombre: nombreDe(l.concepto_id) }))}
+          />
           {registro.estado === 'por_revisar' && (
             <ConMotivo
               titulo="Aceptar la diferencia"
