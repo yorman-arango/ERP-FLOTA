@@ -60,7 +60,8 @@ Plan: `docs/plan-modulo-4.md` (aprobadas las etapas A y B).
 
 - [x] Tipos de documento, versiones, vencimientos calculados.
 - [ ] Job diario (pg_cron) con catch-up y sin límite de 500 (RN-ALE-01..08).
-- [ ] Alertas dentro de la app y por correo. WhatsApp queda como canal futuro sobre `entrega_alerta`.
+- [x] Pendientes: todo lo vencido, lo que falta y lo próximo, dentro de la app.
+- [ ] Alertas por correo. WhatsApp queda como canal futuro sobre `entrega_alerta`.
 
 **Terminado cuando:** simular una caída del job un día no pierde ninguna alerta, y no hay alertas repetidas.
 

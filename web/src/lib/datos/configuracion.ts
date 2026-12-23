@@ -106,6 +106,7 @@ export const CLAVES_SIN_EMPRESA: ClaveParametro[] = [
   'dias_aviso_mantenimiento',
   'km_aviso_mantenimiento',
   'dias_aviso_documento',
+  'dias_aviso_factura',
 ]
 
 export async function guardarParametro(organizacionId: string, datos: DatosParametro, id?: string): Promise<void> {

@@ -56,6 +56,7 @@ export function Marco() {
       </header>
       {puedeAdministrar(organizacionActiva) && (
         <nav className="menu" aria-label="Secciones">
+          <NavLink to="/pendientes">Pendientes</NavLink>
           <NavLink to="/operacion">Registro diario</NavLink>
           <NavLink to="/recogidas">Recogidas</NavLink>
           <NavLink to="/gastos">Gastos</NavLink>
