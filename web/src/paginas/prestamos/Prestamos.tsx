@@ -4,6 +4,7 @@ import { listarPrestamos, resumenPrestamos, TAMANO_PAGINA, type FiltroPrestamos 
 import { formatearFecha, formatearPesos } from '../../lib/formato'
 import { puedeAdministrar, useSesion } from '../../sesion/ContextoSesion'
 import { Cargando } from '../../componentes/Cargando'
+import { Cifras } from '../../componentes/Cifras'
 import { ErrorConReintento } from '../../componentes/ErrorConReintento'
 import { Paginador } from '../../componentes/Paginador'
 import { useCarga } from '../../componentes/useCarga'
@@ -40,12 +41,7 @@ export function Prestamos() {
       ) : resumen.error ? (
         <ErrorConReintento mensaje={resumen.error} alReintentar={resumen.recargar} />
       ) : (
-        <dl className="totales">
-          <div className="total-final">
-            <dt>Total por cobrar</dt>
-            <dd>{formatearPesos(resumen.datos!.total)}</dd>
-          </div>
-        </dl>
+        <Cifras cifras={[{ nombre: 'Total por cobrar', valor: formatearPesos(resumen.datos!.total) }]} />
       )}
       <p className="ayuda">
         Un préstamo no es un gasto: no baja lo que dejó el bus. Si se anotó en un recibo, márcalo desde ese recibo.
@@ -80,9 +76,9 @@ function Listado({ organizacionId, vista }: { organizacionId: string; vista: Fil
         {filas.map((p) => (
           <li key={p.id}>
             <div>
-              <strong>{p.deudor}</strong> · {formatearPesos(p.estado === 'debe' ? p.saldo : p.entregado)}{' '}
-              <span className={ESTADOS_PRESTAMO[p.estado].clase}>{ESTADOS_PRESTAMO[p.estado].nombre}</span>
+              <span className={ESTADOS_PRESTAMO[p.estado].clase}>{ESTADOS_PRESTAMO[p.estado].nombre}</span> <strong>{p.deudor}</strong>
             </div>
+            <div className="valor">{formatearPesos(p.estado === 'debe' ? p.saldo : p.entregado)}</div>
             <div className="detalle">
               {[
                 p.detalle,

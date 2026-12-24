@@ -17,8 +17,8 @@ export default defineConfig({
         start_url: '/',
         scope: '/',
         display: 'standalone',
-        background_color: '#ffffff',
-        theme_color: '#1f4e79',
+        background_color: '#1b1e23',
+        theme_color: '#1b1e23',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -26,6 +26,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Los tipos de archivo por defecto no incluyen las fuentes.
+        globPatterns: ['**/*.{js,css,html,woff2}'],
         // Solo se guardan en caché los archivos de la app. Los datos de Supabase
         // siempre se piden en línea (no hay modo sin conexión en el Módulo 0).
         navigateFallback: '/index.html',

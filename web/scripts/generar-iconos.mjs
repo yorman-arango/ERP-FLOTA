@@ -1,31 +1,23 @@
-// Genera los íconos PNG de la PWA (un bus simple sobre el color de la app) sin dependencias.
+// Genera los íconos PNG de la PWA (tres franjas sobre el grafito de la app) sin dependencias.
 // Uso: npm run iconos   → escribe en public/. Ícono provisional hasta tener uno definitivo.
 import { writeFileSync } from 'node:fs'
 import { deflateSync } from 'node:zlib'
 import { fileURLToPath } from 'node:url'
 
-const FONDO = [0x1f, 0x4e, 0x79]
-const BLANCO = [0xff, 0xff, 0xff]
-const FAROS = [0xf5, 0xc5, 0x42]
-
-function dentroRectRedondeado(u, v, x0, y0, x1, y1, r) {
-  if (u < x0 || u > x1 || v < y0 || v > y1) return false
-  const cx = Math.min(Math.max(u, x0 + r), x1 - r)
-  const cy = Math.min(Math.max(v, y0 + r), y1 - r)
-  return (u - cx) ** 2 + (v - cy) ** 2 <= r * r
-}
+const FONDO = [0x1b, 0x1e, 0x23]
+const SENAL = [0xf2, 0x6a, 0x2e]
+// Cada franja: hasta dónde llega y a qué altura va (0..1). Igual que favicon.svg.
+const FRANJAS = [
+  [0.8, 0.3],
+  [0.62, 0.5],
+  [0.46, 0.7],
+]
 
 // Color de un punto (u, v en 0..1) del dibujo. `escala` < 1 deja margen para íconos "maskable".
 function colorEn(u, v, escala) {
   const x = (u - 0.5) / escala + 0.5
   const y = (v - 0.5) / escala + 0.5
-  const ventana = dentroRectRedondeado(x, y, 0.27, 0.3, 0.485, 0.48, 0.02) || dentroRectRedondeado(x, y, 0.515, 0.3, 0.73, 0.48, 0.02)
-  const faro = (x - 0.31) ** 2 + (y - 0.6) ** 2 <= 0.035 ** 2 || (x - 0.69) ** 2 + (y - 0.6) ** 2 <= 0.035 ** 2
-  if (faro) return FAROS
-  if (ventana) return FONDO
-  if (dentroRectRedondeado(x, y, 0.21, 0.2, 0.79, 0.7, 0.07)) return BLANCO
-  if (dentroRectRedondeado(x, y, 0.26, 0.66, 0.36, 0.8, 0.03) || dentroRectRedondeado(x, y, 0.64, 0.66, 0.74, 0.8, 0.03)) return BLANCO
-  return FONDO
+  return FRANJAS.some(([hasta, alto]) => x >= 0.2 && x <= hasta && Math.abs(y - alto) <= 0.055) ? SENAL : FONDO
 }
 
 const TABLA_CRC = Array.from({ length: 256 }, (_, n) => {

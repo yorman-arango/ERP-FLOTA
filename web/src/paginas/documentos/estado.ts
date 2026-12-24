@@ -1,8 +1,8 @@
 import type { DocumentoVigente } from '../../lib/datos'
 
 export const ESTADOS_DOCUMENTO: Record<DocumentoVigente['estado'], { nombre: string; clase: string }> = {
-  falta: { nombre: 'Falta', clase: 'etiqueta alerta' },
-  vencido: { nombre: 'Vencido', clase: 'etiqueta alerta' },
+  falta: { nombre: 'Falta', clase: 'etiqueta' },
+  vencido: { nombre: 'Vencido', clase: 'etiqueta peligro' },
   por_vencer: { nombre: 'Por vencer', clase: 'etiqueta alerta' },
   al_dia: { nombre: 'Al día', clase: 'etiqueta exito' },
 }

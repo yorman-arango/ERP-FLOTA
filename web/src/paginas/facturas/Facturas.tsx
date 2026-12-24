@@ -12,6 +12,7 @@ import {
 import { formatearFecha, formatearPesos } from '../../lib/formato'
 import { puedeAdministrar, useSesion } from '../../sesion/ContextoSesion'
 import { Cargando } from '../../componentes/Cargando'
+import { Cifras } from '../../componentes/Cifras'
 import { ErrorConReintento } from '../../componentes/ErrorConReintento'
 import { Paginador } from '../../componentes/Paginador'
 import { useCarga } from '../../componentes/useCarga'
@@ -50,23 +51,17 @@ export function Facturas() {
       ) : resumen.error ? (
         <ErrorConReintento mensaje={resumen.error} alReintentar={resumen.recargar} />
       ) : (
-        <>
-          <dl className="totales">
-            <div>
-              <dt>En facturas</dt>
-              <dd>{formatearPesos(resumen.datos!.en_facturas)}</dd>
-            </div>
-            <div>
-              <dt>Gastos sin factura</dt>
-              <dd>{formatearPesos(resumen.datos!.sin_factura)}</dd>
-            </div>
-            <div className="total-final">
-              <dt>Total que se debe</dt>
-              <dd>{formatearPesos(resumen.datos!.total)}</dd>
-            </div>
-          </dl>
-          {resumen.datos!.vencido > 0 && <p className="ayuda">De las facturas, {formatearPesos(resumen.datos!.vencido)} ya están vencidos.</p>}
-        </>
+          <Cifras
+            cifras={[
+              {
+                nombre: 'Total que se debe',
+                valor: formatearPesos(resumen.datos!.total),
+                nota: resumen.datos!.vencido > 0 && <span className="error">{formatearPesos(resumen.datos!.vencido)} en facturas vencidas</span>,
+              },
+              { nombre: 'En facturas', valor: formatearPesos(resumen.datos!.en_facturas) },
+              { nombre: 'Gastos sin factura', valor: formatearPesos(resumen.datos!.sin_factura) },
+            ]}
+          />
       )}
       <div className="filtros seccion">
         <label>
@@ -118,9 +113,9 @@ function FilaFactura({ factura: f }: { factura: FacturaDetalle }) {
   return (
     <li>
       <div>
-        <strong>{f.proveedor_nombre}</strong> · {f.saldo > 0 ? `Se deben ${formatearPesos(f.saldo)}` : formatearPesos(f.total)}{' '}
-        <span className={clase}>{nombre}</span>
+        <span className={clase}>{nombre}</span> <strong>{f.proveedor_nombre}</strong>
       </div>
+      <div className="valor">{formatearPesos(f.saldo > 0 ? f.saldo : f.total)}</div>
       <div className="detalle">{detalle.join(' · ')}</div>
       <Link className="enlace-editar" to={`/facturas/${f.id}`} aria-label={`Abrir ${nombreFactura(f)} de ${f.proveedor_nombre}`}>
         Abrir
@@ -134,8 +129,9 @@ function FilaGasto({ gasto: g }: { gasto: GastoDetalle }) {
   return (
     <li>
       <div>
-        <strong>{g.proveedor_nombre}</strong> · Se deben {formatearPesos(g.pendiente)}
+        <strong>{g.proveedor_nombre}</strong>
       </div>
+      <div className="valor">{formatearPesos(g.pendiente)}</div>
       <div className="detalle">{detalle.join(' · ')}</div>
       <Link className="enlace-editar" to={`/gastos/${g.id}`} aria-label={`Abrir gasto de ${g.proveedor_nombre} del ${detalle[0]}`}>
         Abrir

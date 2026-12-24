@@ -16,8 +16,10 @@ export function RutaProtegida({ exigirOrganizacion = true }: { exigirOrganizacio
   if (errorOrganizaciones && organizaciones === null) {
     return (
       <main className="centrado">
-        <p className="error" role="alert">{errorOrganizaciones}</p>
-        <button onClick={() => void recargarOrganizaciones()}>Reintentar</button>
+        <div className="tarjeta">
+          <p className="error" role="alert">{errorOrganizaciones}</p>
+          <button onClick={() => void recargarOrganizaciones()}>Reintentar</button>
+        </div>
       </main>
     )
   }

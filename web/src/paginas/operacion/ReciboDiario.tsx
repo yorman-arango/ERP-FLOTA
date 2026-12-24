@@ -25,6 +25,7 @@ import { CampoPesos } from '../../componentes/CampoPesos'
 import { Cargando } from '../../componentes/Cargando'
 import { ConMotivo } from '../../componentes/ConMotivo'
 import { ErrorConReintento } from '../../componentes/ErrorConReintento'
+import { Icono } from '../../componentes/Icono'
 import { useCarga } from '../../componentes/useCarga'
 import { PrestamosDelRecibo } from '../prestamos/PrestamosDelRecibo'
 import {
@@ -389,7 +390,11 @@ function Cuadre({ datos, aceptada }: { datos: ReturnType<typeof aDatos>; aceptad
         <p key={a}>{a}</p>
       ))}
       {!c.cuadra && <p>{aceptada ? `Diferencia aceptada: ${aceptada}` : 'Puedes guardarlo: quedará «por revisar».'}</p>}
-      {c.falta_acpm && <p>⛽ Falta el ACPM. Regístralo o confirma que ese día no tanqueó.</p>}
+      {c.falta_acpm && (
+        <p>
+          <Icono nombre="surtidor" tamano={17} /> Falta el ACPM. Regístralo o confirma que ese día no tanqueó.
+        </p>
+      )}
     </div>
   )
 }

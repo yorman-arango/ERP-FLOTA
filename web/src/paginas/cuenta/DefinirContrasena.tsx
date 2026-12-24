@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { definirContrasena, traducirError } from '../../lib/datos'
 import { useSesion } from '../../sesion/ContextoSesion'
 import { Cargando } from '../../componentes/Cargando'
+import { Marca } from '../../componentes/Marca'
 
 const LARGO_MINIMO = 8
 
@@ -25,6 +26,9 @@ export function DefinirContrasena() {
   if (usuario === null) {
     return (
       <main className="centrado">
+        <div className="marca">
+          <Marca />
+        </div>
         <div className="tarjeta">
           <h1>Enlace no válido</h1>
           <p>
@@ -67,6 +71,9 @@ export function DefinirContrasena() {
 
   return (
     <main className="centrado">
+      <div className="marca">
+        <Marca />
+      </div>
       <form className="tarjeta" onSubmit={(e) => void alEnviar(e)}>
         <h1>Elige tu contraseña</h1>
         <p className="ayuda">

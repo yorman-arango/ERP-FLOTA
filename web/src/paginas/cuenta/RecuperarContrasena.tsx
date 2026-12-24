@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { pedirRecuperacion, traducirError } from '../../lib/datos'
+import { Marca } from '../../componentes/Marca'
 
 export function RecuperarContrasena() {
   const [correo, setCorreo] = useState('')
@@ -24,6 +25,9 @@ export function RecuperarContrasena() {
 
   return (
     <main className="centrado">
+      <div className="marca">
+        <Marca />
+      </div>
       <form className="tarjeta" onSubmit={(e) => void alEnviar(e)}>
         <h1>Recuperar contraseña</h1>
         {enviado ? (

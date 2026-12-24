@@ -28,6 +28,7 @@ import { Prestamos } from './paginas/prestamos/Prestamos'
 import { NuevoPrestamo } from './paginas/prestamos/NuevoPrestamo'
 import { DetallePrestamo } from './paginas/prestamos/DetallePrestamo'
 import { Resumen } from './paginas/resumen/Resumen'
+import { Inicio } from './paginas/inicio/Inicio'
 import { Pendientes } from './paginas/pendientes/Pendientes'
 import { Documentos } from './paginas/documentos/Documentos'
 import { DetalleDocumento } from './paginas/documentos/DetalleDocumento'
@@ -51,7 +52,8 @@ export function App() {
 
           <Route element={<RutaProtegida />}>
             <Route element={<Marco />}>
-              <Route index element={<Navigate to="/pendientes" replace />} />
+              <Route index element={<Navigate to="/inicio" replace />} />
+              <Route path="/inicio" element={<Inicio />} />
               <Route path="/pendientes" element={<Pendientes />} />
               <Route path="/resumen" element={<Resumen />} />
               <Route path="/gastos" element={<GastosMes />} />

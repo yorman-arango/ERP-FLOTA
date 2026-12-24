@@ -82,6 +82,7 @@ export {
 export {
   hoyEnOrganizacion,
   obtenerMes,
+  diasDelMes,
   obtenerRecibo,
   sugerenciasRecibo,
   calcularRecibo,

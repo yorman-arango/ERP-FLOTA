@@ -1,31 +1,15 @@
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
-import {
-  hoyEnOrganizacion,
-  obtenerMes,
-  opcionesVehiculos,
-  type DiaOperacion,
-  type EstadoDia,
-  type OpcionVehiculo,
-  type ResumenMes,
-} from '../../lib/datos'
+import { hoyEnOrganizacion, obtenerMes, opcionesVehiculos, type DiaOperacion, type OpcionVehiculo, type ResumenMes } from '../../lib/datos'
 import { diaDeLaSemana, esMes, formatearFecha, formatearPesos, nombreMes } from '../../lib/formato'
 import { puedeAdministrar, useSesion } from '../../sesion/ContextoSesion'
 import { AvisoCierre } from '../../componentes/AvisoCierre'
 import { Cargando } from '../../componentes/Cargando'
 import { ErrorConReintento } from '../../componentes/ErrorConReintento'
+import { Icono } from '../../componentes/Icono'
 import { NavegarMes } from '../../componentes/NavegarMes'
 import { useCarga } from '../../componentes/useCarga'
+import { ESTADOS_DIA, LEYENDA_DIAS } from './estado'
 
-// El símbolo acompaña siempre al color: no todos distinguen los colores.
-const ESTADOS: Record<EstadoDia, { texto: string; simbolo: string }> = {
-  cuadra: { texto: 'Cuadra', simbolo: '✓' },
-  aceptado: { texto: 'Diferencia aceptada', simbolo: '≈' },
-  por_revisar: { texto: 'Por revisar', simbolo: '!' },
-  no_trabajo: { texto: 'No trabajó', simbolo: '–' },
-  sin_dato: { texto: 'Sin dato', simbolo: '?' },
-  futuro: { texto: 'Por venir', simbolo: '' },
-}
-const LEYENDA: EstadoDia[] = ['cuadra', 'aceptado', 'por_revisar', 'no_trabajo', 'sin_dato']
 const SEMANA = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
 
 /** Mes de un bus (/operacion?bus=…&mes=2026-10): estado de cada día y totales. */
@@ -93,52 +77,54 @@ function Mes({ bus, mes, hoy }: { bus: OpcionVehiculo; mes: string; hoy: string 
   const pendientes = dias.filter((d) => d.estado === 'por_revisar' || d.falta_acpm)
 
   return (
-    <>
-      <div className="calendario" aria-label={`Días de ${nombreMes(mes)}`}>
-        {SEMANA.map((d, i) => (
-          <span key={i} className="calendario-titulo" aria-hidden="true">
-            {d}
-          </span>
-        ))}
-        {dias.map((d, i) => (
-          <Dia key={d.fecha} dia={d} busId={bus.id} esHoy={d.fecha === hoy} columna={i === 0 ? diaDeLaSemana(d.fecha) : undefined} />
-        ))}
-      </div>
-      <ul className="leyenda">
-        {LEYENDA.map((e) => (
-          <li key={e}>
-            <span className={`marca-dia ${e}`} aria-hidden="true">
-              {ESTADOS[e].simbolo}
+    <div className="en-columnas">
+      <div>
+        <div className="calendario" aria-label={`Días de ${nombreMes(mes)}`}>
+          {SEMANA.map((d, i) => (
+            <span key={i} className="calendario-titulo" aria-hidden="true">
+              {d}
             </span>
-            {ESTADOS[e].texto}
+          ))}
+          {dias.map((d, i) => (
+            <Dia key={d.fecha} dia={d} busId={bus.id} esHoy={d.fecha === hoy} columna={i === 0 ? diaDeLaSemana(d.fecha) : undefined} />
+          ))}
+        </div>
+        <ul className="leyenda">
+          {LEYENDA_DIAS.map((e) => (
+            <li key={e}>
+              <span className={`marca-dia ${e}`} aria-hidden="true">
+                {ESTADOS_DIA[e].simbolo}
+              </span>
+              {ESTADOS_DIA[e].texto}
+            </li>
+          ))}
+          <li>
+            <span className="marca-dia" aria-hidden="true">
+              <Icono nombre="surtidor" tamano={16} />
+            </span>
+            Falta el ACPM
           </li>
-        ))}
-        <li>
-          <span className="marca-dia" aria-hidden="true">
-            ⛽
-          </span>
-          Falta el ACPM
-        </li>
-      </ul>
+        </ul>
 
-      {pendientes.length > 0 && (
-        <section className="seccion">
-          <h2>Para revisar</h2>
-          <ul className="lista">
-            {pendientes.map((d) => (
-              <li key={d.fecha}>
-                <strong>{formatearFecha(d.fecha)}</strong>
-                <div className="detalle">{motivos(d)}</div>
-                <Link className="enlace-editar" to={`/operacion/${bus.id}/${d.fecha}`} aria-label={`Abrir ${formatearFecha(d.fecha)}`}>
-                  Abrir
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+        {pendientes.length > 0 && (
+          <section className="seccion">
+            <h2>Para revisar</h2>
+            <ul className="lista">
+              {pendientes.map((d) => (
+                <li key={d.fecha}>
+                  <strong>{formatearFecha(d.fecha)}</strong>
+                  <div className="detalle">{motivos(d)}</div>
+                  <Link className="enlace-editar" to={`/operacion/${bus.id}/${d.fecha}`} aria-label={`Abrir ${formatearFecha(d.fecha)}`}>
+                    Abrir
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
       <Resumen resumen={resumen} />
-    </>
+    </div>
   )
 }
 
@@ -157,7 +143,7 @@ function motivos(d: DiaOperacion): string {
 type PropsDia = { dia: DiaOperacion; busId: string; esHoy: boolean; columna?: number }
 
 function Dia({ dia, busId, esHoy, columna }: PropsDia) {
-  const estado = ESTADOS[dia.estado]
+  const estado = ESTADOS_DIA[dia.estado]
   const numero = Number(dia.fecha.slice(8))
   const estilo = columna ? { gridColumnStart: columna } : undefined
   if (dia.estado === 'futuro')
@@ -176,7 +162,7 @@ function Dia({ dia, busId, esHoy, columna }: PropsDia) {
       <span>{numero}</span>
       <span className="dia-simbolo" aria-hidden="true">
         {estado.simbolo}
-        {dia.falta_acpm && '⛽'}
+        {dia.falta_acpm && <Icono nombre="surtidor" tamano={15} />}
       </span>
     </Link>
   )

@@ -3,7 +3,29 @@
 Actualizar al final de cada sesión: qué quedó hecho, qué quedó a medias y qué decisiones se tomaron.
 Es la memoria del proyecto entre sesiones.
 
-## Estado al 2026-12-23: Resumen con gráficas (rama `resumen-graficas`)
+## Estado al 2026-12-24: Estilo «Grafito» en toda la app (rama `estilo-b-grafito`)
+
+**Fase:** rediseño visual listo y probado en local contra una imitación de Supabase, con datos ficticios. **No cambia la base de datos**: no hay
+migraciones ni reglas nuevas. Falta recorrerlo en la app publicada con un usuario real.
+
+### Hecho
+- Estilo elegido por el dueño del proyecto (opción B): menú grafito, contenido claro y naranja solo para señalar. Colores como variables en `estilos.css`.
+- Menú en cinco grupos (`componentes/secciones.ts`): lateral en computador; inferior y con pestañas en celular. Las rutas no cambiaron.
+- Pantalla nueva Inicio (`/inicio`): resultado del mes, tira de días por bus y pendientes principales.
+- Componentes nuevos: `Cifras`, `Icono`, `Marca`. Los íconos reemplazan los emojis.
+- Listas alineadas en columnas en pantallas anchas. «Vencido» va en rojo, distinto de «Por vencer» y «Falta».
+- Fuente IBM Plex Sans dentro del proyecto (`src/fuentes/`, licencia OFL), sin librerías nuevas. Ícono de la app nuevo.
+
+### Decisiones
+- La pantalla inicial pasó de Pendientes a Inicio. Pendientes sigue en el menú.
+- Inicio no calcula dinero: usa `liquidacion_mes()`, `saldo_por_recoger` y `mes_operacion()`. Los días se piden solo para los seis buses a la vista.
+- El nombre «Flota» y el símbolo son provisionales.
+
+### Siguiente paso
+1. Recorrer la app con el cliente y fusionar.
+2. Pendiente de la revisión de UX: avisar antes de salir sin guardar, confirmar lo guardado y pasar al siguiente bus desde el recibo.
+
+## Estado al 2026-12-23 (antes): Resumen con gráficas (rama `resumen-graficas`)
 
 **Fase:** el Módulo 5 (A, B y C) está en `main`, publicado y con sus migraciones aplicadas. El Resumen, que pidió el dueño del proyecto como
 adicional, está listo y probado en local, con la pantalla recorrida contra una imitación de Supabase. **Falta aplicar su migración en el

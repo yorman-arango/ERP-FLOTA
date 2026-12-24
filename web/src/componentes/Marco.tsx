@@ -1,15 +1,21 @@
-import { useState } from 'react'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { traducirError } from '../lib/datos'
 import { puedeAdministrar, useSesion } from '../sesion/ContextoSesion'
+import { Icono } from './Icono'
+import { Marca } from './Marca'
+import { GRUPOS, grupoDe, type Grupo } from './secciones'
 
 const NOMBRE_ROL = { propietario: 'Propietario', administrador: 'Administrador', conductor: 'Conductor' } as const
 
-/** Encabezado común de las pantallas con sesión. */
+/** Marco de las pantallas con sesión: menú lateral en computador; encabezado, pestañas y menú inferior en celular. */
 export function Marco() {
   const { usuario, organizaciones, organizacionActiva, elegirOrganizacion, salir } = useSesion()
   const navegar = useNavigate()
+  const { pathname } = useLocation()
   const [error, setError] = useState<string | null>(null)
+  const conMenu = puedeAdministrar(organizacionActiva)
+  const grupo = grupoDe(pathname)
 
   async function alSalir() {
     try {
@@ -21,12 +27,12 @@ export function Marco() {
   }
 
   return (
-    <>
-      <header className="encabezado">
+    <div className={conMenu ? 'marco con-menu' : 'marco'}>
+      <header className="lateral">
         <Link to="/" className="marca">
-          Flota
+          <Marca />
         </Link>
-        <div className="encabezado-org">
+        <div className="lateral-org">
           {organizaciones && organizaciones.length > 1 ? (
             <select
               aria-label="Organización"
@@ -45,42 +51,74 @@ export function Marco() {
           ) : (
             <span className="org-nombre">{organizacionActiva?.nombre}</span>
           )}
-          {organizacionActiva && <span className="rol">{NOMBRE_ROL[organizacionActiva.rol]}</span>}
         </div>
-        <div className="encabezado-usuario">
-          <span className="correo">{usuario?.correo}</span>
-          <button className="secundario" onClick={() => void alSalir()}>
+        <div className="lateral-usuario">
+          <span className="quien">
+            <span className="correo">{usuario?.correo}</span>
+            {organizacionActiva && <span>{NOMBRE_ROL[organizacionActiva.rol]}</span>}
+          </span>
+          <button onClick={() => void alSalir()}>
+            <Icono nombre="salir" />
             Salir
           </button>
         </div>
       </header>
-      {puedeAdministrar(organizacionActiva) && (
-        <nav className="menu" aria-label="Secciones">
-          <NavLink to="/pendientes">Pendientes</NavLink>
-          <NavLink to="/resumen">Resumen</NavLink>
-          <NavLink to="/operacion">Registro diario</NavLink>
-          <NavLink to="/recogidas">Recogidas</NavLink>
-          <NavLink to="/liquidacion">Liquidación</NavLink>
-          <NavLink to="/gastos">Gastos</NavLink>
-          <NavLink to="/facturas">Facturas</NavLink>
-          <NavLink to="/prestamos">Préstamos</NavLink>
-          <NavLink to="/taller">Taller</NavLink>
-          <NavLink to="/documentos">Documentos</NavLink>
-          <NavLink to="/vehiculos">Vehículos</NavLink>
-          <NavLink to="/conductores">Conductores</NavLink>
-          <NavLink to="/asignaciones">Asignaciones</NavLink>
-          <NavLink to="/configuracion">Configuración</NavLink>
-          <NavLink to="/miembros">Miembros</NavLink>
-        </nav>
-      )}
-      {error && (
-        <p className="error contenido" role="alert">
-          {error}
-        </p>
-      )}
-      <main className="contenido">
-        <Outlet />
-      </main>
-    </>
+      {conMenu && <Menu activo={grupo} />}
+      <div className="principal">
+        {conMenu && grupo && <Pestanas grupo={grupo} ruta={pathname} />}
+        <main className="contenido">
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  )
+}
+
+function Menu({ activo }: { activo: Grupo | undefined }) {
+  return (
+    <nav className="menu" aria-label="Principal">
+      <ul>
+        {GRUPOS.map((g) => (
+          <li key={g.nombre}>
+            <Link className={g === activo ? 'grupo activo' : 'grupo'} to={g.secciones[0].ruta} aria-current={g === activo ? 'true' : undefined}>
+              <Icono nombre={g.icono} />
+              {g.nombre}
+            </Link>
+            {g === activo && (
+              <ul>
+                {g.secciones.map((s) => (
+                  <li key={s.ruta}>
+                    <NavLink to={s.ruta}>{s.nombre}</NavLink>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+/** Secciones del grupo activo, en celular. La actual siempre queda a la vista. */
+function Pestanas({ grupo, ruta }: { grupo: Grupo; ruta: string }) {
+  const barra = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const actual = barra.current?.querySelector<HTMLElement>('.active')
+    if (barra.current && actual) barra.current.scrollLeft = actual.offsetLeft - (barra.current.clientWidth - actual.offsetWidth) / 2
+  }, [ruta])
+  return (
+    <nav className="pestanas" aria-label={`Secciones de ${grupo.nombre}`} ref={barra}>
+      {grupo.secciones.map((s) => (
+        <NavLink key={s.ruta} to={s.ruta}>
+          {s.nombre}
+        </NavLink>
+      ))}
+    </nav>
   )
 }

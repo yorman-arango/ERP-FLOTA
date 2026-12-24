@@ -68,6 +68,13 @@ export async function obtenerMes(vehiculoId: string, mes: string): Promise<{ dia
   return { dias: dias.data, resumen: resumen.data[0] }
 }
 
+/** Solo el estado de cada día, sin los totales. `mes` es cualquier fecha de ese mes. */
+export async function diasDelMes(vehiculoId: string, mes: string): Promise<DiaOperacion[]> {
+  const { data, error } = await supabase.rpc('mes_operacion', { p_vehiculo: vehiculoId, p_mes: mes })
+  if (error) throw traducirError(error)
+  return data
+}
+
 /** El recibo vigente de un bus en un día, o null si no se ha registrado. */
 export async function obtenerRecibo(vehiculoId: string, fecha: string): Promise<Recibo | null> {
   const { data: registro, error } = await supabase
