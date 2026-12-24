@@ -6,6 +6,7 @@ import { barras, destacados, enMillones, mesCorto } from '../../lib/grafica'
 import { puedeAdministrar, useSesion } from '../../sesion/ContextoSesion'
 import { Cargando } from '../../componentes/Cargando'
 import { ErrorConReintento } from '../../componentes/ErrorConReintento'
+import { Icono } from '../../componentes/Icono'
 import { NavegarMes } from '../../componentes/NavegarMes'
 import { useCarga } from '../../componentes/useCarga'
 
@@ -65,7 +66,11 @@ function Resultado({ organizacionId, mes }: Props) {
           <p className="cifra">{formatearPesos(este.utilidad)}</p>
           {sinMovimiento(este) && <p className="ayuda">No hubo movimiento en este mes.</p>}
           {este.incompleto && !sinMovimiento(este) && <span className="etiqueta alerta">Provisional</span>}
-          {este.cerrado && <span className="etiqueta exito">🔒 Mes cerrado</span>}
+          {este.cerrado && (
+            <span className="etiqueta exito">
+              <Icono nombre="candado" tamano={15} /> Mes cerrado
+            </span>
+          )}
           {previo && !sinMovimiento(este) && !sinMovimiento(previo) && este.cambio !== null && (
             <p className="ayuda">
               {este.cambio === 0

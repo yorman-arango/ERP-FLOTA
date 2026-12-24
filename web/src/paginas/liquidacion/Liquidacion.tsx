@@ -3,7 +3,9 @@ import { categoriasDelMes, cierresDelMes, hoyEnOrganizacion, liquidacionDelMes, 
 import { esMes, formatearPesos, nombreMes, sumarMeses } from '../../lib/formato'
 import { puedeAdministrar, useSesion } from '../../sesion/ContextoSesion'
 import { Cargando } from '../../componentes/Cargando'
+import { Cifras } from '../../componentes/Cifras'
 import { ErrorConReintento } from '../../componentes/ErrorConReintento'
+import { Icono } from '../../componentes/Icono'
 import { NavegarMes } from '../../componentes/NavegarMes'
 import { useCarga } from '../../componentes/useCarga'
 import { CierreDelMes } from './CierreDelMes'
@@ -76,38 +78,30 @@ function DelMes({ organizacionId, busId, mes, terminado, propietario }: PropsMes
       <p>
         <strong>{busId ? `${fila.placa}${fila.movil ? ` · móvil ${fila.movil}` : ''}` : 'Toda la flota'}</strong>{' '}
         {cerrado ? (
-          <span className="etiqueta exito">🔒 Mes cerrado</span>
+          <span className="etiqueta exito">
+            <Icono nombre="candado" tamano={15} /> Mes cerrado
+          </span>
         ) : (
-          <span className={fila.provisional ? 'etiqueta alerta' : 'etiqueta exito'}>{fila.provisional ? 'Provisional' : 'Mes completo'}</span>
+          <span className={fila.provisional ? 'etiqueta alerta' : 'etiqueta exito'}>
+            {fila.provisional ? 'Provisional' : 'Mes completo'}
+          </span>
         )}
       </p>
       {!cerrado && <Faltantes fila={fila} mes={mes} />}
-      <dl className="totales">
-        <div>
-          <dt>Producido</dt>
-          <dd>{formatearPesos(fila.producido)}</dd>
-        </div>
-        {fila.reposiciones > 0 && (
-          <div>
-            <dt>Reposiciones de la empresa</dt>
-            <dd>{formatearPesos(fila.reposiciones)}</dd>
-          </div>
-        )}
-        <div>
-          <dt>Gastos</dt>
-          <dd>− {formatearPesos(fila.gastos)}</dd>
-        </div>
-        <div className="total-final">
-          <dt>{busId ? 'Dejó el bus' : 'Dejó la flota'}</dt>
-          <dd>{formatearPesos(fila.utilidad)}</dd>
-        </div>
-      </dl>
-      {previa && (
-        <p className="ayuda">
-          En {nombreMes(anterior)}: {formatearPesos(previa.utilidad)}
-          {previa.provisional && !anteriorCerrado ? ' (provisional)' : ''}.
-        </p>
-      )}
+      <Cifras
+        cifras={[
+          {
+            nombre: busId ? 'Dejó el bus' : 'Dejó la flota',
+            valor: formatearPesos(fila.utilidad),
+            nota:
+              previa &&
+              `En ${nombreMes(anterior)}: ${formatearPesos(previa.utilidad)}${previa.provisional && !anteriorCerrado ? ' (provisional)' : ''}`,
+          },
+          { nombre: 'Producido', valor: formatearPesos(fila.producido) },
+          ...(fila.reposiciones > 0 ? [{ nombre: 'Reposiciones de la empresa', valor: formatearPesos(fila.reposiciones) }] : []),
+          { nombre: 'Gastos', valor: formatearPesos(fila.gastos) },
+        ]}
+      />
       {fila.diferencia_neto !== 0 && (
         <p className="ayuda">
           Aparte: los netos escritos en los recibos suman {formatearPesos(Math.abs(fila.diferencia_neto))}{' '}
@@ -119,35 +113,25 @@ function DelMes({ organizacionId, busId, mes, terminado, propietario }: PropsMes
           <Link to={`/operacion?bus=${busId}&mes=${mes}`}>Ver los recibos</Link>
         </p>
       )}
-      {categorias.length > 0 && (
-        <section className="seccion">
-          <h2>En qué se gastó</h2>
-          <dl className="totales">
-            {categorias.map((c) => (
-              <div key={c.categoria_id}>
-                <dt>{c.nombre}</dt>
-                <dd>{formatearPesos(c.valor)}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="ayuda">
-            <Link to={verGastos}>Ver los gastos uno por uno</Link>
-          </p>
-        </section>
-      )}
-      {!busId && (
-        <section className="seccion">
-          <h2>Por bus</h2>
-          <ul className="lista">
-            {filas
-              .filter((f) => f.tipo === 'vehiculo' || (f.tipo === 'generales' && f.gastos > 0))
-              .map((f) => (
-                <Fila key={f.vehiculo_id ?? 'generales'} fila={f} mes={mes} cerrado={cerrado} />
+      <div className={busId ? undefined : 'en-columnas'}>
+        {!busId && <PorBus filas={filas} mes={mes} cerrado={cerrado} />}
+        {categorias.length > 0 && (
+          <section className="seccion">
+            <h2>En qué se gastó</h2>
+            <dl className="totales">
+              {categorias.map((c) => (
+                <div key={c.categoria_id}>
+                  <dt>{c.nombre}</dt>
+                  <dd>{formatearPesos(c.valor)}</dd>
+                </div>
               ))}
-          </ul>
-          <p className="ayuda">Los gastos generales no se reparten entre los buses. Lo fiado resta en el mes en que se hizo, aunque se pague después.</p>
-        </section>
-      )}
+            </dl>
+            <p className="ayuda">
+              <Link to={verGastos}>Ver los gastos uno por uno</Link>
+            </p>
+          </section>
+        )}
+      </div>
       {!busId && (
         <CierreDelMes
           organizacionId={organizacionId}
@@ -164,14 +148,33 @@ function DelMes({ organizacionId, busId, mes, terminado, propietario }: PropsMes
   )
 }
 
+function PorBus({ filas, mes, cerrado }: { filas: FilaLiquidacion[]; mes: string; cerrado: boolean }) {
+  return (
+    <section className="seccion">
+      <h2>Por bus</h2>
+      <ul className="lista">
+        {filas
+          .filter((f) => f.tipo === 'vehiculo' || (f.tipo === 'generales' && f.gastos > 0))
+          .map((f) => (
+            <Fila key={f.vehiculo_id ?? 'generales'} fila={f} mes={mes} cerrado={cerrado} />
+          ))}
+      </ul>
+      <p className="ayuda">
+        Los gastos generales no se reparten entre los buses. Lo fiado resta en el mes en que se hizo, aunque se pague después.
+      </p>
+    </section>
+  )
+}
+
 function Fila({ fila: f, mes, cerrado }: { fila: FilaLiquidacion; mes: string; cerrado: boolean }) {
   const general = f.tipo === 'generales'
   return (
     <li>
       <div>
-        <strong>{general ? 'Gastos generales' : f.placa}</strong> · {formatearPesos(f.utilidad)}{' '}
+        <strong className={general ? undefined : 'placa'}>{general ? 'Gastos generales' : f.placa}</strong>
         {!general && f.provisional && !cerrado && <span className="etiqueta alerta">Provisional</span>}
       </div>
+      <div className="valor">{formatearPesos(f.utilidad)}</div>
       <div className="detalle">
         {general ? 'No son de ningún bus' : `Producido ${formatearPesos(f.producido)} · gastos ${formatearPesos(f.gastos)}`}
       </div>

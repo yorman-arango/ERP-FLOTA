@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { crearOrganizacion, traducirError } from '../lib/datos'
 import { useSesion } from '../sesion/ContextoSesion'
+import { Marca } from '../componentes/Marca'
 
 /**
  * Primer ingreso de un dueño de flota: crea su organización y queda como propietario.
@@ -31,6 +32,9 @@ export function CrearOrganizacion() {
 
   return (
     <main className="centrado">
+      <div className="marca">
+        <Marca />
+      </div>
       <form className="tarjeta" onSubmit={(e) => void alEnviar(e)}>
         <h1>Crea tu organización</h1>
         <p className="ayuda">

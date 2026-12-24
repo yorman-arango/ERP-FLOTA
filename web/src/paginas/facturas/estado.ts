@@ -1,7 +1,7 @@
 import type { FacturaDetalle } from '../../lib/datos'
 
 export const ESTADOS: Record<FacturaDetalle['estado'], { nombre: string; clase: string }> = {
-  vencida: { nombre: 'Vencida', clase: 'etiqueta alerta' },
+  vencida: { nombre: 'Vencida', clase: 'etiqueta peligro' },
   pendiente: { nombre: 'Por pagar', clase: 'etiqueta' },
   abonada: { nombre: 'Abonada', clase: 'etiqueta' },
   pagada: { nombre: 'Pagada', clase: 'etiqueta exito' },

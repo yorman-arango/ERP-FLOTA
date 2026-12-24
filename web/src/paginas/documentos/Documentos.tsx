@@ -78,10 +78,10 @@ function Fila({ documento: d }: { documento: DocumentoVigente }) {
   return (
     <li>
       <div>
-        <strong>{d.titular}</strong> · {d.tipo_nombre} <span className={estado.clase}>{estado.nombre}</span>
+        <span className={estado.clase}>{estado.nombre}</span> <strong>{d.tipo_nombre}</strong> · {d.titular}
       </div>
       <div className="detalle">
-        {d.vence === null ? 'Sin registrar' : `Vence el ${formatearFecha(d.vence)} · ${enDias(d.dias_restantes!)}`}
+        {d.vence === null ? 'Sin registrar' : `${d.dias_restantes! < 0 ? 'Venció' : 'Vence'} el ${formatearFecha(d.vence)} · ${enDias(d.dias_restantes!)}`}
       </div>
       <Link className="enlace-editar" to={rutaDocumento(d)} aria-label={`${d.vence === null ? 'Registrar' : 'Abrir'} ${d.tipo_nombre} de ${d.titular}`}>
         {d.vence === null ? 'Registrar' : 'Abrir'}

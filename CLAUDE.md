@@ -92,4 +92,5 @@ Pruebas de base de datos: `supabase/tests/` (ver `README.md`).
   invitaciones, traducción de errores, tipos de la BD; `comun.ts` con la paginación compartida).
   `tipos-bd.ts` está escrito a mano a partir de las migraciones: si una migración cambia una tabla usada, actualízalo en el mismo commit.
 - `sesion/`: contexto con usuario, organizaciones y organización activa.
+- `estilos.css`: único archivo de estilos; los colores van en las variables de `:root`. `componentes/secciones.ts`: el menú.
 - `componentes/`, `paginas/`: pantallas. Nunca importan `@supabase/*` (ESLint lo bloquea).

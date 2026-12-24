@@ -9,7 +9,7 @@ import { Paginador } from '../../componentes/Paginador'
 import { useCarga } from '../../componentes/useCarga'
 import { enDias, rutaDocumento } from '../documentos/estado'
 
-/** Pantalla inicial: lo vencido, lo que falta y lo próximo de toda la flota. */
+/** Lo vencido, lo que falta y lo próximo de toda la flota. */
 export function Pendientes() {
   const { organizacionActiva } = useSesion()
   if (!puedeAdministrar(organizacionActiva)) return <Navigate to="/vehiculos" replace />
@@ -33,7 +33,7 @@ function Listado({ organizacionId }: { organizacionId: string }) {
     <>
       <ul className="lista">
         {filas.map((p) => (
-          <Fila key={p.clave} pendiente={p} />
+          <FilaPendiente key={p.clave} pendiente={p} />
         ))}
       </ul>
       {total > TAMANO_PAGINA && <Paginador pagina={pagina} tamano={TAMANO_PAGINA} total={total} alCambiar={setPagina} />}
@@ -41,12 +41,12 @@ function Listado({ organizacionId }: { organizacionId: string }) {
   )
 }
 
-function Fila({ pendiente: p }: { pendiente: Pendiente }) {
+export function FilaPendiente({ pendiente: p }: { pendiente: Pendiente }) {
   const { asunto, etiqueta, detalle, ruta, accion } = describir(p)
   return (
     <li>
       <div>
-        <strong>{p.titular ?? 'Gastos generales'}</strong> · {asunto} <span className="etiqueta alerta">{etiqueta}</span>
+        <span className={CLASES[p.situacion]}>{etiqueta}</span> <strong>{asunto}</strong> · {p.titular ?? 'Gastos generales'}
       </div>
       <div className="detalle">{detalle.filter(Boolean).join(' · ')}</div>
       <Link className="enlace-editar" to={ruta} aria-label={`${accion}: ${asunto} de ${p.titular ?? 'gastos generales'}`}>
@@ -58,8 +58,10 @@ function Fila({ pendiente: p }: { pendiente: Pendiente }) {
 
 const SITUACIONES: Record<Pendiente['situacion'], string> = { vencido: 'Vencido', falta: 'Falta', proximo: 'Por vencer' }
 
+const CLASES: Record<Pendiente['situacion'], string> = { vencido: 'etiqueta peligro', falta: 'etiqueta', proximo: 'etiqueta alerta' }
+
 function describir(p: Pendiente): { asunto: string; etiqueta: string; detalle: (string | null)[]; ruta: string; accion: string } {
-  const vence = p.fecha && `Vence el ${formatearFecha(p.fecha)} · ${enDias(p.dias_restantes!)}`
+  const vence = p.fecha && `${p.dias_restantes! < 0 ? 'Venció' : 'Vence'} el ${formatearFecha(p.fecha)} · ${enDias(p.dias_restantes!)}`
   switch (p.clase) {
     case 'documento':
       return {

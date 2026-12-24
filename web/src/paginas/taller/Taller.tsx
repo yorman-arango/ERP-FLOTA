@@ -21,7 +21,7 @@ import { Paginador } from '../../componentes/Paginador'
 import { useCarga } from '../../componentes/useCarga'
 
 const ESTADOS: Record<MantenimientoProximo['estado'], { nombre: string; clase: string }> = {
-  vencido: { nombre: 'Vencido', clase: 'etiqueta alerta' },
+  vencido: { nombre: 'Vencido', clase: 'etiqueta peligro' },
   cerca: { nombre: 'Ya casi toca', clase: 'etiqueta alerta' },
   falta_km: { nombre: 'Falta el kilometraje', clase: 'etiqueta apagada' },
   al_dia: { nombre: 'Al día', clase: 'etiqueta exito' },
@@ -61,7 +61,7 @@ export function Taller() {
           {proximos.map((p) => (
             <li key={p.servicio_id}>
               <div>
-                <strong>{p.placa}</strong> · {p.tipo_nombre} <span className={ESTADOS[p.estado].clase}>{ESTADOS[p.estado].nombre}</span>
+                <span className={ESTADOS[p.estado].clase}>{ESTADOS[p.estado].nombre}</span> <strong>{p.tipo_nombre}</strong> · {p.placa}
               </div>
               <div className="detalle">
                 Toca{' '}
@@ -142,10 +142,10 @@ function FilaKm({ bus, hoy, alGuardar }: { bus: KmVehiculo; hoy: string; alGuard
 
   return (
     <li>
-      <strong>
-        {bus.placa}
-        {bus.movil ? ` · móvil ${bus.movil}` : ''}
-      </strong>
+      <div>
+        <strong className="placa">{bus.placa}</strong>
+        {bus.movil && `móvil ${bus.movil}`}
+      </div>
       <div className="detalle">
         {bus.km === null ? 'Sin kilometraje' : `${formatearNumero(bus.km)} km · al ${formatearFecha(bus.fecha_km)}`}
       </div>
@@ -198,6 +198,7 @@ function Historial({ organizacionId, vehiculoId }: { organizacionId: string; veh
               <strong>{s.placa}</strong> · {s.tipo_nombre}
               {s.trabajo ? `: ${s.trabajo}` : ''}
             </div>
+            <div className="valor">{s.costo === null ? 'Sin costo' : formatearPesos(s.costo)}</div>
             <div className="detalle">{detalle(s)}</div>
             <Link className="enlace-editar" to={`/taller/${s.id}`} aria-label={`Abrir ${s.tipo_nombre} de ${s.placa} del ${formatearFecha(s.fecha_servicio)}`}>
               Abrir
@@ -215,7 +216,7 @@ function detalle(s: ServicioDetalle): string {
     formatearFecha(s.fecha_servicio),
     s.km !== null && `${formatearNumero(s.km)} km`,
     s.proveedor_nombre,
-    s.costo === null ? 'sin costo' : `${formatearPesos(s.costo)}${s.costo_origen === 'recibo' ? ' (del recibo)' : ''}`,
+    s.costo_origen === 'recibo' && 'del recibo',
     s.costo_compartido && 'mismo gasto que otro trabajo',
   ]
     .filter(Boolean)

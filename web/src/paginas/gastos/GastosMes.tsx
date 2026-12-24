@@ -17,6 +17,7 @@ import { esMes, formatearFecha, formatearPesos, nombreMes } from '../../lib/form
 import { puedeAdministrar, useSesion } from '../../sesion/ContextoSesion'
 import { AvisoCierre } from '../../componentes/AvisoCierre'
 import { Cargando } from '../../componentes/Cargando'
+import { Cifras } from '../../componentes/Cifras'
 import { ErrorConReintento } from '../../componentes/ErrorConReintento'
 import { NavegarMes } from '../../componentes/NavegarMes'
 import { Paginador } from '../../componentes/Paginador'
@@ -30,11 +31,7 @@ export function GastosMes() {
   const orgId = organizacionActiva?.id
   const [parametros, setParametros] = useSearchParams()
   const inicio = useCarga(orgId && admin ? orgId : null, async () => {
-    const [vehiculos, hoy, fijos] = await Promise.all([
-      opcionesVehiculos(orgId!),
-      hoyEnOrganizacion(orgId!),
-      fijosPendientes(orgId!),
-    ])
+    const [vehiculos, hoy, fijos] = await Promise.all([opcionesVehiculos(orgId!), hoyEnOrganizacion(orgId!), fijosPendientes(orgId!)])
     return { vehiculos, hoy, fijos }
   })
 
@@ -155,12 +152,12 @@ function Fila({ gasto: g, conBus }: { gasto: GastoDetalle; conBus: boolean }) {
   return (
     <li>
       <div>
-        <strong>{formatearPesos(g.valor)}</strong> · {titulo}{' '}
-        {g.origen !== 'gasto' && <span className="etiqueta">Recibo</span>}
+        <strong>{titulo}</strong> {g.origen !== 'gasto' && <span className="etiqueta">Recibo</span>}
         {g.pendiente > 0 && (
           <span className="etiqueta alerta">{g.pendiente < g.valor ? `Se deben ${formatearPesos(g.pendiente)}` : 'Se debe'}</span>
         )}
       </div>
+      <div className="valor">{formatearPesos(g.valor)}</div>
       <div className="detalle">{detalle.join(' · ')}</div>
       <Link className="enlace-editar" to={destino} aria-label={`Abrir ${titulo} del ${formatearFecha(g.fecha_servicio)}`}>
         {g.origen === 'gasto' ? 'Abrir' : 'Ver recibo'}
@@ -186,8 +183,9 @@ function Totales({ filas, resumen, mes, porBus, alVer }: PropsTotales) {
         resumen.dias_sin_acpm > 0 && `${resumen.dias_sin_acpm} días sin ACPM`,
       ].filter(Boolean)
     : []
-  return (
-    <>
+  const categorias = (
+    <section className="seccion">
+      <h2>Por categoría</h2>
       <dl className="totales">
         {filas
           .filter((f) => f.tipo === 'categoria')
@@ -197,32 +195,46 @@ function Totales({ filas, resumen, mes, porBus, alVer }: PropsTotales) {
               <dd>{formatearPesos(f.valor)}</dd>
             </div>
           ))}
-        <div className="total-final">
-          <dt>Total de {nombreMes(mes)}</dt>
-          <dd>{formatearPesos(valorDe('total'))}</dd>
-        </div>
       </dl>
-      {valorDe('pendiente') > 0 && <p className="ayuda">De ese total, todavía se deben {formatearPesos(valorDe('pendiente'))}.</p>}
       {valorDe('reposicion') > 0 && (
         <p className="ayuda">Aparte, la empresa repuso {formatearPesos(valorDe('reposicion'))}: es un ingreso, no un gasto.</p>
       )}
       {falta.length > 0 && <p className="ayuda">El total puede subir: en el registro diario hay {falta.join(' y ')}.</p>}
-      {porBus && buses.length > 0 && (
-        <section className="seccion">
-          <h2>Por bus</h2>
-          <ul className="lista">
-            {buses.map((f) => (
-              <li key={f.id ?? 'generales'}>
-                <strong>{f.nombre ?? 'Gastos generales'}</strong>
-                <div className="detalle">{formatearPesos(f.valor)}</div>
-                <button className="secundario enlace-editar" onClick={() => alVer(f.id ?? 'generales')} aria-label={`Ver ${f.nombre ?? 'gastos generales'}`}>
-                  Ver
-                </button>
-              </li>
-            ))}
-          </ul>
-          <p className="ayuda">Los gastos generales no se reparten entre los buses.</p>
-        </section>
+    </section>
+  )
+  return (
+    <>
+      <Cifras
+        cifras={[
+          { nombre: `Total de ${nombreMes(mes)}`, valor: formatearPesos(valorDe('total')) },
+          { nombre: 'Todavía se debe', valor: formatearPesos(valorDe('pendiente')) },
+        ]}
+      />
+      {!porBus || buses.length === 0 ? (
+        categorias
+      ) : (
+        <div className="en-columnas">
+          {categorias}
+          <section className="seccion">
+            <h2>Por bus</h2>
+            <ul className="lista">
+              {buses.map((f) => (
+                <li key={f.id ?? 'generales'}>
+                  <strong>{f.nombre ?? 'Gastos generales'}</strong>
+                  <div className="valor">{formatearPesos(f.valor)}</div>
+                  <button
+                    className="secundario enlace-editar"
+                    onClick={() => alVer(f.id ?? 'generales')}
+                    aria-label={`Ver ${f.nombre ?? 'gastos generales'}`}
+                  >
+                    Ver
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="ayuda">Los gastos generales no se reparten entre los buses.</p>
+          </section>
+        </div>
       )}
     </>
   )

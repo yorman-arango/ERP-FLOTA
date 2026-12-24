@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { cierresDelMes } from '../lib/datos'
 import { nombreMes } from '../lib/formato'
+import { Icono } from './Icono'
 import { useCarga } from './useCarga'
 
 type Props = { organizacionId: string; mes: string; children: string }
@@ -11,7 +12,7 @@ export function AvisoCierre({ organizacionId, mes, children }: Props) {
   if (!carga.datos?.vigente) return null
   return (
     <div className="cuadre" role="status">
-      <strong>🔒 {nombreMes(mes)} está cerrado</strong>
+      <strong><Icono nombre="candado" tamano={17} /> {nombreMes(mes)} está cerrado</strong>
       <p>
         {children} <Link to={`/liquidacion?mes=${mes}`}>Ver el cierre</Link>
       </p>

@@ -30,10 +30,11 @@ export function Recogidas() {
         <ul className="lista">
           {saldos.map((s) => (
             <li key={s.vehiculo_id} className={s.activo ? '' : 'inactivo'}>
-              <strong>
-                {s.placa}
-                {s.movil ? ` · móvil ${s.movil}` : ''}
-              </strong>
+              <div>
+                <strong className="placa">{s.placa}</strong>
+                {s.movil && `móvil ${s.movil}`}
+              </div>
+              {s.saldo !== null && <div className="valor">{formatearPesos(s.saldo)}</div>}
               <div className="detalle">{detalle(s)}</div>
               <Link className="enlace-editar" to={`/recogidas/${s.vehiculo_id}`} aria-label={`Abrir recogidas de ${s.placa}`}>
                 Abrir
@@ -48,6 +49,5 @@ export function Recogidas() {
 
 function detalle(s: SaldoPorRecoger): string {
   if (s.saldo === null) return 'Falta indicar desde cuándo contar'
-  const ultima = s.ultima_recogida ? `última recogida ${formatearFecha(s.ultima_recogida)}` : 'sin recogidas'
-  return `Por recoger: ${formatearPesos(s.saldo)} · ${ultima}`
+  return s.ultima_recogida ? `Por recoger · última recogida ${formatearFecha(s.ultima_recogida)}` : 'Por recoger · sin recogidas'
 }

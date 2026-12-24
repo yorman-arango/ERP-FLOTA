@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ingresar, traducirError } from '../lib/datos'
 import { useSesion } from '../sesion/ContextoSesion'
 import { Cargando } from '../componentes/Cargando'
+import { Marca } from '../componentes/Marca'
 
 export function Ingresar() {
   const { usuario } = useSesion()
@@ -31,8 +32,11 @@ export function Ingresar() {
 
   return (
     <main className="centrado">
+      <div className="marca">
+        <Marca />
+      </div>
       <form className="tarjeta" onSubmit={(e) => void alEnviar(e)}>
-        <h1>Flota</h1>
+        <h1>Ingresar</h1>
         <p className="ayuda">Ingresa con el correo y la contraseña que te dieron.</p>
         <label>
           Correo
