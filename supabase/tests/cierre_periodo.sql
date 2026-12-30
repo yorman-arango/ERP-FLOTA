@@ -126,7 +126,7 @@ begin
   perform public.cerrar_mes(org, '2026-02-20', ' Faltan recibos ');
   perform pg_temp.ok((select jsonb_agg(to_jsonb(l)) from public.liquidacion_mes(org, '2026-02-01') l) = antes, 'RN-LIQ-02 la foto es igual a lo que se veía antes de cerrar');
   select * into r from public.cierre_periodo where organizacion_id = org;
-  perform pg_temp.ok(r.mes = '2026-02-01' and r.motor_version = 1 and r.cerrado_por = prop and r.motivo_incompleto = 'Faltan recibos', 'RN-LIQ-02 el cierre guarda mes, versión del motor, quién y motivo');
+  perform pg_temp.ok(r.mes = '2026-02-01' and r.motor_version = 2 and r.cerrado_por = prop and r.motivo_incompleto = 'Faltan recibos', 'RN-LIQ-02 el cierre guarda mes, versión del motor, quién y motivo');
   perform pg_temp.ok(r.totales_snapshot::text not like '%AAA131%', 'La foto no copia la placa');
   perform pg_temp.ok((select sum(c.valor) from public.liquidacion_categorias(org, '2026-02-01') c) = 480000
     and (select c.valor from public.liquidacion_categorias(org, '2026-02-01', pg_temp.bus()) c where c.categoria_id = pg_temp.cat('varios')) = 100000, 'La foto guarda en qué se gastó: 2 × 80.000 − 60.000 en Varios');

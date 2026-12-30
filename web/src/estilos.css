@@ -410,3 +410,22 @@ fieldset.opciones.en-linea { flex-direction: row; flex-wrap: wrap; gap: 0.5rem 1
 .barra.incompleta { background: repeating-linear-gradient(45deg, var(--color) 0 3px, #fff 3px 5px); border: 1px solid var(--color); }
 .barra.contexto { opacity: 0.5; }
 .cero { position: absolute; background: var(--suave); }
+
+/* Tarjeta integral: el documento al lado de lo que se leyó */
+.comparar { display: grid; gap: 1rem; align-items: start; }
+.documento { display: flex; flex-direction: column; gap: 0.5rem; }
+.documento img { width: 100%; border-radius: var(--radio); background: #fff; }
+.fila-cobro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 7.5rem) 44px; gap: 0.2rem 0.4rem; }
+.fila-cobro > .ayuda { grid-column: 1 / -1; }
+.fila-cobro > button { padding-inline: 0; }
+.fila-cobro > .sugerencia { grid-column: 1 / -1; justify-self: start; padding-inline: 0.8rem; }
+.plegable fieldset.opciones { margin: 0.75rem 0; }
+@media (min-width: 1000px) {
+  .comparar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .comparar > .documento { position: sticky; top: 1rem; }
+  .comparar > .formulario { margin-top: 0; }
+}
+@media (max-width: 600px) {
+  .fila-cobro { grid-template-columns: minmax(0, 1fr) 44px; padding-bottom: 0.4rem; }
+  .fila-cobro > input:first-child { grid-column: 1 / -1; }
+}

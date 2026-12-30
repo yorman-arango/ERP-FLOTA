@@ -237,6 +237,7 @@ export type {
   EstadoDia,
   FilaApartado,
   FilaFondo,
+  FilaTarjetaMes,
   FilaSemana,
   CuadreRecibo,
   DiaOperacion,
@@ -255,3 +256,19 @@ export {
   type Emergencia,
   type DatosEmergencia,
 } from './fondo'
+export {
+  tarjetasDelMes,
+  obtenerTarjeta,
+  lineasTarjeta,
+  conceptosTarjeta,
+  cambiarConceptoTarjeta,
+  subirDocumentoTarjeta,
+  enlaceDocumentoTarjeta,
+  guardarTarjeta,
+  pagarTarjeta,
+  anularTarjeta,
+  type Tarjeta,
+  type LineaTarjeta,
+  type ConceptoTarjeta,
+  type DatosTarjeta,
+} from './tarjetas'

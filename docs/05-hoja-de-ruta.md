@@ -85,7 +85,7 @@ Plan: `docs/plan-cambios-cliente.md`.
 - [x] A · Anticipo y fondo diarios, la semana en el recibo y el acumulado del mes.
 - [x] B · Directorio de talleres.
 - [x] C1 · Fondo de emergencias: aportado, usado y saldo por bus y global.
-- [ ] C2 · Tarjeta integral: leerla, compararla con los anticipos y saber cuánto falta por pagar.
+- [x] C2 · Tarjeta integral: leerla, compararla con los anticipos y saber cuánto falta por pagar.
 - [ ] E · Cierre de año y reporte anual interactivo.
 
 ## Módulo 6 · Conciliación con la transportadora (módulo activable)
@@ -93,7 +93,7 @@ Plan: `docs/plan-cambios-cliente.md`.
 Bloqueado hasta recibir los ejemplos de documentos (P-01, P-02).
 
 - [ ] Tabla `importacion` con hash único; lectores por tipo de documento con revisión humana.
-- [ ] Comprobante, tarjeta integral (desfase de un mes), estado de cuentas, giros, fondo.
+- [ ] Comprobante, estado de cuentas, giros.
 - [ ] Reporte de conciliación: diario vs. liquidación vs. transportadora.
 
 ## Módulo 7 · Crecimiento

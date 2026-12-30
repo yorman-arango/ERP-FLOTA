@@ -33,6 +33,9 @@ import { Anticipos } from './paginas/anticipos/Anticipos'
 import { Fondo } from './paginas/fondo/Fondo'
 import { NuevaEmergencia } from './paginas/fondo/NuevaEmergencia'
 import { DetalleEmergencia } from './paginas/fondo/DetalleEmergencia'
+import { Tarjetas } from './paginas/tarjetas/Tarjetas'
+import { NuevaTarjeta } from './paginas/tarjetas/NuevaTarjeta'
+import { DetalleTarjeta } from './paginas/tarjetas/DetalleTarjeta'
 import { Resumen } from './paginas/resumen/Resumen'
 import { Inicio } from './paginas/inicio/Inicio'
 import { Pendientes } from './paginas/pendientes/Pendientes'
@@ -63,6 +66,9 @@ export function App() {
               <Route path="/pendientes" element={<Pendientes />} />
               <Route path="/resumen" element={<Resumen />} />
               <Route path="/anticipos" element={<Anticipos />} />
+              <Route path="/tarjetas" element={<Tarjetas />} />
+              <Route path="/tarjetas/nueva" element={<NuevaTarjeta />} />
+              <Route path="/tarjetas/:id" element={<DetalleTarjeta />} />
               <Route path="/fondo" element={<Fondo />} />
               <Route path="/fondo/nueva" element={<NuevaEmergencia />} />
               <Route path="/fondo/:id" element={<DetalleEmergencia />} />

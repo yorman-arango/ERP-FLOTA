@@ -7,7 +7,7 @@ Quien lidera el proyecto los pidió y autorizó empezar de inmediato. Una rama y
 | A | Anticipo y fondo por día en el recibo, la semana a la vista y el acumulado del mes | Nada: estaban planeados para el Módulo 6 | Hecha |
 | B | Directorio de talleres: datos de contacto, qué hizo cada uno y cuánto se le ha pagado | `proveedor.es_taller`, con nombre, NIT y teléfono, escondido en Configuración | Hecha |
 | C1 | Fondo de emergencias: lo aportado y usado por cada bus y el valor global | Solo el aporte diario y el total del mes | Hecha |
-| C2 | Tarjeta integral: subir el documento, leerlo, compararlo con los anticipos, saber cuánto falta por pagar y contarla como gasto | Nada | En curso |
+| C2 | Tarjeta integral: subir el documento, leerlo, compararlo con los anticipos, saber cuánto falta por pagar y contarla como gasto | Nada | Hecha |
 | E | Cierre de año y reporte anual interactivo, general y por bus | Cierre de cada mes y Resumen de seis meses | Pendiente |
 
 ## Decisiones

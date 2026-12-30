@@ -3,6 +3,25 @@
 Actualizar al final de cada sesión: qué quedó hecho, qué quedó a medias y qué decisiones se tomaron.
 Es la memoria del proyecto entre sesiones.
 
+## Estado al 2026-12-29 (final del día): Tarjeta integral (rama `tarjeta-integral`)
+
+**Fase:** etapa C2 de `docs/plan-cambios-cliente.md`, lista y probada en local. Sale de `fondo-emergencias`: se fusiona después de ella.
+**Falta aplicar su migración** (`README.md` §24).
+
+### Hecho
+- Pantalla Tarjeta integral (`/tarjetas`, en Dinero): cuánto falta por pagar en total y por bus, y a qué bus le falta la tarjeta.
+- Subir el PDF o la foto: la app lee placa, periodo, cobros y total en el mismo equipo; se revisa al lado del documento y solo se guarda si suma.
+- Registrar el pago, y marcar qué cobros ya están en los recibos.
+- **714 comprobaciones** de base de datos pasan en local (42 nuevas), más 66 pruebas unitarias. Las 20 reglas rotas a propósito se detectan.
+- Lectura probada con la tarjeta real (14 cobros, suma exacta), una ficticia y una «foto» simulada. **No se ha probado con una foto real de celular.**
+
+### Decisiones
+- Lo que sobra solo se arrastra si está la tarjeta del mes anterior: sin ella no se sabe cuánto sobró.
+- El número de la tarjeta no siempre se lee; es opcional.
+
+### Siguiente paso
+Respuestas del cliente a P-31, P-32 y P-33. Después, etapa E: cierre de año e informe anual.
+
 ## Estado al 2026-12-29 (noche): Fondo de emergencias (rama `fondo-emergencias`)
 
 **Fase:** anticipos y talleres están en `main`, publicados y con sus migraciones aplicadas. El fondo está listo y probado en local.
