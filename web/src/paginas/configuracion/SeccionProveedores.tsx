@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { guardarProveedor, listarProveedores, TAMANO_PAGINA, traducirError, type DatosProveedor, type Proveedor } from '../../lib/datos'
+import { listarProveedores, TAMANO_PAGINA, type Proveedor } from '../../lib/datos'
 import { Cargando } from '../../componentes/Cargando'
 import { ErrorConReintento } from '../../componentes/ErrorConReintento'
+import { FormularioProveedor } from '../../componentes/FormularioProveedor'
 import { Paginador } from '../../componentes/Paginador'
 import { useCarga } from '../../componentes/useCarga'
 
@@ -21,7 +22,7 @@ export function SeccionProveedores({ organizacionId }: { organizacionId: string 
         )}
       </div>
       {abierto && (
-        <Formulario
+        <FormularioProveedor
           key={abierto === 'nuevo' ? 'nuevo' : abierto.id}
           organizacionId={organizacionId}
           proveedor={abierto === 'nuevo' ? null : abierto}
@@ -61,82 +62,5 @@ export function SeccionProveedores({ organizacionId }: { organizacionId: string 
         </>
       )}
     </section>
-  )
-}
-
-type PropsFormulario = { organizacionId: string; proveedor: Proveedor | null; alCerrar: () => void; alTerminar: () => void }
-
-function Formulario({ organizacionId, proveedor, alCerrar, alTerminar }: PropsFormulario) {
-  const [datos, setDatos] = useState<DatosProveedor>({
-    nombre: proveedor?.nombre ?? '',
-    nit: proveedor?.nit ?? '',
-    telefono: proveedor?.telefono ?? '',
-    es_taller: proveedor?.es_taller ?? false,
-    activo: proveedor?.activo ?? true,
-  })
-  const [ocupado, setOcupado] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  function cambiar<K extends keyof DatosProveedor>(campo: K, nuevo: DatosProveedor[K]) {
-    setDatos((d) => ({ ...d, [campo]: nuevo }))
-  }
-
-  async function guardar() {
-    setOcupado(true)
-    setError(null)
-    try {
-      await guardarProveedor(organizacionId, datos, proveedor?.id)
-      alTerminar()
-    } catch (err) {
-      setError(traducirError(err).message)
-      setOcupado(false)
-    }
-  }
-
-  return (
-    <form
-      className="formulario formulario-seccion"
-      onSubmit={(e) => {
-        e.preventDefault()
-        void guardar()
-      }}
-    >
-      <label>
-        Nombre *
-        <input required value={datos.nombre} onChange={(e) => cambiar('nombre', e.target.value)} />
-      </label>
-      <label>
-        NIT o cédula
-        <input inputMode="numeric" value={datos.nit} onChange={(e) => cambiar('nit', e.target.value)} />
-        <small className="ayuda">Sin el dígito de verificación.</small>
-      </label>
-      <label>
-        Teléfono
-        <input type="tel" value={datos.telefono} onChange={(e) => cambiar('telefono', e.target.value)} />
-      </label>
-      <label className="casilla">
-        <input type="checkbox" checked={datos.es_taller} onChange={(e) => cambiar('es_taller', e.target.checked)} />
-        Es un taller
-      </label>
-      {proveedor && (
-        <label className="casilla">
-          <input type="checkbox" checked={datos.activo} onChange={(e) => cambiar('activo', e.target.checked)} />
-          Activo
-        </label>
-      )}
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
-      <div className="acciones">
-        <button type="submit" disabled={ocupado}>
-          {ocupado ? 'Guardando…' : 'Guardar'}
-        </button>
-        <button type="button" className="secundario" onClick={alCerrar}>
-          Cancelar
-        </button>
-      </div>
-    </form>
   )
 }

@@ -45,11 +45,11 @@ const CLAVES: Record<ClaveParametro, { nombre: string; ayuda: string }> = {
   },
   dias_aviso_mantenimiento: {
     nombre: 'Días antes para avisar un mantenimiento',
-    ayuda: 'En Taller, avisa que ya casi toca cuando falten estos días o menos.',
+    ayuda: 'En Mantenimiento, avisa que ya casi toca cuando falten estos días o menos.',
   },
   km_aviso_mantenimiento: {
     nombre: 'Kilómetros antes para avisar un mantenimiento',
-    ayuda: 'En Taller, avisa que ya casi toca cuando falten estos kilómetros o menos.',
+    ayuda: 'En Mantenimiento, avisa que ya casi toca cuando falten estos kilómetros o menos.',
   },
   dias_aviso_documento: {
     nombre: 'Días antes para avisar un documento',

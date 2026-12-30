@@ -246,6 +246,13 @@ Va después del §20, y **antes de publicar la app**: el recibo diario y Recogid
 1. En SQL Editor, ejecuta `supabase/migrations/20261229120000_anticipos_fondo.sql` una sola vez.
 2. Ejecuta `supabase/tests/anticipos_fondo.sql` (24 comprobaciones).
 
+## 22. Directorio de talleres
+
+Va después del §21, y **antes de publicar la app**: Configuración y Talleres necesitan estas columnas.
+
+1. En SQL Editor, ejecuta `supabase/migrations/20261229180000_directorio_talleres.sql` una sola vez.
+2. Ejecuta `supabase/tests/directorio_talleres.sql` (12 comprobaciones).
+
 ## Hábitos que protegen el proyecto
 
 - `git push` al terminar cada tarea: es tu respaldo real.

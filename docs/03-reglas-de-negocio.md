@@ -121,6 +121,7 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 | RN-MAN-03 | El kilometraje de un bus es el dato más reciente entre lecturas, servicios y tanqueos | `km_vehiculo` | ✅ |
 | RN-MAN-04 | Un mantenimiento vence por fecha o por kilometraje, lo que llegue primero; se avisa antes según lo configurado (15 días y 500 km al inicio) | `mantenimiento_proximo` | ✅ |
 | RN-MAN-05 | Solo cuenta el último servicio de cada tipo; al anularlo vuelve el aviso del anterior | `mantenimiento_proximo` | ✅ |
+| RN-MAN-06 | Lo gastado con un taller cuenta cada gasto una sola vez, aunque pague varios trabajos, y un mismo gasto no se cuenta en dos talleres | `taller_detalle` | ✅ |
 
 ## Documentos y alertas (RN-ALE)
 

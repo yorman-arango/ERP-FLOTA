@@ -151,6 +151,7 @@ export type ResumenMes = {
   provisional: boolean
 }
 
+type DatosContacto = { contacto: string | null; direccion: string | null; trabajos: string | null; notas: string | null }
 type Marcas = { created_at: string; updated_at: string }
 
 export type Database = {
@@ -418,9 +419,10 @@ export type Database = {
           telefono: string | null
           es_taller: boolean
           activo: boolean
-        } & Marcas
-        Insert: { organizacion_id: string; nombre: string; nit?: string | null; telefono?: string | null; es_taller?: boolean }
-        Update: { nombre?: string; nit?: string | null; telefono?: string | null; es_taller?: boolean; activo?: boolean }
+        } & DatosContacto &
+          Marcas
+        Insert: { organizacion_id: string; nombre: string; nit?: string | null; telefono?: string | null; es_taller?: boolean } & Partial<DatosContacto>
+        Update: { nombre?: string; nit?: string | null; telefono?: string | null; es_taller?: boolean; activo?: boolean } & Partial<DatosContacto>
         Relationships: []
       }
       tipo_mantenimiento: {
@@ -805,6 +807,23 @@ export type Database = {
         }
         Relationships: []
       }
+      // Solo los proveedores marcados como taller.
+      taller_detalle: {
+        Row: {
+          id: string
+          organizacion_id: string
+          nombre: string
+          nit: string | null
+          telefono: string | null
+          es_taller: boolean
+          activo: boolean
+          servicios: number
+          ultimo_servicio: string | null
+          gastado: number
+          pendiente: number
+        } & DatosContacto
+        Relationships: []
+      }
       registro_diario_detalle: {
         Row: {
           id: string
@@ -994,6 +1013,7 @@ export type FilaGastoFijo = Database['public']['Tables']['gasto_fijo']['Row']
 export type FilaGastoFijoMes = Database['public']['Views']['gasto_fijo_mes']['Row']
 export type FilaTipoMantenimiento = Database['public']['Tables']['tipo_mantenimiento']['Row']
 export type FilaKmVehiculo = Database['public']['Views']['km_vehiculo']['Row']
+export type FilaTallerDetalle = Database['public']['Views']['taller_detalle']['Row']
 export type FilaServicioDetalle = Database['public']['Views']['servicio_detalle']['Row']
 export type FilaMantenimientoProximo = Database['public']['Views']['mantenimiento_proximo']['Row']
 export type FilaLinea = Database['public']['Tables']['registro_diario_linea']['Row']

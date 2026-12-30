@@ -3,6 +3,20 @@
 Actualizar al final de cada sesión: qué quedó hecho, qué quedó a medias y qué decisiones se tomaron.
 Es la memoria del proyecto entre sesiones.
 
+## Estado al 2026-12-29 (después): Directorio de talleres (rama `directorio-talleres`)
+
+**Fase:** etapa B de `docs/plan-cambios-cliente.md`, lista y probada en local. Sale de la rama `anticipos-y-fondo`: se fusiona después de ella.
+**Falta aplicar su migración** (`README.md` §22).
+
+### Hecho
+- Pantalla Talleres (`/talleres`, en Flota): directorio con buscador, botón para llamar, lo gastado, lo que se debe y los servicios de cada uno.
+- La pantalla que se llamaba Taller ahora es Mantenimiento; su ruta `/taller` no cambió.
+- **640 comprobaciones** de base de datos pasan en local (12 nuevas, que detectan 7 reglas rotas a propósito), más 58 pruebas unitarias.
+
+### Decisiones
+- No se creó otra tabla: un taller es un proveedor. Los que ya se crearon al registrar servicios aparecen solos.
+- Lo que hace cada taller es texto, no un catálogo.
+
 ## Estado al 2026-12-29: Anticipo y fondo (rama `anticipos-y-fondo`)
 
 **Fase:** el Resumen y el estilo Grafito están en `main`, publicados y con sus migraciones aplicadas. Empezaron los cambios que pidió el

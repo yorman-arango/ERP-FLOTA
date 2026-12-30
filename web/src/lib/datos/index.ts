@@ -151,6 +151,8 @@ export {
   type PagoDetalle,
 } from './facturas'
 export {
+  listarTalleres,
+  obtenerTaller,
   listarProximos,
   listarKm,
   registrarKm,
@@ -165,6 +167,7 @@ export {
   type KmVehiculo,
   type MantenimientoProximo,
   type ServicioDetalle,
+  type TallerDetalle,
   type TipoMantenimiento,
 } from './talleres'
 export {

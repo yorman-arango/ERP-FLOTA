@@ -28,8 +28,8 @@ Las 55 entidades de la versión Base44 y a dónde van. "Se calcula" significa qu
 | DocumentoVehiculo | `documento` | Una fila por versión; `dias_restantes`, `estado`, `color_estado` y banderas de alerta se calculan |
 | HistorialDocumental | `documento` (versiones anteriores) | Se consolida |
 | BusAlertas | `alerta` | No migra; se regenera |
-| Taller | `taller` | Migra; texto libre de especialidades pasa a catálogo |
-| BusEspecialidadesTaller | `especialidad_taller` | Migra como catálogo |
+| Taller | `proveedor` con `es_taller` | Migra nombre, teléfono, contacto, dirección y qué trabajos hace |
+| BusEspecialidadesTaller | `proveedor.trabajos` | Texto; lo que de verdad hizo cada taller sale de sus servicios |
 | BusHistorialTaller | `servicio_taller` | Se consolida |
 
 ## 2. Liquidación mensual
