@@ -356,6 +356,19 @@ fieldset.opciones.en-linea { flex-direction: row; flex-wrap: wrap; gap: 0.5rem 1
 .formulario .plegable { padding: 0; margin: 0; }
 .lista .plegable { grid-column: 1 / -1; flex-basis: 100%; padding: 0; margin: 0; background: transparent; }
 
+/* La semana de un bus, sobre el formulario del recibo */
+.plegable.semana { max-width: none; margin-bottom: 1rem; }
+.semana .ayuda { padding: 0.5rem 0; font-size: 0.93rem; }
+.tabla-ancha { overflow-x: auto; }
+.tabla-ancha table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+.tabla-ancha th, .tabla-ancha td { padding: 0.35rem 0.6rem; text-align: right; white-space: nowrap; border-top: 1px solid var(--linea); }
+.tabla-ancha thead th { border-top: 0; color: var(--suave); font-weight: 400; }
+.tabla-ancha tr > th:first-child { text-align: left; position: sticky; left: 0; background: var(--panel); }
+.tabla-ancha .sin-valores { text-align: left; color: var(--suave); }
+.tabla-ancha .este-dia > * { background: var(--alerta-fondo); }
+.tabla-ancha .este-dia > th:first-child { background: var(--alerta-fondo); }
+.tabla-ancha tfoot > tr > * { font-weight: 600; border-top: 2px solid var(--grafito); }
+
 /* Resumen con gráficas: barras dibujadas con CSS. */
 .graficas { display: grid; gap: 1rem; }
 @media (min-width: 700px) {

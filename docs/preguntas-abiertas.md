@@ -32,3 +32,6 @@ las demás las decide quien lidera el proyecto.
 | P-25 | ¿Quiere avisos por **correo** y quién los recibe? Necesita un dominio propio | Módulo 4, etapas C y D | [cliente] |
 | P-26 | Para decir «el bus me dejó esto», ¿resta algo más que los gastos: **cuota del crédito** del bus, un ahorro para reparaciones, su propio sueldo? | Módulo 5 (no frena la etapa A, pero puede cambiar el resultado) | [cliente] |
 | P-27 | Cuando alguien **devuelve un préstamo**, ¿esa plata se anota en el recibo como algo que suma, o llega aparte? Hoy el abono se registra aparte; si además se anotara en el recibo, contaría como ingreso del bus | Módulo 5 (no frena la etapa B) | [cliente] |
+| P-28 | **Foto de una tarjeta integral real** (con los datos personales tapados). ¿Llega una por bus o una por toda la flota, y qué cobros trae? | Cambios del cliente, etapas C y D | [cliente] |
+| P-29 | Si los anticipos de un mes **superan** el valor de la tarjeta, ¿lo que sobra pasa al mes siguiente o se devuelve? | Etapa C (RN-APA-04) | [cliente] |
+| P-30 | Lo que cobra la tarjeta (administración, seguros...), ¿ya lo registra como gasto o gasto fijo? Si es así, la tarjeta no debe crear otro. Y el **fondo**, ¿para qué se usa y cómo se anota cuando se gasta? | Etapa C y retiros del fondo | [cliente] |

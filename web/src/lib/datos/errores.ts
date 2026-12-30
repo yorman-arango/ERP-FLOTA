@@ -65,6 +65,7 @@ const MENSAJES_RESTRICCION: Record<string, (detalle: string | undefined) => stri
   categoria_nombre_unico: () => 'Ya existe una categoría con ese nombre.',
   categoria_nombre_valido: () => 'Escribe el nombre de la categoría.',
   categoria_basica_activa: () => 'ACPM y Otros no se pueden inactivar: los usa el sistema.',
+  registro_diario_apartado_valido: () => 'El anticipo y el fondo no pueden ser negativos.',
   proveedor_nombre_unico: () => 'Ya existe un proveedor con ese nombre. Búscalo en la lista.',
   proveedor_nombre_valido: () => 'Escribe el nombre del proveedor.',
   proveedor_nit_unico: () => 'Ya existe un proveedor con ese NIT.',

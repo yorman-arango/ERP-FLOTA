@@ -21,7 +21,7 @@ export function Recogidas() {
   return (
     <section>
       <h1>Recogidas</h1>
-      <p className="ayuda">El neto de los recibos menos lo que ya recogiste de cada bus.</p>
+      <p className="ayuda">El neto de los recibos, menos lo que separaste para anticipos y fondo y lo que ya recogiste.</p>
       {saldos.length === 0 ? (
         <p className="vacio">
           Todavía no hay buses. <Link to="/vehiculos/nuevo">Crea el primero</Link>.

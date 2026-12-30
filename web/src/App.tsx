@@ -27,6 +27,7 @@ import { Liquidacion } from './paginas/liquidacion/Liquidacion'
 import { Prestamos } from './paginas/prestamos/Prestamos'
 import { NuevoPrestamo } from './paginas/prestamos/NuevoPrestamo'
 import { DetallePrestamo } from './paginas/prestamos/DetallePrestamo'
+import { Anticipos } from './paginas/anticipos/Anticipos'
 import { Resumen } from './paginas/resumen/Resumen'
 import { Inicio } from './paginas/inicio/Inicio'
 import { Pendientes } from './paginas/pendientes/Pendientes'
@@ -56,6 +57,7 @@ export function App() {
               <Route path="/inicio" element={<Inicio />} />
               <Route path="/pendientes" element={<Pendientes />} />
               <Route path="/resumen" element={<Resumen />} />
+              <Route path="/anticipos" element={<Anticipos />} />
               <Route path="/gastos" element={<GastosMes />} />
               <Route path="/gastos/fijos" element={<GastosFijos />} />
               <Route path="/gastos/nuevo" element={<FormularioGasto />} />

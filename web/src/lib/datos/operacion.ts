@@ -4,9 +4,11 @@ import { traerTodo } from './comun'
 import type {
   CuadreRecibo,
   DiaOperacion,
+  FilaApartado,
   FilaCarga,
   FilaLinea,
   FilaRegistroDetalle,
+  FilaSemana,
   PagadoCon,
   ResumenMes,
   SentidoConcepto,
@@ -31,6 +33,9 @@ export type DatosRecibo = {
   viajes: number | null
   total_recibo: number | null
   neto_recibo: number | null
+  /** Lo que se separa del neto ese día. No entra en el cuadre. */
+  anticipo: number
+  fondo: number
   origen: 'recibo' | 'base44'
   sin_tanqueo: boolean
   observaciones: string | null
@@ -46,7 +51,7 @@ export type DatosRecibo = {
 }
 
 const COLUMNAS_REGISTRO =
-  'id, vehiculo_id, fecha_servicio, estado_dia, conductor_id, pasajeros, viajes, total_recibo, neto_recibo, origen, sin_tanqueo, observaciones, diferencia_aceptada_motivo, placa, movil, conductor_nombre, descuentos, adiciones, sueldo, acpm_producido, acpm_otro, neto_calculado, diferencia_neto, total_esperado, diferencia_total, sueldo_esperado, diferencia_sueldo, neto_cuadra, total_cuadra, sueldo_cuadra, estado, falta_acpm'
+  'id, vehiculo_id, fecha_servicio, estado_dia, conductor_id, pasajeros, viajes, total_recibo, neto_recibo, origen, sin_tanqueo, observaciones, diferencia_aceptada_motivo, placa, movil, conductor_nombre, descuentos, adiciones, sueldo, acpm_producido, acpm_otro, neto_calculado, diferencia_neto, total_esperado, diferencia_total, sueldo_esperado, diferencia_sueldo, neto_cuadra, total_cuadra, sueldo_cuadra, estado, falta_acpm, anticipo, fondo, queda'
 
 /** Fecha de hoy según la zona horaria de la organización (RN-TIE-06). */
 export async function hoyEnOrganizacion(organizacionId: string): Promise<string> {
@@ -71,6 +76,20 @@ export async function obtenerMes(vehiculoId: string, mes: string): Promise<{ dia
 /** Solo el estado de cada día, sin los totales. `mes` es cualquier fecha de ese mes. */
 export async function diasDelMes(vehiculoId: string, mes: string): Promise<DiaOperacion[]> {
   const { data, error } = await supabase.rpc('mes_operacion', { p_vehiculo: vehiculoId, p_mes: mes })
+  if (error) throw traducirError(error)
+  return data
+}
+
+/** La semana de un bus (de lunes a domingo) que contiene `fecha`, con su total y el del mes. */
+export async function semanaDelBus(vehiculoId: string, fecha: string): Promise<FilaSemana[]> {
+  const { data, error } = await supabase.rpc('semana_operacion', { p_vehiculo: vehiculoId, p_fecha: fecha })
+  if (error) throw traducirError(error)
+  return data
+}
+
+/** Anticipos y fondo separados en un mes ("2026-10"), por bus y en total. */
+export async function apartadosDelMes(organizacionId: string, mes: string): Promise<FilaApartado[]> {
+  const { data, error } = await supabase.rpc('apartados_mes', { p_org: organizacionId, p_mes: `${mes}-01` })
   if (error) throw traducirError(error)
   return data
 }

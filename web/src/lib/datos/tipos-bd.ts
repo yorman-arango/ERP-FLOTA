@@ -77,6 +77,31 @@ export type TotalGastos = {
   nombre: string | null
   valor: number
 }
+/** Fila de semana_operacion(). 'semana' y 'mes' son totales, sin fecha. Los valores son null en un día sin recibo. */
+export type FilaSemana = {
+  tipo: 'dia' | 'semana' | 'mes'
+  fecha: string | null
+  estado: EstadoDia | null
+  producido: number | null
+  gastos: number | null
+  neto: number | null
+  anticipo: number | null
+  fondo: number | null
+  queda: number | null
+}
+
+/** Fila de apartados_mes(): el anticipo y el fondo que se separaron en un mes. */
+export type FilaApartado = {
+  tipo: 'total' | 'vehiculo'
+  vehiculo_id: string | null
+  placa: string | null
+  movil: string | null
+  anticipo: number
+  dias_con_anticipo: number
+  fondo: number
+  dias_con_fondo: number
+}
+
 export type EstadoDia = 'cuadra' | 'aceptado' | 'por_revisar' | 'no_trabajo' | 'sin_dato' | 'futuro'
 
 /** Respuesta de cuadre_registro(). null = no se pudo comprobar (falta un valor vigente). */
@@ -776,6 +801,7 @@ export type Database = {
           ultima_recogida: string | null
           dias_sin_dato: number | null
           dias_por_revisar: number
+          apartado: number
         }
         Relationships: []
       }
@@ -804,6 +830,9 @@ export type Database = {
           acpm_producido: number
           acpm_otro: number
           estado: Exclude<EstadoDia, 'sin_dato' | 'futuro'>
+          anticipo: number
+          fondo: number
+          queda: number | null
         } & Omit<CuadreRecibo, 'cuadra'>
         Relationships: []
       }
@@ -867,6 +896,8 @@ export type Database = {
       }
       mes_operacion: { Args: { p_vehiculo: string; p_mes: string }; Returns: DiaOperacion[] }
       resumen_mes_operacion: { Args: { p_vehiculo: string; p_mes: string }; Returns: ResumenMes[] }
+      semana_operacion: { Args: { p_vehiculo: string; p_fecha: string }; Returns: FilaSemana[] }
+      apartados_mes: { Args: { p_org: string; p_mes: string }; Returns: FilaApartado[] }
       calcular_registro_diario: { Args: { p: object }; Returns: CuadreRecibo[] }
       guardar_registro_diario: { Args: { p: object }; Returns: string }
       aceptar_diferencia: { Args: { p_id: string; p_motivo: string }; Returns: undefined }

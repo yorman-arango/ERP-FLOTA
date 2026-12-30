@@ -78,6 +78,16 @@ Plan aprobado: `docs/plan-modulo-5.md`.
 
 **Terminado cuando:** el mes de referencia da exactamente el resultado del cliente y un mes cerrado no se mueve al editar datos viejos.
 
+## Cambios pedidos por el cliente (2026-12-29)
+
+Plan: `docs/plan-cambios-cliente.md`.
+
+- [x] A · Anticipo y fondo diarios, la semana en el recibo y el acumulado del mes.
+- [ ] B · Directorio de talleres.
+- [ ] C · Tarjeta integral: valor, foto y cuánto falta por pagar.
+- [ ] D · Lectura automática del valor desde la foto.
+- [ ] E · Cierre de año y reporte anual interactivo.
+
 ## Módulo 6 · Conciliación con la transportadora (módulo activable)
 
 Bloqueado hasta recibir los ejemplos de documentos (P-01, P-02).

@@ -90,6 +90,21 @@ describe('aDatos', () => {
   })
 })
 
+describe('anticipo y fondo', () => {
+  it('cero se muestra vacío; vacío se guarda como cero', () => {
+    const f = aFormulario({ ...RECIBO, registro: { ...RECIBO.registro, anticipo: 100000, fondo: 0 } }, CONCEPTOS, SUGERENCIAS)
+    expect([f.anticipo, f.fondo]).toEqual(['100000', ''])
+    const d = aDatos(f, 'bus', '2026-02-10', 'r1')
+    expect([d.anticipo, d.fondo]).toEqual([100000, 0])
+  })
+
+  it('un día sin trabajar no lleva nada', () => {
+    const f = { ...aFormulario(null, CONCEPTOS, SUGERENCIAS), trabajo: false, anticipo: '5000', fondo: '1000' }
+    const d = aDatos(f, 'bus', '2026-02-10')
+    expect([d.anticipo, d.fondo]).toEqual([0, 0])
+  })
+})
+
 describe('explicarCuadre', () => {
   const bien: CuadreRecibo = {
     neto_calculado: 100000,

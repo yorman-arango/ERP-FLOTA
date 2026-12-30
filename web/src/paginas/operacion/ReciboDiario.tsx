@@ -28,6 +28,7 @@ import { ErrorConReintento } from '../../componentes/ErrorConReintento'
 import { Icono } from '../../componentes/Icono'
 import { useCarga } from '../../componentes/useCarga'
 import { PrestamosDelRecibo } from '../prestamos/PrestamosDelRecibo'
+import { SemanaDelBus } from './SemanaDelBus'
 import {
   aDatos,
   aFormulario,
@@ -162,6 +163,7 @@ function Editor({ organizacionId, vehiculoId, placa, fecha, hoy, cerrado, recibo
       <AvisoCierre organizacionId={organizacionId} mes={fecha.slice(0, 7)}>
         Este día ya no se puede cambiar.
       </AvisoCierre>
+      <SemanaDelBus vehiculoId={vehiculoId} fecha={fecha} />
       <form className="formulario" onSubmit={alEnviar}>
         <fieldset className="opciones en-linea">
           <legend>¿Trabajó ese día?</legend>
@@ -293,6 +295,15 @@ function Editor({ organizacionId, vehiculoId, placa, fecha, hoy, cerrado, recibo
             </button>
 
             <CampoPesos etiqueta="Neto que dice el recibo *" requerido conSigno valor={f.neto} alCambiar={(v) => cambiar('neto', v)} />
+
+            <fieldset className="opciones">
+              <legend>Lo que separas del neto</legend>
+              <p className="ayuda">No viene en el recibo ni cambia si cuadra. Déjalo vacío si ese día no sacaste nada.</p>
+              <div className="dos-columnas">
+                <CampoPesos etiqueta="Anticipo tarjeta integral" valor={f.anticipo} alCambiar={(v) => cambiar('anticipo', v)} />
+                <CampoPesos etiqueta="Fondo" valor={f.fondo} alCambiar={(v) => cambiar('fondo', v)} />
+              </div>
+            </fieldset>
           </>
         )}
 

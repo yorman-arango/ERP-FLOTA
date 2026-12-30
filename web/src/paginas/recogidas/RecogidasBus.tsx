@@ -157,6 +157,12 @@ function Saldo({ saldo: s }: { saldo: SaldoPorRecoger }) {
           <dt>Netos de los recibos desde ese día</dt>
           <dd>{formatearPesos(s.netos)}</dd>
         </div>
+        {s.apartado > 0 && (
+          <div>
+            <dt>Separado para anticipos y fondo</dt>
+            <dd>− {formatearPesos(s.apartado)}</dd>
+          </div>
+        )}
         <div>
           <dt>Recogido</dt>
           <dd>{formatearPesos(s.recogido)}</dd>

@@ -9,7 +9,7 @@ export type SaldoPorRecoger = Omit<FilaSaldoPorRecoger, 'organizacion_id'>
 export type Recoleccion = Pick<FilaRecoleccion, 'id' | 'fecha_caja' | 'valor' | 'observaciones' | 'anulado_en' | 'anulado_motivo'>
 
 const COLUMNAS_SALDO =
-  'vehiculo_id, placa, movil, activo, desde, saldo_inicial, netos, recogido, saldo, ultima_recogida, dias_sin_dato, dias_por_revisar'
+  'vehiculo_id, placa, movil, activo, desde, saldo_inicial, netos, recogido, saldo, ultima_recogida, dias_sin_dato, dias_por_revisar, apartado'
 
 /** El saldo de cada bus de la organización, primero los activos. */
 export async function listarSaldos(organizacionId: string): Promise<SaldoPorRecoger[]> {
