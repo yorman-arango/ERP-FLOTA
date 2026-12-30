@@ -270,6 +270,11 @@ Va después del §23, y **antes de publicar la app**.
 La lectura del documento ocurre en el navegador, con `pdfjs-dist` y `tesseract.js` (licencia Apache 2.0): no usa servicios externos ni claves.
 Descarga unos 5 MB la primera vez que se sube una tarjeta.
 
+## 25. Informe anual
+
+1. En SQL Editor, ejecuta `supabase/migrations/20261231120000_informe_anual.sql` una sola vez.
+2. Ejecuta `supabase/tests/informe_anual.sql` (27 comprobaciones).
+
 ## Hábitos que protegen el proyecto
 
 - `git push` al terminar cada tarea: es tu respaldo real.

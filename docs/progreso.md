@@ -3,6 +3,23 @@
 Actualizar al final de cada sesión: qué quedó hecho, qué quedó a medias y qué decisiones se tomaron.
 Es la memoria del proyecto entre sesiones.
 
+## Estado al 2026-12-30: Informe anual (rama `informe-anual`)
+
+**Fase:** etapa E de `docs/plan-cambios-cliente.md`, parte 1, lista y probada en local. El fondo y la tarjeta integral ya están en `main`, publicados y con
+sus migraciones aplicadas. **Falta aplicar la migración del informe** (`README.md` §25).
+
+### Hecho
+- Pantalla Informe anual (`/informe`, en Inicio): el año de la flota o de un bus. Al tocar un mes o un bus, todo el informe se enfoca en él.
+- Dice qué meses no tienen datos o están por completar, y se guarda en PDF con la opción de imprimir del equipo.
+- 27 comprobaciones nuevas de base de datos y 4 pruebas unitarias. Las 15 reglas rotas a propósito se detectan.
+
+### Decisiones
+- Un mes sin datos no es un mes en cero (RN-LIQ-15). El mes en curso suma, pero no se promedia ni se compara.
+- Antes de cerrar un año real hay que resolver la nómina de la tarjeta integral (preguntas abiertas): cambia la utilidad.
+
+### Siguiente paso
+Parte 2 de la etapa E: cerrar el año.
+
 ## Estado al 2026-12-29 (final del día): Tarjeta integral (rama `tarjeta-integral`)
 
 **Fase:** etapa C2 de `docs/plan-cambios-cliente.md`, lista y probada en local. Sale de `fondo-emergencias`: se fusiona después de ella.

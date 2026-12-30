@@ -36,6 +36,7 @@ import { DetalleEmergencia } from './paginas/fondo/DetalleEmergencia'
 import { Tarjetas } from './paginas/tarjetas/Tarjetas'
 import { NuevaTarjeta } from './paginas/tarjetas/NuevaTarjeta'
 import { DetalleTarjeta } from './paginas/tarjetas/DetalleTarjeta'
+import { Informe } from './paginas/informe/Informe'
 import { Resumen } from './paginas/resumen/Resumen'
 import { Inicio } from './paginas/inicio/Inicio'
 import { Pendientes } from './paginas/pendientes/Pendientes'
@@ -65,6 +66,7 @@ export function App() {
               <Route path="/inicio" element={<Inicio />} />
               <Route path="/pendientes" element={<Pendientes />} />
               <Route path="/resumen" element={<Resumen />} />
+              <Route path="/informe" element={<Informe />} />
               <Route path="/anticipos" element={<Anticipos />} />
               <Route path="/tarjetas" element={<Tarjetas />} />
               <Route path="/tarjetas/nueva" element={<NuevaTarjeta />} />

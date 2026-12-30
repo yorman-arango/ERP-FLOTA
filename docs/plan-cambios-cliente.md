@@ -22,4 +22,7 @@ Quien lidera el proyecto los pidió y autorizó empezar de inmediato. Una rama y
 - **Lectura de la tarjeta sin servicio de IA:** el documento es una imagen; un lector gratuito que corre en el navegador acertó los 14 cobros de una tarjeta real.
   Reemplaza la etapa D. La tarjeta trae datos personales y así no se envía a terceros.
 - Etapa C2: una persona siempre confirma el valor leído antes de guardarlo (RN-COM-06).
-- Etapa E: el cierre de año exige los doce meses cerrados y lee sus fotos, para que el reporte no cambie después.
+- Etapa E (plan aprobado el 2026-12-30, en dos partes):
+  1. Informe anual: se puede abrir en cualquier momento; si faltan meses dice «parcial». La tarjeta integral y el fondo se muestran aparte.
+  2. Cierre de año: cierra los meses que falten y luego el año; lee sus fotos, para que el reporte no cambie después.
+     Un año con meses sin datos se puede cerrar con un motivo (antes se había pensado exigir los doce).
