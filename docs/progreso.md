@@ -3,6 +3,18 @@
 Actualizar al final de cada sesión: qué quedó hecho, qué quedó a medias y qué decisiones se tomaron.
 Es la memoria del proyecto entre sesiones.
 
+## Estado al 2026-12-30 (noche): Copia de Base44 (rama `copia-base44`)
+
+La etapa E quedó fusionada y publicada (PR 26 y 27). Empieza la migración de los datos viejos.
+
+### Hecho
+- `herramientas/base44/`: copia de solo lectura de las tablas del ERP viejo, con sus archivos, y un resumen que compara cantidades.
+  No copia Tiendas, Salud ni claves guardadas. Probada con la herramienta real de Base44 contra un servidor simulado.
+
+### Siguiente paso
+Correrla con la app real, revisar `resumen.md` (responde P-11: cuál generación está viva) y presentar el plan de carga por partes.
+Antes de la carga definitiva: crear el proyecto de Supabase de producción.
+
 ## Estado al 2026-12-30 (después): Cierre del año (rama `cierre-anio`)
 
 **Fase:** etapa E de `docs/plan-cambios-cliente.md`, parte 2, lista y probada en local. Sale de `informe-anual`: se fusiona después de ella.

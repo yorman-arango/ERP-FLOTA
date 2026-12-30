@@ -1,0 +1,14 @@
+{
+  "name": "copia-base44",
+  "private": true,
+  "type": "module",
+  "description": "Copia de solo lectura de los datos de Base44. No hace parte de la app.",
+  "scripts": {
+    "copiar": "node copiar.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "base44": "0.3.17",
+    "deno": "2.9.10"
+  }
+}

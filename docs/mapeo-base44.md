@@ -4,6 +4,8 @@ Las 55 entidades de la versión Base44 y a dónde van. "Se calcula" significa qu
 
 ## Estrategia de migración
 
+El paso 1 lo hace `herramientas/base44/` (ver `README.md` §27).
+
 1. **Antes de migrar nada**, exportar cada entidad y anotar cuántas filas tiene y la fecha de su último registro.
    Varios módulos existen en dos generaciones (`Gasto`/`BusGastos`, `AbonoAdministracion`/`BusAbonosAdministracion`,
    `LiquidacionEmpresaMes`/`BusLiquidacionEmpresaExterna`, `LiquidacionDia`/`OperacionDiariaVehiculo`).
