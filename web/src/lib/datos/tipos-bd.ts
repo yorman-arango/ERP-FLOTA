@@ -36,6 +36,8 @@ export type FilaInforme = {
   movil: string | null
   mes: string | null
   estado: EstadoMesInforme | null
+  /** Un mes sin datos también puede estar cerrado. En la fila del año: si lo están los doce. */
+  cerrado: boolean
   producido: number
   reposiciones: number
   ingresos: number

@@ -11,7 +11,7 @@ sus migraciones aplicadas. **Falta aplicar la migración del informe** (`README.
 ### Hecho
 - Pantalla Informe anual (`/informe`, en Inicio): el año de la flota o de un bus. Al tocar un mes o un bus, todo el informe se enfoca en él.
 - Dice qué meses no tienen datos o están por completar, y se guarda en PDF con la opción de imprimir del equipo.
-- 27 comprobaciones nuevas de base de datos y 4 pruebas unitarias. Las 15 reglas rotas a propósito se detectan.
+- 28 comprobaciones nuevas de base de datos y 4 pruebas unitarias. Las 15 reglas rotas a propósito se detectan.
 
 ### Decisiones
 - Un mes sin datos no es un mes en cero (RN-LIQ-15). El mes en curso suma, pero no se promedia ni se compara.

@@ -273,7 +273,7 @@ Descarga unos 5 MB la primera vez que se sube una tarjeta.
 ## 25. Informe anual
 
 1. En SQL Editor, ejecuta `supabase/migrations/20261231120000_informe_anual.sql` una sola vez.
-2. Ejecuta `supabase/tests/informe_anual.sql` (27 comprobaciones).
+2. Ejecuta `supabase/tests/informe_anual.sql` (28 comprobaciones).
 
 ## Hábitos que protegen el proyecto
 

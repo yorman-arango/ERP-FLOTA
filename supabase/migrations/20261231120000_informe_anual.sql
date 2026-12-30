@@ -17,9 +17,7 @@ as $$
   with h as materialized (
     select public.mes_de(public.hoy(p_org)) as actual, make_date(p_anio, 1, 1) as enero
   ), l as materialized (
-    select m.mes, x.*, x.producido <> 0 or x.reposiciones <> 0 or x.gastos <> 0 or x.dias_trabajados > 0 as con_datos,
-      exists (select 1 from public.cierre_periodo c
-              where c.organizacion_id = p_org and c.mes = m.mes and c.reabierto_en is null) as cerrado
+    select m.mes, x.*, x.producido <> 0 or x.reposiciones <> 0 or x.gastos <> 0 or x.dias_trabajados > 0 as con_datos
     from (
       select (h.enero + make_interval(months => n))::date as mes
       from h cross join generate_series(-12, 11) n
@@ -67,10 +65,10 @@ as $$
         when m.mes > h.actual then 'futuro'
         when m.mes = h.actual then 'en_curso'
         when a.con_datos is not true then 'sin_datos'
-        when a.cerrado then 'cerrado'
+        when c.cerrado then 'cerrado'
         when a.provisional then 'incompleto'
         else 'completo'
-      end as estado,
+      end as estado, c.cerrado,
       (select coalesce(sum(ta.valor), 0) from ta where ta.mes = m.mes and (q.tipo = 'total' or ta.vehiculo_id = q.vehiculo_id)) as tarjetas,
       (select coalesce(sum(re.anticipos), 0) from re where re.mes = m.mes and (q.tipo = 'total' or re.vehiculo_id = q.vehiculo_id)) as anticipos,
       (select coalesce(sum(re.aportes), 0) from re where re.mes = m.mes and (q.tipo = 'total' or re.vehiculo_id = q.vehiculo_id)) as fondo_aportes,
@@ -78,18 +76,22 @@ as $$
     from quien q
     cross join h
     cross join lateral (select (h.enero + make_interval(months => n))::date as mes from generate_series(0, 11) n) m
+    cross join lateral (
+      select exists (select 1 from public.cierre_periodo k
+                     where k.organizacion_id = p_org and k.mes = m.mes and k.reabierto_en is null) as cerrado
+    ) c
     left join l a on a.mes = m.mes and a.tipo = q.tipo and a.vehiculo_id is not distinct from q.vehiculo_id
     left join l b on b.mes = (m.mes - interval '1 year')::date and b.tipo = q.tipo and b.vehiculo_id is not distinct from q.vehiculo_id
   ), filas as (
     select
-      x.tipo, x.vehiculo_id, x.placa, x.movil, x.mes, x.estado, x.producido, x.reposiciones, x.gastos, x.utilidad, x.dias_trabajados,
+      x.tipo, x.vehiculo_id, x.placa, x.movil, x.mes, x.estado, x.cerrado, x.producido, x.reposiciones, x.gastos, x.utilidad, x.dias_trabajados,
       null::bigint as promedio, null::bigint as meses_con_datos,
       case when x.comparable then x.cambio end as cambio, null::bigint as meses_comparables,
       x.tarjetas, x.anticipos, x.fondo_aportes, x.fondo_usado
     from meses x
     union all
     select
-      x.tipo, x.vehiculo_id, x.placa, x.movil, null, null, sum(x.producido), sum(x.reposiciones), sum(x.gastos), sum(x.utilidad), sum(x.dias_trabajados),
+      x.tipo, x.vehiculo_id, x.placa, x.movil, null, null, bool_and(x.cerrado), sum(x.producido), sum(x.reposiciones), sum(x.gastos), sum(x.utilidad), sum(x.dias_trabajados),
       round(avg(x.utilidad) filter (where x.cuenta))::bigint, count(*) filter (where x.cuenta),
       sum(x.cambio) filter (where x.comparable), count(*) filter (where x.comparable),
       sum(x.tarjetas), sum(x.anticipos), sum(x.fondo_aportes), sum(x.fondo_usado)

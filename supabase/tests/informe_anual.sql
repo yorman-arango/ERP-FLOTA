@@ -159,6 +159,8 @@ begin
   update public.cierre_periodo set totales_snapshot = replace(totales_snapshot::text, '-20000', '-19000')::jsonb where organizacion_id = org;
   set local role authenticated;
   perform pg_temp.ok(pg_temp.i('estado', 2) = 'cerrado' and pg_temp.i('estado', 1) = 'incompleto' and pg_temp.i('utilidad') = '474500', 'RN-LIQ-14 un mes cerrado entra con su foto');
+  perform public.cerrar_mes(org, pg_temp.dia(6, 1), 'Prueba');
+  perform pg_temp.ok(pg_temp.i('estado', 6) = 'sin_datos' and pg_temp.i('cerrado', 6) = 'true' and pg_temp.i('cerrado', 5) = 'false' and pg_temp.i('cerrado') = 'false', 'Un mes sin datos también puede estar cerrado');
   perform public.reabrir_mes(org, pg_temp.dia(2, 1), 'Prueba');
   perform pg_temp.ok(pg_temp.i('estado', 2) = 'incompleto' and pg_temp.i('utilidad') = '473500', 'Al reabrirlo vuelve a calcularse');
   reset role;
