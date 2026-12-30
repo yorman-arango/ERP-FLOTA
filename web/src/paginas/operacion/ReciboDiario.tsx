@@ -110,6 +110,9 @@ function Editor({ organizacionId, vehiculoId, placa, fecha, hoy, cerrado, recibo
   const registro = recibo?.registro
   const datos = aDatos(f, vehiculoId, fecha, registro?.id)
   const conCambios = f !== original
+  // Base44 no guardaba conductor, viajes ni neto: si no se saben, se dejan vacíos (RN-OPE-17).
+  const exigeTodo = f.origen !== 'base44'
+  const marca = exigeTodo ? ' *' : ''
   const volver = `/operacion?bus=${vehiculoId}&mes=${fecha.slice(0, 7)}`
   const siguiente = sumarDias(fecha, 1)
   const haySiguiente = siguiente <= hoy
@@ -183,8 +186,8 @@ function Editor({ organizacionId, vehiculoId, placa, fecha, hoy, cerrado, recibo
         {f.trabajo && (
           <>
             <label>
-              Conductor *
-              <select required value={f.conductor_id} onChange={(e) => cambiar('conductor_id', e.target.value)}>
+              Conductor{marca}
+              <select required={exigeTodo} value={f.conductor_id} onChange={(e) => cambiar('conductor_id', e.target.value)}>
                 <option value="">Elige un conductor…</option>
                 {conductores
                   .filter((c) => c.activo || c.id === f.conductor_id)
@@ -197,12 +200,12 @@ function Editor({ organizacionId, vehiculoId, placa, fecha, hoy, cerrado, recibo
             </label>
             <div className="dos-columnas">
               <label>
-                Pasajeros *
-                <input required inputMode="numeric" value={f.pasajeros} onChange={(e) => cambiar('pasajeros', e.target.value)} />
+                Pasajeros{marca}
+                <input required={exigeTodo} inputMode="numeric" value={f.pasajeros} onChange={(e) => cambiar('pasajeros', e.target.value)} />
               </label>
               <label>
-                Viajes *
-                <input required inputMode="numeric" value={f.viajes} onChange={(e) => cambiar('viajes', e.target.value)} />
+                Viajes{marca}
+                <input required={exigeTodo} inputMode="numeric" value={f.viajes} onChange={(e) => cambiar('viajes', e.target.value)} />
               </label>
             </div>
             <CampoPesos etiqueta="Total recogido *" requerido valor={f.total} alCambiar={(v) => cambiar('total', v)} />
@@ -294,7 +297,7 @@ function Editor({ organizacionId, vehiculoId, placa, fecha, hoy, cerrado, recibo
               Agregar otro concepto
             </button>
 
-            <CampoPesos etiqueta="Neto que dice el recibo *" requerido conSigno valor={f.neto} alCambiar={(v) => cambiar('neto', v)} />
+            <CampoPesos etiqueta={`Neto que dice el recibo${marca}`} requerido={exigeTodo} conSigno valor={f.neto} alCambiar={(v) => cambiar('neto', v)} />
 
             <fieldset className="opciones">
               <legend>Lo que separas del neto</legend>
@@ -319,6 +322,7 @@ function Editor({ organizacionId, vehiculoId, placa, fecha, hoy, cerrado, recibo
           />
           Tomado de Base44 (no tengo el recibo en papel)
         </label>
+        {!exigeTodo && f.trabajo && <small className="ayuda">Lo que no sepas de ese día, déjalo vacío.</small>}
 
         {f.trabajo && <Cuadre datos={datos} aceptada={conCambios ? null : (registro?.diferencia_aceptada_motivo ?? null)} />}
         {error && (

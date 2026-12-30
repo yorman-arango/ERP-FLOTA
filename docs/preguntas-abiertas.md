@@ -38,3 +38,6 @@ las demás las decide quien lidera el proyecto.
 | P-31 | ¿Un bus puede **usar más del fondo** de lo que ha aportado? Hoy se permite mientras alcance el fondo global | Fondo (RN-FON-04) | [cliente] |
 | P-32 | ¿Quién paga el **otro 50 %** de una emergencia, la empresa o el propietario? Hoy se indica en cada una | Fondo (RN-FON-03) | [cliente] |
 | P-33 | La tarjeta cobra **«Nómina conductor»** y los recibos ya descuentan el sueldo diario. ¿Es un pago aparte o el mismo? Si es el mismo, contar los dos baja la utilidad | Tarjeta integral, utilidad del mes | [cliente] |
+| P-34 | «**Reposición al promedio**»: ¿es plata que se **devolvió** (gasto) o que se **recibió**? Los recibos de octubre dicen que se devolvió; Base44 la marca al revés | Carga definitiva de Base44 | [cliente] |
+| P-35 | ¿Los **préstamos** de Base44 son de los buses, de los conductores o personales? | Carga definitiva de Base44 | [cliente] |
+| P-36 | ¿Para qué fueron los **traslados de julio** del 301 y los **abonos de octubre** que no están en los recibos? El detalle está en el informe del ensayo | Carga definitiva de Base44 | [cliente] |

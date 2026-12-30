@@ -3,6 +3,25 @@
 Actualizar al final de cada sesión: qué quedó hecho, qué quedó a medias y qué decisiones se tomaron.
 Es la memoria del proyecto entre sesiones.
 
+## Estado al 2026-12-30 (ensayo): Carga de Base44 (rama `carga-base44`)
+
+Sale de `copia-base44`. **Ensayo hecho en el computador; no se cargó nada en el ERP publicado.** Falta aplicar una migración (`README.md` §28).
+
+### Hecho
+- La copia real ya se corrió y cuadró en cantidades. `convertir.mjs` la traduce al ERP, `cargar.sql` la carga y `comparar.mjs` la compara.
+- 24 meses de los buses 301 y 318 cuadran al peso. El informe queda junto a la copia, fuera del repositorio.
+- Los días de Base44 pueden no tener conductor, viajes ni neto (RN-OPE-17); el formulario del recibo tampoco los exige.
+- **783 comprobaciones** de base de datos pasan en local (13 nuevas) y 71 unitarias. Los 7 errores puestos a propósito se detectan.
+
+### Decisiones
+- Manda el recibo del día. Los anticipos salen de «abono administración» desde octubre de 2026; antes, esas palabras se cargan como gasto.
+- «Reposición al promedio» se carga como devolución (gasto): así aparece descontada en los recibos reales de octubre.
+- Una factura cuyo gasto ya está en un día se enlaza a él; no se cuenta dos veces. Un pago de tarjeta entra solo si coincide exacto.
+- No se cargan: el bus de giro neto, conductores (no tienen cédula), préstamos y pagos sin explicación. Todo queda en la lista del informe.
+
+### Siguiente paso
+Revisar el informe con el cliente (P-34 a P-36), conseguir las tarjetas que faltan y crear el proyecto de producción.
+
 ## Estado al 2026-12-30 (noche): Copia de Base44 (rama `copia-base44`)
 
 La etapa E quedó fusionada y publicada (PR 26 y 27). Empieza la migración de los datos viejos.

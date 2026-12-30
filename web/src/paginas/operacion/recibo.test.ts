@@ -58,6 +58,16 @@ describe('aFormulario', () => {
   })
 })
 
+describe('día traído de Base44', () => {
+  it('sin conductor, viajes ni neto: no los inventa al abrirlo ni al guardarlo', () => {
+    const viejo = { ...RECIBO, registro: { ...RECIBO.registro, conductor_id: null, viajes: null, neto_recibo: null } } as Recibo
+    const f = aFormulario(viejo, CONCEPTOS, SUGERENCIAS)
+    expect(f.conductor_id).toBe('')
+    const d = aDatos(f, 'bus', '2026-02-10', 'r1')
+    expect([d.conductor_id, d.viajes, d.neto_recibo]).toEqual([null, null, null])
+  })
+})
+
 describe('aDatos', () => {
   it('ida y vuelta: conserva ids, conceptos repetidos, neto negativo y datos del tanqueo', () => {
     const d = aDatos(aFormulario(RECIBO, CONCEPTOS, SUGERENCIAS), 'bus', '2026-02-10', 'r1')
