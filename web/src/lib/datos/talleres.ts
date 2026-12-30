@@ -2,7 +2,7 @@ import { supabase } from '../supabase'
 import { ErrorDeDatos, traducirError } from './errores'
 import { rangoDePagina, TAMANO_PAGINA, traerTodo, type Pagina } from './comun'
 import { COLUMNAS_DETALLE, type GastoDetalle } from './gastos'
-import type { FilaKmVehiculo, FilaMantenimientoProximo, FilaServicioDetalle, FilaTipoMantenimiento } from './tipos-bd'
+import type { FilaKmVehiculo, FilaMantenimientoProximo, FilaServicioDetalle, FilaTallerDetalle, FilaTipoMantenimiento } from './tipos-bd'
 
 // Servicios de taller, kilometraje y próximos mantenimientos. El costo y el estado vienen de la base de datos.
 
@@ -10,6 +10,8 @@ export type TipoMantenimiento = Pick<FilaTipoMantenimiento, 'id' | 'nombre' | 'c
 export type KmVehiculo = Omit<FilaKmVehiculo, 'organizacion_id'>
 export type MantenimientoProximo = Omit<FilaMantenimientoProximo, 'organizacion_id'>
 export type ServicioDetalle = Omit<FilaServicioDetalle, 'organizacion_id'>
+
+export type TallerDetalle = Omit<FilaTallerDetalle, 'organizacion_id'>
 
 export type DatosServicio = {
   id?: string
@@ -32,6 +34,36 @@ export type DatosTipo = { nombre: string; cada_km: number | null; cada_dias: num
 
 const COLUMNAS_SERVICIO =
   'id, vehiculo_id, placa, tipo_id, tipo_nombre, proveedor_id, proveedor_nombre, fecha_servicio, km, trabajo, proximo_km, proxima_fecha, costo_origen, costo_id, costo, costo_fecha, costo_compartido'
+
+const COLUMNAS_TALLER =
+  'id, nombre, nit, telefono, es_taller, activo, contacto, direccion, trabajos, notas, servicios, ultimo_servicio, gastado, pendiente'
+
+/** El directorio completo, primero los activos: se busca en la pantalla. */
+export async function listarTalleres(organizacionId: string): Promise<TallerDetalle[]> {
+  return traerTodo(async (desde, hasta) => {
+    const { data, error, count } = await supabase
+      .from('taller_detalle')
+      .select(COLUMNAS_TALLER, { count: 'exact' })
+      .eq('organizacion_id', organizacionId)
+      .order('activo', { ascending: false })
+      .order('nombre')
+      .range(desde, hasta)
+    if (error) throw traducirError(error)
+    return { filas: data, total: count ?? data.length }
+  })
+}
+
+/** null si no existe, ya no es taller o no se tiene permiso. */
+export async function obtenerTaller(organizacionId: string, id: string): Promise<TallerDetalle | null> {
+  const { data, error } = await supabase
+    .from('taller_detalle')
+    .select(COLUMNAS_TALLER)
+    .eq('organizacion_id', organizacionId)
+    .eq('id', id)
+    .maybeSingle()
+  if (error) throw traducirError(error)
+  return data
+}
 
 /** Los vencidos primero. */
 export async function listarProximos(organizacionId: string): Promise<MantenimientoProximo[]> {
@@ -75,7 +107,7 @@ export async function registrarKm(vehiculoId: string, fecha: string, km: number)
 
 export async function listarServicios(
   organizacionId: string,
-  vehiculoId: string | null,
+  filtro: { vehiculoId?: string; tallerId?: string },
   pagina: number,
 ): Promise<Pagina<ServicioDetalle>> {
   const [desde, hasta] = rangoDePagina(pagina, TAMANO_PAGINA)
@@ -83,7 +115,8 @@ export async function listarServicios(
     .from('servicio_detalle')
     .select(COLUMNAS_SERVICIO, { count: 'exact' })
     .eq('organizacion_id', organizacionId)
-  if (vehiculoId) consulta = consulta.eq('vehiculo_id', vehiculoId)
+  if (filtro.vehiculoId) consulta = consulta.eq('vehiculo_id', filtro.vehiculoId)
+  if (filtro.tallerId) consulta = consulta.eq('proveedor_id', filtro.tallerId)
   const { data, error, count } = await consulta
     .order('fecha_servicio', { ascending: false })
     .order('id')

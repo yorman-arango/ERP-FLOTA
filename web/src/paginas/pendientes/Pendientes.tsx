@@ -95,7 +95,7 @@ function describir(p: Pendiente): { asunto: string; etiqueta: string; detalle: (
           p.situacion === 'falta' && 'Anota el kilometraje del bus para saber si ya toca',
         ].filter((t): t is string => Boolean(t)),
         ruta: '/taller',
-        accion: 'Ir a Taller',
+        accion: 'Ir a Mantenimiento',
       }
     case 'gasto_fijo': {
       const mes = p.mes!.slice(0, 7)

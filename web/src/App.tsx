@@ -22,6 +22,8 @@ import { Facturas } from './paginas/facturas/Facturas'
 import { DetalleFactura } from './paginas/facturas/DetalleFactura'
 import { FormularioFactura } from './paginas/facturas/FormularioFactura'
 import { Taller } from './paginas/taller/Taller'
+import { Talleres } from './paginas/taller/Talleres'
+import { FichaTaller } from './paginas/taller/FichaTaller'
 import { FormularioServicio } from './paginas/taller/FormularioServicio'
 import { Liquidacion } from './paginas/liquidacion/Liquidacion'
 import { Prestamos } from './paginas/prestamos/Prestamos'
@@ -68,6 +70,8 @@ export function App() {
               <Route path="/facturas/:id/editar" element={<FormularioFactura />} />
               <Route path="/taller" element={<Taller />} />
               <Route path="/taller/nuevo" element={<FormularioServicio />} />
+              <Route path="/talleres" element={<Talleres />} />
+              <Route path="/talleres/:id" element={<FichaTaller />} />
               <Route path="/taller/:id" element={<FormularioServicio />} />
               <Route path="/documentos" element={<Documentos />} />
               <Route path="/documentos/:clase/:titularId/:tipoId" element={<DetalleDocumento />} />

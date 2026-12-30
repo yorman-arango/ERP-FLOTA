@@ -6,7 +6,7 @@ import type { FilaCategoria, FilaGasto, FilaGastoDetalle, FilaProveedor, TotalGa
 // Gastos, categorías y proveedores. Aquí no se suma nada: los totales salen de gastos_mes().
 
 export type Categoria = Pick<FilaCategoria, 'id' | 'codigo' | 'nombre' | 'activo'>
-export type Proveedor = Pick<FilaProveedor, 'id' | 'nombre' | 'nit' | 'telefono' | 'es_taller' | 'activo'>
+export type Proveedor = Pick<FilaProveedor, 'id' | 'nombre' | 'nit' | 'telefono' | 'es_taller' | 'activo' | 'contacto' | 'direccion' | 'trabajos' | 'notas'>
 export type GastoDetalle = Omit<FilaGastoDetalle, 'organizacion_id'>
 export type Gasto = Omit<FilaGasto, 'organizacion_id' | 'gasto_fijo_id' | 'anulado_por' | 'created_at' | 'updated_at'>
 
@@ -28,12 +28,22 @@ export type DatosGasto = {
   detalle: string | null
 }
 
-export type DatosProveedor = { nombre: string; nit: string; telefono: string; es_taller: boolean; activo: boolean }
+export type DatosProveedor = {
+  nombre: string
+  nit: string
+  telefono: string
+  contacto: string
+  direccion: string
+  trabajos: string
+  notas: string
+  es_taller: boolean
+  activo: boolean
+}
 
 const SIN_PERMISO = 'No se pudo guardar: el registro no existe o no tienes permiso para editarlo.'
 export const COLUMNAS_DETALLE =
   'origen, id, vehiculo_id, fecha_servicio, mes, fecha_caja, categoria_id, categoria_nombre, descripcion, proveedor_id, proveedor_nombre, valor, placa, factura_id, factura_numero, pendiente'
-const COLUMNAS_PROVEEDOR = 'id, nombre, nit, telefono, es_taller, activo'
+const COLUMNAS_PROVEEDOR = 'id, nombre, nit, telefono, es_taller, activo, contacto, direccion, trabajos, notas'
 
 // ---------------------------------------------------------------- gastos
 
@@ -177,6 +187,10 @@ export async function guardarProveedor(organizacionId: string, datos: DatosProve
     nombre: datos.nombre.trim(),
     nit: nitCanonico(datos.nit),
     telefono: textoONulo(datos.telefono),
+    contacto: textoONulo(datos.contacto),
+    direccion: textoONulo(datos.direccion),
+    trabajos: textoONulo(datos.trabajos),
+    notas: textoONulo(datos.notas),
     es_taller: datos.es_taller,
   }
   if (!id) {

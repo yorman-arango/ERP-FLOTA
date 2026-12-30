@@ -5,7 +5,7 @@ Quien lidera el proyecto los pidió y autorizó empezar de inmediato. Una rama y
 | Etapa | Qué | Qué había antes | Estado |
 |---|---|---|---|
 | A | Anticipo y fondo por día en el recibo, la semana a la vista y el acumulado del mes | Nada: estaban planeados para el Módulo 6 | Hecha |
-| B | Directorio de talleres: datos de contacto, qué hizo cada uno y cuánto se le ha pagado | `proveedor.es_taller`, con nombre, NIT y teléfono, escondido en Configuración | Pendiente |
+| B | Directorio de talleres: datos de contacto, qué hizo cada uno y cuánto se le ha pagado | `proveedor.es_taller`, con nombre, NIT y teléfono, escondido en Configuración | Hecha |
 | C | Tarjeta integral: valor, foto y comparación con los anticipos para saber cuánto falta por pagar | Nada | Espera un recibo real y P-28 a P-30 |
 | D | Leer el valor de la foto automáticamente | Nada | Después de C. Necesita elegir y pagar un servicio de lectura |
 | E | Cierre de año y reporte anual interactivo, general y por bus | Cierre de cada mes y Resumen de seis meses | Pendiente |

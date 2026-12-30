@@ -83,7 +83,7 @@ Plan aprobado: `docs/plan-modulo-5.md`.
 Plan: `docs/plan-cambios-cliente.md`.
 
 - [x] A · Anticipo y fondo diarios, la semana en el recibo y el acumulado del mes.
-- [ ] B · Directorio de talleres.
+- [x] B · Directorio de talleres.
 - [ ] C · Tarjeta integral: valor, foto y cuánto falta por pagar.
 - [ ] D · Lectura automática del valor desde la foto.
 - [ ] E · Cierre de año y reporte anual interactivo.

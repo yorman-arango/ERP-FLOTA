@@ -143,6 +143,11 @@ poner en una factura ni usar como costo de un trabajo de taller.
 recibo. `registro_diario_detalle.queda` es el neto menos los dos. No entran en `cuadre_registro()` ni en la liquidación.
 `semana_operacion()` da la semana de un bus con su total y el del mes; `apartados_mes()`, el acumulado por bus.
 
+## Directorio de talleres (HECHO: `20261229180000_directorio_talleres.sql`)
+
+Un taller es un `proveedor` con `es_taller`: no hay otra tabla. Se agregaron `contacto`, `direccion`, `trabajos` (qué hace, texto) y `notas`.
+`taller_detalle` (vista) da además cuántos servicios hizo, el último, lo gastado y lo que se le debe.
+
 ## Módulos siguientes (PLANEADO)
 
 Se listan las tablas y lo esencial. Cada módulo se diseña en detalle (columnas, políticas, pruebas) cuando se construye.
