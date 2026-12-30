@@ -16,6 +16,19 @@ El paso 1 lo hace `herramientas/base44/` (ver `README.md` §27).
 4. Cada script de importación produce un **reporte de lo que no pudo migrar**.
 5. Las credenciales de WhatsApp que estaban en `ConfiguracionERP` **no se copian**; si se usan, se rotan.
 
+## Qué está vivo (copia del 2026-12-30)
+
+- **La fuente de la operación es `BusLiquidacionMensual`** (`semanas[].dias[]`): ingreso, pasajeros, ACPM, conductor y `gastos_varios` de cada día.
+  `LiquidacionDia`, `Gasto`, `AbonoAdministracion` y `MovimientoFondo` son una copia parcial de octubre de 2026: no se cargan.
+- `BusGastos` repite los gastos del día: solo se usa para sacar categoría y taller. Tiene fechas de 2027 que son errores.
+- La alistada y los varios activados con un clic también están en `MovimientoGastoRapido`: revisar que no se carguen dos veces.
+- `CombustibleBiomax` confirma el ACPM del día y aporta los galones. No se suma otra vez.
+- Los anticipos («abono administración») y el fondo están dentro de los gastos del día: van a anticipo y fondo, no a gasto.
+- `TarjetaIntegralImportacion` tiene la mayoría de los documentos dos veces como vigentes: se identifica cada uno por `hash_pdf`.
+- En la transportadora de giro neto solo hay un valor al mes, sin recibos diarios: espera a que exista el giro en el ERP.
+- Las liquidaciones no dicen quién manejó.
+- Vacías: `Mantenimiento`, `CierreMensualContable`, `EstadoCuentasCobrar`, `GastoEmpresa` y otras.
+
 ## 1. Flota y operación
 
 | Entidad Base44 | Destino | Acción |

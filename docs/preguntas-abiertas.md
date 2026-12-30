@@ -15,7 +15,7 @@ las demás las decide quien lidera el proyecto.
 | P-08 | Comisión del conductor. **RESUELTA para Transportes Medellín (2026-12-21): un valor fijo por viaje, pagado cada día.** Falta saber si `comision_tramos` de Base44 se usa en otra empresa | Módulo 5 | [cliente] |
 | P-09 | ¿La cuenta de **WhatsApp Business** (Meta) está realmente activa y las plantillas aprobadas, o el código quedó sin usar? | Canal de alertas futuro | [cliente] |
 | P-10 | Qué significa `fecha_corte` = 2026-10-01 y desde cuándo hay que exigir datos de fondo | RN-TIE-05 | [cliente] |
-| P-11 | ¿Cuál generación de cada entidad está viva? (filas y fecha del último registro de cada una en Base44) | Estrategia de migración | quien lidera |
+| P-11 | ¿Cuál generación de cada entidad está viva? (filas y fecha del último registro de cada una en Base44) **RESUELTA (2026-12-30): ver «Qué está vivo» en `mapeo-base44.md`.** | Estrategia de migración | quien lidera |
 | P-12 | **Titularidad:** ¿de quién será la cuenta de GitHub, Supabase y el hosting? Cambiarla después es posible pero incómodo | Antes de crear los proyectos de producción | [cliente] |
 | P-13 | ¿Los otros propietarios pagarán suscripción? Define cuándo se necesita plan de pago de Supabase y el módulo de cobro | Módulo 7 | [cliente] |
 | P-14 | Un pago externo (hecho por la transportadora): ¿se registra un movimiento de caja o solo una aplicación contra la tarjeta? | RN-CON-05 | [cliente] |
