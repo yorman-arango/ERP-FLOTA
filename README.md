@@ -253,6 +253,13 @@ Va después del §21, y **antes de publicar la app**: Configuración y Talleres 
 1. En SQL Editor, ejecuta `supabase/migrations/20261229180000_directorio_talleres.sql` una sola vez.
 2. Ejecuta `supabase/tests/directorio_talleres.sql` (12 comprobaciones).
 
+## 23. Fondo de emergencias
+
+Va después del §22, y **antes de publicar la app**.
+
+1. En SQL Editor, ejecuta `supabase/migrations/20261230120000_fondo_emergencias.sql` una sola vez.
+2. Ejecuta `supabase/tests/fondo_emergencias.sql` (32 comprobaciones).
+
 ## Hábitos que protegen el proyecto
 
 - `git push` al terminar cada tarea: es tu respaldo real.

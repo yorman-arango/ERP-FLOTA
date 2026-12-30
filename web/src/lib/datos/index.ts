@@ -236,9 +236,22 @@ export type {
   PagadoCon,
   EstadoDia,
   FilaApartado,
+  FilaFondo,
   FilaSemana,
   CuadreRecibo,
   DiaOperacion,
   ResumenMes,
   TotalGastos,
 } from './tipos-bd'
+
+export {
+  saldosFondo,
+  porcentajeFondo,
+  listarEmergencias,
+  obtenerEmergencia,
+  fijarFondoInicial,
+  registrarEmergencia,
+  anularEmergencia,
+  type Emergencia,
+  type DatosEmergencia,
+} from './fondo'

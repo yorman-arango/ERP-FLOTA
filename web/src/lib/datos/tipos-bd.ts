@@ -8,7 +8,7 @@
 export type RolMembresia = 'propietario' | 'administrador' | 'conductor'
 export type RolAsignacion = 'principal' | 'secundario'
 export type EstadoAsignacion = 'vigente' | 'programada' | 'terminada'
-export type ClaveParametro = 'pasaje' | 'alistada' | 'tolerancia_cuadre' | 'dias_gasto_repetido' | 'dias_aviso_mantenimiento' | 'km_aviso_mantenimiento' | 'dias_aviso_documento' | 'dias_aviso_factura'
+export type ClaveParametro = 'pasaje' | 'alistada' | 'tolerancia_cuadre' | 'dias_gasto_repetido' | 'dias_aviso_mantenimiento' | 'km_aviso_mantenimiento' | 'dias_aviso_documento' | 'dias_aviso_factura' | 'porcentaje_fondo'
 export type TitularDocumento = 'vehiculo' | 'conductor'
 export type EstadoParametro = 'vigente' | 'programado' | 'anterior'
 export type SentidoConcepto = 'descuento' | 'adicion'
@@ -100,6 +100,19 @@ export type FilaApartado = {
   dias_con_anticipo: number
   fondo: number
   dias_con_fondo: number
+}
+
+/** Fila de fondo_saldos(): lo que se ha puesto y usado del fondo, por bus y en total. queda negativo = usó más de lo que aportó. */
+export type FilaFondo = {
+  tipo: 'total' | 'vehiculo'
+  vehiculo_id: string | null
+  placa: string | null
+  movil: string | null
+  inicial: number
+  aportes: number
+  aportado: number
+  usado: number
+  queda: number
 }
 
 export type EstadoDia = 'cuadra' | 'aceptado' | 'por_revisar' | 'no_trabajo' | 'sin_dato' | 'futuro'
@@ -807,6 +820,25 @@ export type Database = {
         }
         Relationships: []
       }
+      emergencia_detalle: {
+        Row: {
+          id: string
+          organizacion_id: string
+          vehiculo_id: string
+          placa: string
+          movil: string | null
+          fecha: string
+          detalle: string
+          costo_total: number
+          valor_fondo: number
+          valor_propietario: number
+          valor_empresa: number
+          gasto_id: string
+          categoria_nombre: string
+          proveedor_nombre: string | null
+        }
+        Relationships: []
+      }
       // Solo los proveedores marcados como taller.
       taller_detalle: {
         Row: {
@@ -945,6 +977,10 @@ export type Database = {
         Args: { p_org: string; p_vehiculo: string | null; p_valor: number; p_fecha: string; p_excluir: string | null }
         Returns: Database['public']['Views']['gasto_detalle']['Row'][]
       }
+      fondo_saldos: { Args: { p_org: string }; Returns: FilaFondo[] }
+      fijar_fondo_inicial: { Args: { p_vehiculo: string; p_valor: number }; Returns: undefined }
+      registrar_emergencia: { Args: { p: object }; Returns: string }
+      anular_emergencia: { Args: { p_id: string; p_motivo: string }; Returns: undefined }
       guardar_gasto: { Args: { p: object }; Returns: string }
       anular_gasto: { Args: { p_id: string; p_motivo: string }; Returns: undefined }
       resumen_deudas: { Args: { p_org: string }; Returns: ResumenDeudas[] }
@@ -1014,6 +1050,7 @@ export type FilaGastoFijoMes = Database['public']['Views']['gasto_fijo_mes']['Ro
 export type FilaTipoMantenimiento = Database['public']['Tables']['tipo_mantenimiento']['Row']
 export type FilaKmVehiculo = Database['public']['Views']['km_vehiculo']['Row']
 export type FilaTallerDetalle = Database['public']['Views']['taller_detalle']['Row']
+export type FilaEmergencia = Database['public']['Views']['emergencia_detalle']['Row']
 export type FilaServicioDetalle = Database['public']['Views']['servicio_detalle']['Row']
 export type FilaMantenimientoProximo = Database['public']['Views']['mantenimiento_proximo']['Row']
 export type FilaLinea = Database['public']['Tables']['registro_diario_linea']['Row']
