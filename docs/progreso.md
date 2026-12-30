@@ -3,6 +3,19 @@
 Actualizar al final de cada sesión: qué quedó hecho, qué quedó a medias y qué decisiones se tomaron.
 Es la memoria del proyecto entre sesiones.
 
+## Estado al 2026-12-30 (después): Cierre del año (rama `cierre-anio`)
+
+**Fase:** etapa E de `docs/plan-cambios-cliente.md`, parte 2, lista y probada en local. Sale de `informe-anual`: se fusiona después de ella.
+**Faltan aplicar las dos migraciones** (`README.md` §25 y §26). Con esto queda construido todo lo que pidió el cliente el 2026-12-29.
+
+### Hecho
+- «Cierre del año», al final del Informe anual: dice qué meses están cerrados, listos o incompletos, y con un clic cierra los que falten y el año.
+- Con el año cerrado ningún mes se reabre sin reabrir antes el año. La historia conserva cada cierre.
+- **770 comprobaciones** de base de datos pasan en local (28 nuevas), más 70 pruebas unitarias. Las 15 reglas rotas a propósito se detectan.
+
+### Siguiente paso
+Probar con la cuenta real. Respuestas del cliente a P-31, P-32 y P-33: la nómina de la tarjeta se debe resolver antes de cerrar un año real.
+
 ## Estado al 2026-12-30: Informe anual (rama `informe-anual`)
 
 **Fase:** etapa E de `docs/plan-cambios-cliente.md`, parte 1, lista y probada en local. El fondo y la tarjeta integral ya están en `main`, publicados y con
@@ -16,9 +29,6 @@ sus migraciones aplicadas. **Falta aplicar la migración del informe** (`README.
 ### Decisiones
 - Un mes sin datos no es un mes en cero (RN-LIQ-15). El mes en curso suma, pero no se promedia ni se compara.
 - Antes de cerrar un año real hay que resolver la nómina de la tarjeta integral (preguntas abiertas): cambia la utilidad.
-
-### Siguiente paso
-Parte 2 de la etapa E: cerrar el año.
 
 ## Estado al 2026-12-29 (final del día): Tarjeta integral (rama `tarjeta-integral`)
 

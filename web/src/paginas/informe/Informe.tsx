@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
-import { categoriasDelInforme, hoyEnOrganizacion, informeAnual, type FilaInforme } from '../../lib/datos'
+import { categoriasDelInforme, cierresDelAnio, hoyEnOrganizacion, informeAnual, type FilaInforme } from '../../lib/datos'
 import { formatearNumero, formatearPesos, nombreMes, sumarMeses } from '../../lib/formato'
 import { barras, enMillones, mesCorto } from '../../lib/grafica'
 import { mejorYPeor, mesSolo, nombrarMeses } from '../../lib/informe'
@@ -9,7 +9,9 @@ import { Cargando } from '../../componentes/Cargando'
 import { Cifras } from '../../componentes/Cifras'
 import { ErrorConReintento } from '../../componentes/ErrorConReintento'
 import { Renglones, Tarjeta } from '../../componentes/Graficas'
+import { Icono } from '../../componentes/Icono'
 import { useCarga } from '../../componentes/useCarga'
+import { CierreDelAnio } from './CierreDelAnio'
 
 /** El año de la flota o de un bus (/informe?anio=2026&bus=<id>&mes=2026-10). Abre en el año del último mes terminado. */
 export function Informe() {
@@ -27,14 +29,26 @@ export function Informe() {
   const pedido = Number(parametros.get('anio'))
   const anio = Number.isInteger(pedido) && pedido >= 2000 && pedido <= anioActual ? pedido : Number(sumarMeses(mesActual, -1).slice(0, 4))
 
-  return <DelAnio key={`${orgId}:${anio}`} organizacionId={orgId!} nombre={organizacionActiva!.nombre} anio={anio} anioActual={anioActual} />
+  return (
+    <DelAnio
+      key={`${orgId}:${anio}`}
+      organizacionId={orgId!}
+      nombre={organizacionActiva!.nombre}
+      anio={anio}
+      anioActual={anioActual}
+      propietario={organizacionActiva!.rol === 'propietario'}
+    />
+  )
 }
 
-type Props = { organizacionId: string; nombre: string; anio: number; anioActual: number }
+type Props = { organizacionId: string; nombre: string; anio: number; anioActual: number; propietario: boolean }
 
-function DelAnio({ organizacionId, nombre, anio, anioActual }: Props) {
+function DelAnio({ organizacionId, nombre, anio, anioActual, propietario }: Props) {
   const [parametros, setParametros] = useSearchParams()
-  const carga = useCarga('informe', () => informeAnual(organizacionId, anio))
+  const carga = useCarga('informe', async () => {
+    const [informe, cierres] = await Promise.all([informeAnual(organizacionId, anio), cierresDelAnio(organizacionId, anio)])
+    return { ...informe, cierres }
+  })
 
   /** La misma pantalla con otro año, bus o mes. */
   function ruta(cambios: Record<string, string | null>): string {
@@ -108,6 +122,13 @@ function DelAnio({ organizacionId, nombre, anio, anioActual }: Props) {
         <p className="vacio">No hay datos en {anio}.</p>
       ) : (
         <>
+          {carga.datos?.cierres.vigente && (
+            <p>
+              <span className="etiqueta exito">
+                <Icono nombre="candado" tamano={15} /> Año cerrado
+              </span>
+            </p>
+          )}
           <Faltantes meses={meses} />
           <p className="no-imprimir" aria-live="polite">
             <strong>{bus ? bus.placa : 'Toda la flota'}</strong> · {periodo}{' '}
@@ -132,6 +153,18 @@ function DelAnio({ organizacionId, nombre, anio, anioActual }: Props) {
             <Aparte fila={mes ?? delAnio} />
             <Numeros meses={meses} delAnio={delAnio} busId={busId} />
           </div>
+          {!busId && (
+            <CierreDelAnio
+              organizacionId={organizacionId}
+              anio={anio}
+              terminado={anio < anioActual}
+              meses={meses}
+              propietario={propietario}
+              vigente={carga.datos!.cierres.vigente}
+              reabiertos={carga.datos!.cierres.reabiertos}
+              alCambiar={carga.recargar}
+            />
+          )}
         </>
       )}
     </section>

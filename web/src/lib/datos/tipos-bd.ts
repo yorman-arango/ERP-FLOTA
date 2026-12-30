@@ -84,6 +84,9 @@ export type CierreMes = {
   reabierto_motivo: string | null
 }
 
+/** Fila de cierres_anio(). Sin `reabierto_en`: el cierre vigente. */
+export type CierreAnio = Omit<CierreMes, 'utilidad' | 'motor_version'>
+
 /** Fila de liquidacion_mes(). El resultado se llama `utilidad`; `diferencia_neto` no entra en él. */
 export type FilaLiquidacion = {
   tipo: 'total' | 'vehiculo' | 'generales'
@@ -1063,6 +1066,9 @@ export type Database = {
       resumen_categorias: { Args: { p_org: string; p_mes: string }; Returns: CategoriaResumen[] }
       informe_anual: { Args: { p_org: string; p_anio: number }; Returns: InformeAnual | null }
       informe_categorias: { Args: { p_org: string; p_anio: number; p_vehiculo: string | null }; Returns: CategoriaLiquidacion[] }
+      cierres_anio: { Args: { p_org: string; p_anio: number }; Returns: CierreAnio[] }
+      cerrar_anio: { Args: { p_org: string; p_anio: number; p_motivo: string | null }; Returns: string }
+      reabrir_anio: { Args: { p_org: string; p_anio: number; p_motivo: string }; Returns: undefined }
       cierres_mes: { Args: { p_org: string; p_mes: string }; Returns: CierreMes[] }
       cerrar_mes: { Args: { p_org: string; p_mes: string; p_motivo: string | null }; Returns: string }
       reabrir_mes: { Args: { p_org: string; p_mes: string; p_motivo: string }; Returns: undefined }
