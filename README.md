@@ -275,6 +275,13 @@ Descarga unos 5 MB la primera vez que se sube una tarjeta.
 1. En SQL Editor, ejecuta `supabase/migrations/20261231120000_informe_anual.sql` una sola vez.
 2. Ejecuta `supabase/tests/informe_anual.sql` (28 comprobaciones).
 
+## 26. Cierre del año
+
+Va después del §25.
+
+1. En SQL Editor, ejecuta `supabase/migrations/20261231180000_cierre_anio.sql` una sola vez.
+2. Ejecuta `supabase/tests/cierre_anio.sql` (28 comprobaciones) y otra vez `supabase/tests/cierre_periodo.sql` (58).
+
 ## Hábitos que protegen el proyecto
 
 - `git push` al terminar cada tarea: es tu respaldo real.

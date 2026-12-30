@@ -1,11 +1,11 @@
 import { supabase } from '../supabase'
 import { ErrorDeDatos, traducirError } from './errores'
 import { categoriasDelMes } from './liquidacion'
-import type { CategoriaLiquidacion, EstadoMesInforme, FilaInforme, InformeAnual } from './tipos-bd'
+import type { CategoriaLiquidacion, CierreAnio, EstadoMesInforme, FilaInforme, InformeAnual } from './tipos-bd'
 
 // Informe anual. Las cifras son las mismas de Liquidación, sumadas en la base de datos (RN-LIQ-01, RN-LIQ-15).
 
-export type { EstadoMesInforme, FilaInforme, InformeAnual }
+export type { CierreAnio, EstadoMesInforme, FilaInforme, InformeAnual }
 
 /** La flota, cada bus y los gastos generales: sus doce meses y el año. */
 export async function informeAnual(organizacionId: string, anio: number): Promise<InformeAnual> {
@@ -26,4 +26,22 @@ export async function categoriasDelInforme(
   const { data, error } = await supabase.rpc('informe_categorias', { p_org: organizacionId, p_anio: anio, p_vehiculo: vehiculoId })
   if (error) throw traducirError(error)
   return data
+}
+
+/** El cierre vigente (null = año abierto) y los que se reabrieron, del más nuevo al más viejo. */
+export async function cierresDelAnio(organizacionId: string, anio: number): Promise<{ vigente: CierreAnio | null; reabiertos: CierreAnio[] }> {
+  const { data, error } = await supabase.rpc('cierres_anio', { p_org: organizacionId, p_anio: anio })
+  if (error) throw traducirError(error)
+  return { vigente: data.find((c) => !c.reabierto_en) ?? null, reabiertos: data.filter((c) => c.reabierto_en) }
+}
+
+/** Cierra los meses que falten y el año. `motivo` es obligatorio si a algún mes le faltan datos; la base lo exige. */
+export async function cerrarAnio(organizacionId: string, anio: number, motivo: string | null): Promise<void> {
+  const { error } = await supabase.rpc('cerrar_anio', { p_org: organizacionId, p_anio: anio, p_motivo: motivo })
+  if (error) throw traducirError(error)
+}
+
+export async function reabrirAnio(organizacionId: string, anio: number, motivo: string): Promise<void> {
+  const { error } = await supabase.rpc('reabrir_anio', { p_org: organizacionId, p_anio: anio, p_motivo: motivo })
+  if (error) throw traducirError(error)
 }
