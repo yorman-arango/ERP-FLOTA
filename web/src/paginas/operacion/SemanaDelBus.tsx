@@ -6,12 +6,13 @@ import { useCarga } from '../../componentes/useCarga'
 import { ESTADOS_DIA } from './estado'
 
 const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
+// Primero lo que se separa: en el celular es lo que se alcanza a ver sin deslizar.
 const COLUMNAS = [
+  ['anticipo', 'Anticipo'],
+  ['fondo', 'Fondo'],
   ['producido', 'Producido'],
   ['gastos', 'Gastos'],
   ['neto', 'Neto'],
-  ['anticipo', 'Anticipo'],
-  ['fondo', 'Fondo'],
   ['queda', 'Queda'],
 ] as const
 
@@ -72,7 +73,7 @@ export function SemanaDelBus({ vehiculoId, fecha }: { vehiculoId: string; fecha:
           {mes && (
             <p className="ayuda">
               En {nombreMes(fecha.slice(0, 7))} van {formatearPesos(mes.anticipo)} en anticipos y {formatearPesos(mes.fondo)} en el fondo.
-              Lo que escribas abajo se suma al guardar.
+              Se actualiza al guardar el recibo.
             </p>
           )}
         </>

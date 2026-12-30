@@ -18,7 +18,7 @@ import {
   type PagadoCon,
   type Recibo,
 } from '../../lib/datos'
-import { esFecha, formatearFechaLarga, pesosDesdeTexto, sumarDias } from '../../lib/formato'
+import { esFecha, formatearFechaLarga, sumarDias } from '../../lib/formato'
 import { puedeAdministrar, useSesion } from '../../sesion/ContextoSesion'
 import { AvisoCierre } from '../../componentes/AvisoCierre'
 import { CampoPesos } from '../../componentes/CampoPesos'
@@ -110,7 +110,6 @@ function Editor({ organizacionId, vehiculoId, placa, fecha, hoy, cerrado, recibo
   const registro = recibo?.registro
   const datos = aDatos(f, vehiculoId, fecha, registro?.id)
   const conCambios = f !== original
-  const separadoInvalido = [f.anticipo, f.fondo].some((v) => v.trim() !== '' && pesosDesdeTexto(v) === null)
   const volver = `/operacion?bus=${vehiculoId}&mes=${fecha.slice(0, 7)}`
   const siguiente = sumarDias(fecha, 1)
   const haySiguiente = siguiente <= hoy
@@ -139,10 +138,6 @@ function Editor({ organizacionId, vehiculoId, placa, fecha, hoy, cerrado, recibo
 
   function alEnviar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (separadoInvalido) {
-      setError('Escribe el anticipo y el fondo solo con números.')
-      return
-    }
     const boton = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
     const seguir = boton?.value === 'seguir'
     void ejecutar(
