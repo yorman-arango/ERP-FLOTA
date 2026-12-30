@@ -267,6 +267,17 @@ Va después del §23, y **antes de publicar la app**.
 1. En SQL Editor, ejecuta `supabase/migrations/20261230180000_tarjeta_integral.sql` una sola vez. También crea el depósito privado `tarjetas` (Storage).
 2. Ejecuta `supabase/tests/tarjeta_integral.sql` (42 comprobaciones) y otra vez `supabase/tests/cierre_periodo.sql` (58).
 
+## 27. Copiar los datos de Base44
+
+`herramientas/base44/` copia las tablas del ERP viejo a `copia-base44/`, una carpeta fuera del repositorio. Solo lee.
+
+1. Una sola vez, en `herramientas/base44`: `npm install`.
+2. `node copiar.mjs "https://app.base44.com/apps/..."`, con el enlace que se ve al editar la app. La primera vez pide iniciar sesión en el
+   navegador, con la cuenta dueña o editora.
+3. Al terminar, `resumen.md` dice cuántos registros hay y cuántos se copiaron de cada tabla.
+
+Opciones: `--sin-archivos` y `--incluir Tabla1,Tabla2`. Pruebas: `npm test`. **La copia tiene datos personales: nunca se sube ni se envía.**
+
 La lectura del documento ocurre en el navegador, con `pdfjs-dist` y `tesseract.js` (licencia Apache 2.0): no usa servicios externos ni claves.
 Descarga unos 5 MB la primera vez que se sube una tarjeta.
 
