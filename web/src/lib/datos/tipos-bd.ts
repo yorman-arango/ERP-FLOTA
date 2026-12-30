@@ -23,6 +23,39 @@ export type ResumenPrestamos = { total: number; prestamos: number }
 /** Fila de liquidacion_categorias(). */
 export type CategoriaLiquidacion = { categoria_id: string; nombre: string; valor: number }
 
+export type EstadoMesInforme = 'futuro' | 'en_curso' | 'sin_datos' | 'cerrado' | 'incompleto' | 'completo'
+
+/**
+ * Fila de informe_anual(): un mes, o todo el año si `mes` es null. `cambio` es contra el año anterior, solo con
+ * los meses que tienen datos en los dos. `promedio` y los conteos de meses solo vienen en la fila del año.
+ */
+export type FilaInforme = {
+  tipo: 'total' | 'vehiculo' | 'generales'
+  vehiculo_id: string | null
+  placa: string | null
+  movil: string | null
+  mes: string | null
+  estado: EstadoMesInforme | null
+  /** Un mes sin datos también puede estar cerrado. En la fila del año: si lo están los doce. */
+  cerrado: boolean
+  producido: number
+  reposiciones: number
+  ingresos: number
+  gastos: number
+  utilidad: number
+  de_cada_100: number | null
+  dias_trabajados: number
+  promedio: number | null
+  meses_con_datos: number | null
+  cambio: number | null
+  meses_comparables: number | null
+  tarjetas: number
+  anticipos: number
+  fondo_aportes: number
+  fondo_usado: number
+}
+export type InformeAnual = { primer_anio: number; filas: FilaInforme[] }
+
 /** Fila de resumen_meses(). `cambio`: diferencia con el mes anterior; null en el primero. */
 export type MesResumen = {
   mes: string
@@ -1028,6 +1061,8 @@ export type Database = {
       }
       resumen_meses: { Args: { p_org: string; p_hasta: string }; Returns: MesResumen[] }
       resumen_categorias: { Args: { p_org: string; p_mes: string }; Returns: CategoriaResumen[] }
+      informe_anual: { Args: { p_org: string; p_anio: number }; Returns: InformeAnual | null }
+      informe_categorias: { Args: { p_org: string; p_anio: number; p_vehiculo: string | null }; Returns: CategoriaLiquidacion[] }
       cierres_mes: { Args: { p_org: string; p_mes: string }; Returns: CierreMes[] }
       cerrar_mes: { Args: { p_org: string; p_mes: string; p_motivo: string | null }; Returns: string }
       reabrir_mes: { Args: { p_org: string; p_mes: string; p_motivo: string }; Returns: undefined }

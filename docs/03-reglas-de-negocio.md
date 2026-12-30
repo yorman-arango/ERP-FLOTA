@@ -189,6 +189,7 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 | RN-LIQ-12 | Un mes incompleto es provisional y dice qué falta. Cerrarlo así exige un motivo | `liquidacion_mes()`, `cerrar_mes()` | ✅ |
 | RN-LIQ-13 | No se cierra el mes actual ni uno futuro | `cerrar_mes()` | ✅ |
 | RN-LIQ-14 | Si el motor cambia, un mes cerrado sigue mostrando su foto | `liquidacion_mes()` | ✅ |
+| RN-LIQ-15 | El año es la suma de sus meses. Un mes sin datos no es un mes en cero: no entra en el promedio ni en la comparación con el año anterior, y el informe dice que es parcial | `informe_anual()` | ✅ |
 
 ## Conciliación con la transportadora (RN-CON)
 

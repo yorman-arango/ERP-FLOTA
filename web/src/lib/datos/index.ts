@@ -226,6 +226,7 @@ export {
   type CierreMes,
 } from './liquidacion'
 export { mesesDelResumen, categoriasDelResumen, type MesResumen, type CategoriaResumen } from './resumen'
+export { informeAnual, categoriasDelInforme, type EstadoMesInforme, type FilaInforme, type InformeAnual } from './informe'
 export type {
   RolMembresia,
   RolAsignacion,
