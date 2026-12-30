@@ -99,7 +99,8 @@ export function aFormulario(recibo: Recibo | null, conceptos: Concepto[], sugere
   }))
   return {
     trabajo: r?.estado_dia !== 'no_trabajo',
-    conductor_id: r?.conductor_id ?? sugerencias.conductorId ?? '',
+    // En un día de Base44 sin conductor no se propone nadie: sería inventar un dato viejo.
+    conductor_id: r?.conductor_id ?? (r?.estado_dia === 'trabajo' ? '' : (sugerencias.conductorId ?? '')),
     pasajeros: texto(r?.pasajeros ?? null),
     viajes: texto(r?.viajes ?? null),
     total: texto(r?.total_recibo ?? null),

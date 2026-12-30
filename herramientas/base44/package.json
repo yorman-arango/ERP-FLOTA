@@ -2,13 +2,17 @@
   "name": "copia-base44",
   "private": true,
   "type": "module",
-  "description": "Copia de solo lectura de los datos de Base44. No hace parte de la app.",
+  "description": "Copia de solo lectura de los datos de Base44 y ensayo de su carga en el ERP. No hace parte de la app.",
   "scripts": {
     "copiar": "node copiar.mjs",
+    "ensayo": "node ensayo.mjs",
     "test": "node --test"
   },
   "dependencies": {
     "base44": "0.3.17",
     "deno": "2.9.10"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4"
   }
 }

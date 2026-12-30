@@ -61,6 +61,7 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 | RN-OPE-14 | No se registran fechas futuras | `guardar_registro_diario()` | ✅ |
 | RN-OPE-15 | Los valores prellenados son sugerencias; manda el recibo | Pantalla del recibo (`recibo.test.ts`) | ✅ |
 | RN-OPE-16 | Un día trabajado sin ACPM se avisa como incompleto, aunque cuadre, hasta registrarlo o confirmar que no tanqueó | `falta_acpm` | ✅ |
+| RN-OPE-17 | Un día traído de Base44 puede no tener conductor, pasajeros, viajes ni neto: quedan vacíos, no se inventan. El total sí se exige. Un recibo nuevo los exige todos | `registro_diario_trabajo_completo`, `dias_base44.sql` | ✅ |
 
 ## Recogidas (RN-REC)
 
