@@ -147,12 +147,14 @@ function Fila({ gasto: g, conBus }: { gasto: GastoDetalle; conBus: boolean }) {
     g.proveedor_nombre,
     g.factura_id && nombreFactura({ numero: g.factura_numero }),
   ].filter(Boolean)
-  // Lo del recibo se corrige en el recibo: su valor vive allá.
-  const destino = g.origen === 'gasto' ? `/gastos/${g.id}` : `/operacion/${g.vehiculo_id}/${g.fecha_servicio}`
+  // Lo del recibo y lo de la tarjeta se corrigen allá: ahí vive su valor.
+  const deTarjeta = g.origen === 'tarjeta'
+  const destino =
+    g.origen === 'gasto' ? `/gastos/${g.id}` : deTarjeta ? `/tarjetas?mes=${g.mes.slice(0, 7)}` : `/operacion/${g.vehiculo_id}/${g.fecha_servicio}`
   return (
     <li>
       <div>
-        <strong>{titulo}</strong> {g.origen !== 'gasto' && <span className="etiqueta">Recibo</span>}
+        <strong>{titulo}</strong> {g.origen !== 'gasto' && <span className="etiqueta">{deTarjeta ? 'Tarjeta integral' : 'Recibo'}</span>}
         {g.pendiente > 0 && (
           <span className="etiqueta alerta">{g.pendiente < g.valor ? `Se deben ${formatearPesos(g.pendiente)}` : 'Se debe'}</span>
         )}
@@ -160,7 +162,7 @@ function Fila({ gasto: g, conBus }: { gasto: GastoDetalle; conBus: boolean }) {
       <div className="valor">{formatearPesos(g.valor)}</div>
       <div className="detalle">{detalle.join(' · ')}</div>
       <Link className="enlace-editar" to={destino} aria-label={`Abrir ${titulo} del ${formatearFecha(g.fecha_servicio)}`}>
-        {g.origen === 'gasto' ? 'Abrir' : 'Ver recibo'}
+        {g.origen === 'gasto' ? 'Abrir' : deTarjeta ? 'Ver tarjeta' : 'Ver recibo'}
       </Link>
     </li>
   )

@@ -153,6 +153,15 @@ Un taller es un `proveedor` con `es_taller`: no hay otra tabla. Se agregaron `co
 `fondo_inicial`: lo que cada bus llevaba aportado antes de usar la app. `emergencia`: bus, fecha, qué pasó, costo total, cuánto puso el fondo,
 cuánto el propietario y su `gasto`; se crea y se anula con él. Los saldos salen de `fondo_saldos()`. Valor configurable: `porcentaje_fondo`.
 
+## Tarjeta integral (HECHO: `20261230180000_tarjeta_integral.sql`)
+
+- `tarjeta_integral`: una por bus y mes, con total, lo que ya descontó la empresa, la ruta del documento y el pago. `tarjeta_linea`: sus cobros.
+- `tarjeta_concepto`: catálogo de cobros de cada organización, con su categoría de gasto y si ya está en los recibos. Se llena solo.
+- `gasto_detalle` suma el origen `tarjeta`, así que entra en gastos, liquidación y resumen. Subió `motor_liquidacion_version()` a 2.
+- Cuánto falta por pagar y cuánto sobra: `tarjetas_mes()`.
+- **Documentos:** depósito privado `tarjetas` de Supabase Storage, una carpeta por organización. Solo el propietario y el administrador; no se
+  cambian ni se borran desde la app. Se abren con un enlace que vence en cinco minutos.
+
 ## Módulos siguientes (PLANEADO)
 
 Se listan las tablas y lo esencial. Cada módulo se diseña en detalle (columnas, políticas, pruebas) cuando se construye.
@@ -182,7 +191,7 @@ El Resumen con gráficas tampoco tiene tabla: `resumen_meses()` y `resumen_categ
 
 ### 6 · Conciliación con la transportadora (módulo activable)
 - `importacion` (archivo, hash único, versión, vigente, usuario),
-  `comprobante_empresa`, `tarjeta_integral` + `tarjeta_integral_concepto`, `estado_cuenta_cobrar`, `giro`, `movimiento_fondo`,
+  `comprobante_empresa`, `estado_cuenta_cobrar`, `giro`, `movimiento_fondo`,
   `movimiento_saldo_combustible`, `historial_placa`.
 
 ## Lo que NO se modela (y por qué)

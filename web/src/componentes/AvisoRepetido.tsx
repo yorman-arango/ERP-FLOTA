@@ -32,6 +32,7 @@ export function AvisoRepetido({ organizacionId, vehiculoId, valor, fecha, exclui
         <p key={`${g.origen}:${g.id}`}>
           {formatearFecha(g.fecha_servicio)} · {g.descripcion || g.categoria_nombre}
           {g.origen === 'recibo' && ' (viene en el recibo diario)'}
+          {g.origen === 'tarjeta' && ' (viene en la tarjeta integral)'}
         </p>
       ))}
       <p>{consejo}</p>

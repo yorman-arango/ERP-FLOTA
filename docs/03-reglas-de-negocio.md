@@ -27,7 +27,7 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 |---|---|---|---|
 | RN-TIE-01 | Todo registro financiero guarda `fecha_servicio` (día que se origina) y `fecha_caja` (día que sale/entra el dinero) | Columnas con nombre fijo | ⏳ |
 | RN-TIE-02 | El periodo se deriva con **una sola función**; ninguna pantalla lo recalcula | `mes_de(fecha)` | ✅ |
-| RN-TIE-03 | Tarjeta integral: el PDF trae el mes siguiente al del servicio. Se guardan `periodo_pdf` (lo que dice el documento) y `mes_servicio = periodo_pdf − 1 mes`, calculado **una vez** al importar | Función + prueba con casos reales | ⏳ módulo 6 |
+| RN-TIE-03 | Tarjeta integral: el documento trae el mes siguiente al del servicio. Se guardan `periodo_documento` (lo que dice) y `mes` = ese mes − 1 | `guardar_tarjeta()` + CHECK `tarjeta_mes_anterior` | ✅ |
 | RN-TIE-04 | Comprobante de empresa: su periodo **es** el mes de servicio (al contrario de la tarjeta) | Prueba específica | ⏳ módulo 6 |
 | RN-TIE-05 | `fecha_corte` (hoy 2026-10-01) es configuración visible por organización. Antes de ella, los huecos se muestran como "sin dato", no como "todo bien" | Tabla de configuración | ⏳ |
 | RN-TIE-06 | "Hoy" se calcula con la zona horaria de la organización, no la del servidor | Función `hoy(org)` | ✅ |
@@ -98,7 +98,18 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 | RN-APA-01 | Cada día se puede separar un anticipo para la tarjeta integral y un valor para el fondo; pueden ser cero, nunca negativos. No cambian si el recibo cuadra: queda = neto del recibo − anticipo − fondo | Columnas de `registro_diario` + CHECK; `registro_diario_detalle` | ✅ |
 | RN-APA-02 | Lo que se separa ya no está por recoger | Vista `saldo_por_recoger` | ✅ |
 | RN-APA-03 | El acumulado de anticipos es la suma de los recibos vigentes del mes de servicio; no se guarda | `apartados_mes()` | ✅ |
-| RN-APA-04 | Falta por pagar = tarjeta integral del mes − anticipos de ese mes | Función | ⏳ etapa C · ❓ P-28, P-29 |
+| RN-APA-04 | Falta por pagar = tarjeta − lo que ya descontó la empresa − anticipos de ese mes − lo que sobró del mes anterior, por bus. No se guarda | `tarjetas_mes()` | ✅ |
+| RN-APA-05 | Lo que sobra pasa al mes siguiente del mismo bus, hasta gastarse. Si falta la tarjeta de un mes, no se arrastra nada: no se sabe cuánto sobró | `tarjetas_mes()` | ✅ |
+
+## Tarjeta integral (RN-TAR)
+
+| ID | Regla | Cómo se garantiza | Estado |
+|---|---|---|---|
+| RN-TAR-01 | La tarjeta es gasto del mes del servicio, por su valor completo. Los anticipos solo son una forma de pagarla | Vista `gasto_detalle` | ✅ |
+| RN-TAR-02 | Un cobro que ya se descuenta en los recibos diarios se marca: se sigue pagando, pero no se cuenta otra vez como gasto | `tarjeta_concepto.en_recibos` | ✅ · ❓ P-33 |
+| RN-TAR-03 | Los cobros deben sumar el total del documento; si no, no se guarda | `guardar_tarjeta()` | ✅ |
+| RN-TAR-04 | Una tarjeta vigente por bus y mes, y un número no se repite. Para corregirla se anula y se registra otra vez | Índices únicos | ✅ |
+| RN-TAR-05 | Lo que lee la app lo confirma una persona; lo que no se entiende queda vacío, nunca supuesto | Pantalla de revisión | ✅ |
 
 ## Fondo de emergencias (RN-FON)
 

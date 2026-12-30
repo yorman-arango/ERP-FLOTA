@@ -130,7 +130,7 @@ export async function gastosEnlazables(
     .select(COLUMNAS_DETALLE, { count: 'exact' })
     .eq('organizacion_id', organizacionId)
     .eq('mes', `${filtro.mes}-01`)
-    .neq('origen', 'acpm')
+    .in('origen', ['gasto', 'recibo'])
     .is('factura_id', null)
     .or(`proveedor_id.is.null,proveedor_id.eq.${proveedorId}`)
   if (filtro.vehiculoId) consulta = consulta.eq('vehiculo_id', filtro.vehiculoId)

@@ -146,7 +146,7 @@ export async function costosPosibles(organizacionId: string, vehiculoId: string,
       .eq('organizacion_id', organizacionId)
       .eq('vehiculo_id', vehiculoId)
       .eq('mes', `${mes}-01`)
-      .neq('origen', 'acpm')
+      .in('origen', ['gasto', 'recibo'])
       .order('fecha_servicio', { ascending: false })
       .order('id')
       .range(desde, hasta)

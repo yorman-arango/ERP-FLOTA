@@ -115,6 +115,28 @@ export type FilaFondo = {
   queda: number
 }
 
+/** Fila de tarjetas_mes(). Sin tarjeta, total, falta, sobra y por_pagar son null. */
+export type FilaTarjetaMes = {
+  tipo: 'total' | 'vehiculo'
+  vehiculo_id: string | null
+  placa: string | null
+  movil: string | null
+  tarjeta_id: string | null
+  total: number | null
+  /** Los que ya descontó la empresa en el documento. */
+  anticipos_documento: number | null
+  /** Los separados en los recibos de ese mes. */
+  anticipos: number
+  saldo_anterior: number
+  falta: number | null
+  sobra: number | null
+  pagado: number | null
+  pago_fecha: string | null
+  por_pagar: number | null
+  /** No se sabe cuánto sobró el mes anterior porque falta esa tarjeta. */
+  anterior_sin_tarjeta: boolean
+}
+
 export type EstadoDia = 'cuadra' | 'aceptado' | 'por_revisar' | 'no_trabajo' | 'sin_dato' | 'futuro'
 
 /** Respuesta de cuadre_registro(). null = no se pudo comprobar (falta un valor vigente). */
@@ -582,8 +604,48 @@ export type Database = {
         Update: never
         Relationships: []
       }
+      tarjeta_integral: {
+        // Se escribe solo por guardar_tarjeta(), pagar_tarjeta() y anular_tarjeta().
+        Row: {
+          id: string
+          organizacion_id: string
+          vehiculo_id: string
+          mes: string
+          periodo_documento: string
+          numero: string | null
+          total: number
+          anticipos_documento: number
+          archivo: string | null
+          pago_fecha: string | null
+          pago_valor: number | null
+          anulado_en: string | null
+        } & Marcas
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      tarjeta_concepto: {
+        Row: { id: string; organizacion_id: string; nombre: string; clave: string; categoria_id: string; en_recibos: boolean } & Marcas
+        Insert: never
+        Update: { categoria_id?: string; en_recibos?: boolean }
+        Relationships: []
+      }
     }
     Views: {
+      tarjeta_linea_detalle: {
+        Row: {
+          id: string
+          organizacion_id: string
+          tarjeta_id: string
+          orden: number
+          valor: number
+          concepto_id: string
+          nombre: string
+          en_recibos: boolean
+          categoria_nombre: string
+        }
+        Relationships: []
+      }
       // referencia_id: tipo de documento, factura, servicio de taller o gasto fijo, según la clase.
       pendiente: {
         Row: {
@@ -745,7 +807,7 @@ export type Database = {
       }
       gasto_detalle: {
         Row: {
-          origen: 'gasto' | 'recibo' | 'acpm'
+          origen: 'gasto' | 'recibo' | 'acpm' | 'tarjeta'
           id: string
           organizacion_id: string
           vehiculo_id: string | null
@@ -977,6 +1039,10 @@ export type Database = {
         Args: { p_org: string; p_vehiculo: string | null; p_valor: number; p_fecha: string; p_excluir: string | null }
         Returns: Database['public']['Views']['gasto_detalle']['Row'][]
       }
+      tarjetas_mes: { Args: { p_org: string; p_mes: string }; Returns: FilaTarjetaMes[] }
+      guardar_tarjeta: { Args: { p: object }; Returns: string }
+      pagar_tarjeta: { Args: { p_id: string; p_fecha: string | null; p_valor: number | null }; Returns: undefined }
+      anular_tarjeta: { Args: { p_id: string; p_motivo: string }; Returns: undefined }
       fondo_saldos: { Args: { p_org: string }; Returns: FilaFondo[] }
       fijar_fondo_inicial: { Args: { p_vehiculo: string; p_valor: number }; Returns: undefined }
       registrar_emergencia: { Args: { p: object }; Returns: string }

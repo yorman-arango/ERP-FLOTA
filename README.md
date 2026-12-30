@@ -260,6 +260,16 @@ Va después del §22, y **antes de publicar la app**.
 1. En SQL Editor, ejecuta `supabase/migrations/20261230120000_fondo_emergencias.sql` una sola vez.
 2. Ejecuta `supabase/tests/fondo_emergencias.sql` (32 comprobaciones).
 
+## 24. Tarjeta integral
+
+Va después del §23, y **antes de publicar la app**.
+
+1. En SQL Editor, ejecuta `supabase/migrations/20261230180000_tarjeta_integral.sql` una sola vez. También crea el depósito privado `tarjetas` (Storage).
+2. Ejecuta `supabase/tests/tarjeta_integral.sql` (42 comprobaciones) y otra vez `supabase/tests/cierre_periodo.sql` (58).
+
+La lectura del documento ocurre en el navegador, con `pdfjs-dist` y `tesseract.js` (licencia Apache 2.0): no usa servicios externos ni claves.
+Descarga unos 5 MB la primera vez que se sube una tarjeta.
+
 ## Hábitos que protegen el proyecto
 
 - `git push` al terminar cada tarea: es tu respaldo real.

@@ -53,7 +53,11 @@ function Mes({ organizacionId, mes }: { organizacionId: string; mes: string }) {
           {
             nombre: 'Acumulado de anticipos',
             valor: formatearPesos(total.anticipo),
-            nota: `Para la tarjeta integral de ${nombreMes(mes)}, que se paga en ${nombreMes(sumarMeses(mes, 1))}`,
+            nota: (
+              <>
+                Para la <Link to={`/tarjetas?mes=${mes}`}>tarjeta integral de {nombreMes(mes)}</Link>, que se paga en {nombreMes(sumarMeses(mes, 1))}
+              </>
+            ),
           },
           { nombre: 'Aportes al fondo este mes', valor: formatearPesos(total.fondo), nota: <Link to="/fondo">Ver cuánto hay en el fondo</Link> },
         ]}
