@@ -18,7 +18,7 @@ import {
   type PagadoCon,
   type Recibo,
 } from '../../lib/datos'
-import { esFecha, formatearFechaLarga, sumarDias } from '../../lib/formato'
+import { esFecha, formatearFechaLarga, pesosDesdeTexto, sumarDias } from '../../lib/formato'
 import { puedeAdministrar, useSesion } from '../../sesion/ContextoSesion'
 import { AvisoCierre } from '../../componentes/AvisoCierre'
 import { CampoPesos } from '../../componentes/CampoPesos'
@@ -28,6 +28,7 @@ import { ErrorConReintento } from '../../componentes/ErrorConReintento'
 import { Icono } from '../../componentes/Icono'
 import { useCarga } from '../../componentes/useCarga'
 import { PrestamosDelRecibo } from '../prestamos/PrestamosDelRecibo'
+import { SemanaDelBus } from './SemanaDelBus'
 import {
   aDatos,
   aFormulario,
@@ -109,6 +110,7 @@ function Editor({ organizacionId, vehiculoId, placa, fecha, hoy, cerrado, recibo
   const registro = recibo?.registro
   const datos = aDatos(f, vehiculoId, fecha, registro?.id)
   const conCambios = f !== original
+  const separadoInvalido = [f.anticipo, f.fondo].some((v) => v.trim() !== '' && pesosDesdeTexto(v) === null)
   const volver = `/operacion?bus=${vehiculoId}&mes=${fecha.slice(0, 7)}`
   const siguiente = sumarDias(fecha, 1)
   const haySiguiente = siguiente <= hoy
@@ -137,6 +139,10 @@ function Editor({ organizacionId, vehiculoId, placa, fecha, hoy, cerrado, recibo
 
   function alEnviar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    if (separadoInvalido) {
+      setError('Escribe el anticipo y el fondo solo con números.')
+      return
+    }
     const boton = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
     const seguir = boton?.value === 'seguir'
     void ejecutar(
@@ -162,6 +168,7 @@ function Editor({ organizacionId, vehiculoId, placa, fecha, hoy, cerrado, recibo
       <AvisoCierre organizacionId={organizacionId} mes={fecha.slice(0, 7)}>
         Este día ya no se puede cambiar.
       </AvisoCierre>
+      <SemanaDelBus vehiculoId={vehiculoId} fecha={fecha} />
       <form className="formulario" onSubmit={alEnviar}>
         <fieldset className="opciones en-linea">
           <legend>¿Trabajó ese día?</legend>
@@ -293,6 +300,15 @@ function Editor({ organizacionId, vehiculoId, placa, fecha, hoy, cerrado, recibo
             </button>
 
             <CampoPesos etiqueta="Neto que dice el recibo *" requerido conSigno valor={f.neto} alCambiar={(v) => cambiar('neto', v)} />
+
+            <fieldset className="opciones">
+              <legend>Lo que separas del neto</legend>
+              <p className="ayuda">No viene en el recibo ni cambia si cuadra. Déjalo vacío si ese día no sacaste nada.</p>
+              <div className="dos-columnas">
+                <CampoPesos etiqueta="Anticipo tarjeta integral" valor={f.anticipo} alCambiar={(v) => cambiar('anticipo', v)} />
+                <CampoPesos etiqueta="Fondo" valor={f.fondo} alCambiar={(v) => cambiar('fondo', v)} />
+              </div>
+            </fieldset>
           </>
         )}
 

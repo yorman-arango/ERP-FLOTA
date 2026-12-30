@@ -33,6 +33,9 @@ export type FormularioRecibo = {
   viajes: string
   total: string
   neto: string
+  /** Lo que se separa del neto. El papel no lo trae. */
+  anticipo: string
+  fondo: string
   fijos: LineaFormulario[]
   otros: LineaFormulario[]
   cargas: CargaFormulario[]
@@ -58,6 +61,8 @@ export function cargaVacia(): CargaFormulario {
 }
 
 const texto = (n: number | null) => (n === null ? '' : String(n))
+/** Cero es «no se separó»: el campo queda vacío, listo para escribir. */
+const textoSinCero = (n: number | undefined) => (n ? String(n) : '')
 
 export function aFormulario(recibo: Recibo | null, conceptos: Concepto[], sugerencias: Sugerencias): FormularioRecibo {
   const conCampo = CODIGOS_FIJOS.map((codigo) => conceptos.find((c) => c.codigo === codigo)).filter((c) => c !== undefined)
@@ -99,6 +104,8 @@ export function aFormulario(recibo: Recibo | null, conceptos: Concepto[], sugere
     viajes: texto(r?.viajes ?? null),
     total: texto(r?.total_recibo ?? null),
     neto: texto(r?.neto_recibo ?? null),
+    anticipo: textoSinCero(r?.anticipo),
+    fondo: textoSinCero(r?.fondo),
     fijos,
     otros: pendientes,
     cargas: cargas.length > 0 ? cargas : [cargaVacia()],
@@ -132,6 +139,8 @@ export function aDatos(f: FormularioRecibo, vehiculoId: string, fecha: string, i
       viajes: null,
       total_recibo: null,
       neto_recibo: null,
+      anticipo: 0,
+      fondo: 0,
       sin_tanqueo: false,
       lineas: [],
       cargas: [],
@@ -145,6 +154,8 @@ export function aDatos(f: FormularioRecibo, vehiculoId: string, fecha: string, i
     viajes: pesosDesdeTexto(f.viajes),
     total_recibo: pesosDesdeTexto(f.total),
     neto_recibo: pesosConSigno(f.neto),
+    anticipo: pesosDesdeTexto(f.anticipo) ?? 0,
+    fondo: pesosDesdeTexto(f.fondo) ?? 0,
     sin_tanqueo: f.sin_tanqueo && !hayTanqueo(f),
     lineas: [...f.fijos, ...f.otros]
       .filter((l) => l.concepto_id && conValor(l.valor))

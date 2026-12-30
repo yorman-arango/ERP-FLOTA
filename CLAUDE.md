@@ -70,6 +70,7 @@ Estado actual y siguiente paso: `docs/progreso.md` (léelo primero en cada sesi�
 | `docs/plan-modulo-3.md` | Plan aprobado del Módulo 3 (hecho: etapas A a D) |
 | `docs/plan-modulo-4.md` | Plan del Módulo 4 (aprobadas las etapas A y B) |
 | `docs/plan-modulo-5.md` | Plan aprobado del Módulo 5 (hechas: etapas A, B y C) |
+| `docs/plan-cambios-cliente.md` | Cambios que pidió el cliente el 2026-12-29: anticipos, talleres, tarjeta integral y cierre de año |
 
 ## Comandos
 

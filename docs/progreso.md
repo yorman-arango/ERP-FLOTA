@@ -3,6 +3,26 @@
 Actualizar al final de cada sesión: qué quedó hecho, qué quedó a medias y qué decisiones se tomaron.
 Es la memoria del proyecto entre sesiones.
 
+## Estado al 2026-12-29: Anticipo y fondo (rama `anticipos-y-fondo`)
+
+**Fase:** el Resumen y el estilo Grafito están en `main`, publicados y con sus migraciones aplicadas. Empezaron los cambios que pidió el
+cliente (`docs/plan-cambios-cliente.md`). La etapa A está lista y probada en local. **Falta aplicar su migración** (`README.md` §21) antes de fusionar.
+
+### Hecho
+- Recibo diario: campos «Anticipo tarjeta integral» y «Fondo», y arriba la semana del bus con lo de los días anteriores.
+- Pantalla Anticipos (`/anticipos`, en Dinero): acumulado del mes, total y por bus.
+- Recogidas descuenta lo que se separó.
+- **628 comprobaciones** de base de datos pasan en local (24 nuevas, que detectan 18 reglas rotas a propósito), más 57 pruebas unitarias.
+
+### Decisiones
+- Ver «Decisiones» en el plan. La versión del motor de liquidación no sube: el resultado del mes no cambia.
+- Lo que separa un recibo de un mes cerrado no se puede cambiar: hay que reabrir el mes.
+
+### Siguiente paso
+1. Aplicar README §21 y fusionar.
+2. Conseguir la foto de una tarjeta integral (P-28) para la etapa C.
+3. Pendiente menor: Inicio no muestra las reposiciones, así que producido − gastos puede no dar lo que dejó la flota.
+
 ## Estado al 2026-12-24: Estilo «Grafito» en toda la app (rama `estilo-b-grafito`)
 
 **Fase:** rediseño visual listo y probado en local contra una imitación de Supabase, con datos ficticios. **No cambia la base de datos**: no hay

@@ -239,6 +239,13 @@ No crea tablas ni cambia datos. También acelera Liquidación, Registro diario y
 1. En SQL Editor, ejecuta `supabase/migrations/20261227180000_resumen.sql` una sola vez.
 2. Ejecuta `supabase/tests/resumen.sql` (21 comprobaciones).
 
+## 21. Anticipo y fondo
+
+Va después del §20, y **antes de publicar la app**: el recibo diario y Recogidas necesitan estas columnas.
+
+1. En SQL Editor, ejecuta `supabase/migrations/20261229120000_anticipos_fondo.sql` una sola vez.
+2. Ejecuta `supabase/tests/anticipos_fondo.sql` (24 comprobaciones).
+
 ## Hábitos que protegen el proyecto
 
 - `git push` al terminar cada tarea: es tu respaldo real.

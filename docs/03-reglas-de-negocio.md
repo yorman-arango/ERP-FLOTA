@@ -67,7 +67,7 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 | ID | Regla | Cómo se garantiza | Estado |
 |---|---|---|---|
 | RN-REC-01 | Sin punto de partida (fecha y saldo) un bus no tiene saldo ni admite recogidas | `registrar_recoleccion()` + vista | ✅ |
-| RN-REC-02 | Por recoger = saldo inicial + netos **según los recibos** desde esa fecha − recogidas desde esa fecha, sin anulados | Vista `saldo_por_recoger` | ✅ |
+| RN-REC-02 | Por recoger = saldo inicial + netos **según los recibos** desde esa fecha − lo separado para anticipos y fondo − recogidas desde esa fecha, sin anulados | Vista `saldo_por_recoger` | ✅ |
 | RN-REC-03 | No hay recogidas ni puntos de partida futuros, ni recogidas anteriores al punto de partida | Funciones | ✅ |
 | RN-REC-04 | Recoger más de lo registrado se permite (puede faltar un recibo): el saldo queda negativo y se avisa | Vista + pantalla | ✅ |
 
@@ -77,7 +77,7 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 |---|---|---|---|
 | RN-GAS-01 | Las categorías de gasto son un catálogo por organización, no texto libre. Iniciales: ACPM, Conductor, Alistadas, Varios, Mantenimiento, Seguros e impuestos, Administración y Otros. ACPM y Otros no se inactivan | Tabla `categoria_gasto` | ✅ · ❓ P-07 (lista) |
 | RN-GAS-02 | Cada gasto cuenta una sola vez: lo del recibo, el ACPM y los demás gastos se unen sin copiarse. Conciliar una factura es **enlazar** gastos o líneas del recibo que ya existen, nunca crear otro | Vista `gasto_detalle`; `enlazar_a_factura()` | ✅ |
-| RN-GAS-03 | El **fondo no es gasto**: reduce la caja pero no la utilidad. Utilidad = ingresos − gastos; caja = ingresos − gastos − movimientos de fondo | Tablas y reportes separados | ⏳ módulo 6 |
+| RN-GAS-03 | El **fondo no es gasto**: reduce la caja pero no la utilidad. Utilidad = ingresos − gastos; caja = ingresos − gastos − movimientos de fondo | Columnas aparte en el recibo; `liquidacion_mes()` no las usa | ✅ aportes diarios · ⏳ retiros del fondo |
 | RN-GAS-04 | Ningún gasto se crea solo: la app propone los gastos fijos y una persona los confirma (reemplaza los gastos automáticos de Base44) | `gasto_fijo_mes`; `confirmar_gasto_fijo()` | ✅ |
 | RN-GAS-05 | Clasificar un concepto por texto **sugiere** una categoría; nunca cambia la de un gasto existente sin avisar | Lógica en revisión | ⏳ |
 | RN-GAS-06 | Parámetros con vigencia (modo de fondo, fondo diario, anticipo): se resuelve "el vigente a la fecha del cálculo" con `parametro_vigente()`. Prohibido tomar "el último registro" | Función (RN-CFG-02) | ✅ mecanismo · ⏳ fondo, módulo 6 |
@@ -90,6 +90,15 @@ Hay hoy dos convenciones opuestas en Base44; en el sistema nuevo hay una sola y 
 | RN-GAS-13 | Si ya hay un gasto del mismo bus y valor en fechas cercanas, incluido lo del recibo, la app **avisa** pero no impide. Los días son configurables (3 al inicio). El ACPM no se compara | `gastos_parecidos()` | ✅ |
 | RN-GAS-14 | La devolución a la empresa es un gasto; la reposición es un ingreso aparte y no baja los gastos | `gastos_mes()` | ✅ |
 | RN-GAS-15 | Un gasto fijo se confirma una sola vez por mes, según la `fecha_servicio` del gasto. Si se anula, el mes vuelve a estar pendiente | Índice único `gasto_fijo_una_vez_por_mes` | ✅ |
+
+## Anticipos y fondo (RN-APA)
+
+| ID | Regla | Cómo se garantiza | Estado |
+|---|---|---|---|
+| RN-APA-01 | Cada día se puede separar un anticipo para la tarjeta integral y un valor para el fondo; pueden ser cero, nunca negativos. No cambian si el recibo cuadra: queda = neto del recibo − anticipo − fondo | Columnas de `registro_diario` + CHECK; `registro_diario_detalle` | ✅ |
+| RN-APA-02 | Lo que se separa ya no está por recoger | Vista `saldo_por_recoger` | ✅ |
+| RN-APA-03 | El acumulado de anticipos es la suma de los recibos vigentes del mes de servicio; no se guarda | `apartados_mes()` | ✅ |
+| RN-APA-04 | Falta por pagar = tarjeta integral del mes − anticipos de ese mes | Función | ⏳ etapa C · ❓ P-28, P-29 |
 
 ## Facturas y pagos (RN-FAC)
 

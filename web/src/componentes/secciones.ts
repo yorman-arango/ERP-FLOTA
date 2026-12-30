@@ -28,6 +28,7 @@ export const GRUPOS: Grupo[] = [
     secciones: [
       { ruta: '/liquidacion', nombre: 'Liquidación' },
       { ruta: '/gastos', nombre: 'Gastos' },
+      { ruta: '/anticipos', nombre: 'Anticipos' },
       { ruta: '/facturas', nombre: 'Facturas' },
       { ruta: '/prestamos', nombre: 'Préstamos' },
     ],

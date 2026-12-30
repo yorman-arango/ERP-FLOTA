@@ -137,6 +137,12 @@ Se escribe por `registrar_movimiento_prestamo()` (sin `prestamo_id` crea el pré
 `gasto_detalle` descuenta de cada línea del recibo lo que fue préstamo. Mientras una línea esté marcada no se puede cambiar su valor, anular,
 poner en una factura ni usar como costo de un trabajo de taller.
 
+## Anticipo y fondo (HECHO: `20261229120000_anticipos_fondo.sql`)
+
+`registro_diario.anticipo` y `registro_diario.fondo`: lo que el propietario separa del neto ese día. Se guardan, se anulan y se bloquean con el
+recibo. `registro_diario_detalle.queda` es el neto menos los dos. No entran en `cuadre_registro()` ni en la liquidación.
+`semana_operacion()` da la semana de un bus con su total y el del mes; `apartados_mes()`, el acumulado por bus.
+
 ## Módulos siguientes (PLANEADO)
 
 Se listan las tablas y lo esencial. Cada módulo se diseña en detalle (columnas, políticas, pruebas) cuando se construye.
