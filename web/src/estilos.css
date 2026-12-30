@@ -362,6 +362,11 @@ fieldset.opciones.en-linea { flex-direction: row; flex-wrap: wrap; gap: 0.5rem 1
 .plegable.semana { max-width: none; margin-bottom: 1rem; }
 .semana .ayuda { padding: 0.5rem 0; font-size: 0.93rem; }
 .tabla-ancha { overflow-x: auto; }
+.tarjeta-tabla { padding: 0.75rem; margin-bottom: 0.5rem; background: var(--panel); border-radius: var(--radio); }
+@media (max-width: 480px) {
+  .tarjeta-tabla { padding: 0.5rem; }
+  .tarjeta-tabla th, .tarjeta-tabla td { padding: 0.35rem 0.25rem; font-size: 0.85rem; }
+}
 .tabla-ancha table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
 .tabla-ancha th, .tabla-ancha td { padding: 0.35rem 0.6rem; text-align: right; white-space: nowrap; border-top: 1px solid var(--linea); }
 .tabla-ancha thead th { border-top: 0; color: var(--suave); font-weight: 400; }

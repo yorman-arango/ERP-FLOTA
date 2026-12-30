@@ -84,8 +84,8 @@ Plan: `docs/plan-cambios-cliente.md`.
 
 - [x] A · Anticipo y fondo diarios, la semana en el recibo y el acumulado del mes.
 - [x] B · Directorio de talleres.
-- [ ] C · Tarjeta integral: valor, foto y cuánto falta por pagar.
-- [ ] D · Lectura automática del valor desde la foto.
+- [x] C1 · Fondo de emergencias: aportado, usado y saldo por bus y global.
+- [ ] C2 · Tarjeta integral: leerla, compararla con los anticipos y saber cuánto falta por pagar.
 - [ ] E · Cierre de año y reporte anual interactivo.
 
 ## Módulo 6 · Conciliación con la transportadora (módulo activable)

@@ -30,6 +30,9 @@ import { Prestamos } from './paginas/prestamos/Prestamos'
 import { NuevoPrestamo } from './paginas/prestamos/NuevoPrestamo'
 import { DetallePrestamo } from './paginas/prestamos/DetallePrestamo'
 import { Anticipos } from './paginas/anticipos/Anticipos'
+import { Fondo } from './paginas/fondo/Fondo'
+import { NuevaEmergencia } from './paginas/fondo/NuevaEmergencia'
+import { DetalleEmergencia } from './paginas/fondo/DetalleEmergencia'
 import { Resumen } from './paginas/resumen/Resumen'
 import { Inicio } from './paginas/inicio/Inicio'
 import { Pendientes } from './paginas/pendientes/Pendientes'
@@ -60,6 +63,9 @@ export function App() {
               <Route path="/pendientes" element={<Pendientes />} />
               <Route path="/resumen" element={<Resumen />} />
               <Route path="/anticipos" element={<Anticipos />} />
+              <Route path="/fondo" element={<Fondo />} />
+              <Route path="/fondo/nueva" element={<NuevaEmergencia />} />
+              <Route path="/fondo/:id" element={<DetalleEmergencia />} />
               <Route path="/gastos" element={<GastosMes />} />
               <Route path="/gastos/fijos" element={<GastosFijos />} />
               <Route path="/gastos/nuevo" element={<FormularioGasto />} />

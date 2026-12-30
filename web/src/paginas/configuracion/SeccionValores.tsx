@@ -25,6 +25,7 @@ const UNIDADES: Partial<Record<ClaveParametro, { nombre: string; etiqueta: strin
   km_aviso_mantenimiento: { nombre: 'km', etiqueta: 'Kilómetros *' },
   dias_aviso_documento: { nombre: 'días', etiqueta: 'Días *' },
   dias_aviso_factura: { nombre: 'días', etiqueta: 'Días *' },
+  porcentaje_fondo: { nombre: '%', etiqueta: 'Porcentaje *' },
 }
 
 function mostrarValor(clave: ClaveParametro, valor: number): string {
@@ -58,6 +59,10 @@ const CLAVES: Record<ClaveParametro, { nombre: string; ayuda: string }> = {
   dias_aviso_factura: {
     nombre: 'Días antes para avisar una factura',
     ayuda: 'En Pendientes, la factura aparece cuando falten estos días o menos para su vencimiento.',
+  },
+  porcentaje_fondo: {
+    nombre: 'Parte de una emergencia que paga el fondo',
+    ayuda: 'Se propone al registrar una emergencia en Fondo; en cada una se puede cambiar.',
   },
 }
 

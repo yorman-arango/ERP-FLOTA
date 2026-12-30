@@ -148,6 +148,11 @@ recibo. `registro_diario_detalle.queda` es el neto menos los dos. No entran en `
 Un taller es un `proveedor` con `es_taller`: no hay otra tabla. Se agregaron `contacto`, `direccion`, `trabajos` (qué hace, texto) y `notas`.
 `taller_detalle` (vista) da además cuántos servicios hizo, el último, lo gastado y lo que se le debe.
 
+## Fondo de emergencias (HECHO: `20261230120000_fondo_emergencias.sql`)
+
+`fondo_inicial`: lo que cada bus llevaba aportado antes de usar la app. `emergencia`: bus, fecha, qué pasó, costo total, cuánto puso el fondo,
+cuánto el propietario y su `gasto`; se crea y se anula con él. Los saldos salen de `fondo_saldos()`. Valor configurable: `porcentaje_fondo`.
+
 ## Módulos siguientes (PLANEADO)
 
 Se listan las tablas y lo esencial. Cada módulo se diseña en detalle (columnas, políticas, pruebas) cuando se construye.

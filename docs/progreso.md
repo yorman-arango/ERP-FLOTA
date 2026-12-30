@@ -3,6 +3,19 @@
 Actualizar al final de cada sesión: qué quedó hecho, qué quedó a medias y qué decisiones se tomaron.
 Es la memoria del proyecto entre sesiones.
 
+## Estado al 2026-12-29 (noche): Fondo de emergencias (rama `fondo-emergencias`)
+
+**Fase:** anticipos y talleres están en `main`, publicados y con sus migraciones aplicadas. El fondo está listo y probado en local.
+**Falta aplicar su migración** (`README.md` §23).
+
+### Hecho
+- Pantalla Fondo (`/fondo`, en Dinero): cuánto hay, cuánto aportó, usó y le queda a cada bus, saldo inicial y emergencias.
+- **672 comprobaciones** de base de datos pasan en local (32 nuevas), más 59 pruebas unitarias. De 14 reglas rotas a propósito se detectan 11; en las otras 3
+  (revisión del rol en tres funciones) otra protección impide igual el acceso.
+
+### Siguiente paso
+Tarjeta integral (etapa C2 de `docs/plan-cambios-cliente.md`).
+
 ## Estado al 2026-12-29 (después): Directorio de talleres (rama `directorio-talleres`)
 
 **Fase:** etapa B de `docs/plan-cambios-cliente.md`, lista y probada en local. Sale de la rama `anticipos-y-fondo`: se fusiona después de ella.
